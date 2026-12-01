@@ -178,6 +178,8 @@ Comprehensive documentation is organized in the [.docs](.docs/) directory:
 - **[ARCHITECTURE.md](.docs/ARCHITECTURE.md)** - Technical architecture, design decisions, content collections, routing, navigation
 - **[CONTENT.md](.docs/CONTENT.md)** - Content structure, git submodule workflow, schema, troubleshooting
 - **[SNAPSHOT_LOADER.md](.docs/SNAPSHOT_LOADER.md)** - Snapshot API integration, caching, configuration, future enhancements
+- **[GOVERNANCE_UI_PLAN.md](.docs/GOVERNANCE_UI_PLAN.md)** - Plan for Aragon governance display (structures, members, proposals) and future interactive UI
+- **[research/](.docs/research/)** - Aragon tooling research and `sb.dao.eth` on-chain structure
 
 For contribution workflow, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

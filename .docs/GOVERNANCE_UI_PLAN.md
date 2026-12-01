@@ -46,11 +46,13 @@ Other facts:
 ## 2. Target architecture
 
 ```
-Ethereum (OSx contracts, SPRB)   Snapshot (legacy)   governance repo   Hats
-          │  viem / indexer          │ GraphQL           │ webhook       │
-          └───────────────┬──────────┴───────────────────┴───────────────┘
+Ethereum (OSx contracts, SPRB) · Blockscout · IPFS · Snapshot (archive) · Aragon API (enrichment)
+                          │
                           ▼
-         governance-server (Hono on Workers, D1 + KV + R2)
+         governance-ledger (Worker + own D1): ingest, classify live vs settled, validate, archive
+                          │  service binding (RPC)
+                          ▼
+         governance-server (Hono on Workers): + governance repo docs, Hats, ENS
          - normalises everything into one model: Body, Proposal, Vote, Member, Permission
          - public read-only /v1 API (+ DAOIP-2 views, MCP)
                           │  service binding (build + runtime)
@@ -63,7 +65,9 @@ Ethereum (OSx contracts, SPRB)   Snapshot (legacy)   governance repo   Hats
 
 Principles:
 
-- **The site never calls Aragon, Snapshot or an RPC directly.** One upstream, `governance-server`, means one schema, one cache and one place to fix things when Aragon changes its API.
+- **The site's own data comes only from `governance-server`.** One upstream means one schema, one cache and one place to fix things when Aragon changes its API.
+- **The one deliberate exception is the user-initiated validation tools.** They talk to Blockscout, a public RPC or the reader's own wallet **from the reader's browser**, so readers don't have to trust our servers (see "Validation tools" below).
+- **Live and archived records are visibly different.** Open proposals show *Live: as of block N, provisional*. Settled proposals show *Archived: validated against Ethereum* with a receipt. The lifecycle class comes from the ledger (contract-reported), never from site-side date or threshold logic.
 - **Static-first.** Closed proposals, structure and documents are prerendered. Only volatile data (open-proposal tallies, "your voting power") renders at request time or on the client.
 - **Plugin-aware rendering.** We copy the *idea* behind `aragon/app`'s slot registry, at a much smaller scale. Each body `kind` (`admin`, `multisig`, `tokenVoting`, `snapshot`, later `spp`) maps to a small set of components (list item, voting breakdown, settings summary, status function).
 
@@ -160,7 +164,8 @@ Pages / routes:
 | `/governance` (extend existing) | DAO identity, bodies overview, **"Who can do what"** permission summary, links to agreements and policies that govern each body | static |
 | `/governance/bodies/[slug]` | body rules (thresholds, durations, signers/holders), its proposals, its members | static |
 | `/proposals` | unified list with filters (body, source, status, year); Snapshot history labelled "Legacy (Snapshot)" | static + small client-side filter script |
-| `/proposals/[slug]` | e.g. `/proposals/gcp-1`, `/proposals/snapshot-16`: description (sanitised HTML from server), timeline, breakdown, decoded actions, votes, links to Aragon/Snapshot/Etherscan | static shell; open proposals get a `server:defer` tally island |
+| `/proposals/[slug]` | e.g. `/proposals/gcp-1`, `/proposals/snapshot-16`: description (sanitised HTML from server), timeline, breakdown, decoded actions, votes, **receipt panel**, links to Aragon/Snapshot | Settled: fully static. Live: static shell + `server:defer` live island |
+| `/governance/ledger` | ledger status: coverage through block N, last weekly completeness check, pending validations, discrepancy log; plus a "validate everything" tool | static + validation island |
 | `/members` | everyone with any governance role: token holders, signers, admins, Hats wearers; filterable by body | static |
 | `/members/[address]` | per-member profile: memberships, voting power, votes cast (Aragon + Snapshot), roles | static |
 | `/token` (optional) | SPRB supply and distribution | static |
@@ -171,6 +176,37 @@ Freshness:
 
 - The server fires a **deploy hook** only when the dataset's content hash changes (debounced to 10 min), never on a timer. This could be a GitHub `repository_dispatch` on `governance-site`, or a Workers Builds deploy hook. The site then rebuilds, so static pages are at most a few minutes stale.
 - Open-proposal tallies are rendered by a server island with `Cache-Control: max-age=60, stale-while-revalidate=300`.
+
+### Validation tools (phase 1: receipts and links; phase 2: in-browser validation)
+
+**Receipt panel (phase 1, zero JS).** On every ledger-backed record (proposal, vote, membership, permission):
+
+- chain, contract address, event name, block number and hash, tx hash, log index, and the decoded event arguments
+- the archive `record_hash` (settled) or `observed_block` (live)
+- the IPFS CID of the metadata
+- **Inspect links:**
+  - Blockscout: tx, block, contract, the contract's logs tab
+  - Etherscan: tx `#eventlog`, address, block
+  - IPFS: CID link
+- "Download receipt" (JSON) for offline checking
+
+**In-browser validator (phase 2).** A small island loaded on click, using viem only (no wagmi, no gov-ui-kit). It never runs automatically, so it costs nothing unless a reader asks.
+
+- **Source picker:**
+  1. Blockscout API (keyless, CORS-enabled; the default)
+  2. the reader's wallet provider (EIP-1193, read-only calls, no connection prompt beyond what the wallet requires)
+  3. a custom RPC URL
+- **Archived record:**
+  - fetch the tx receipt, find the log by index, and decode it with bundled ABIs
+  - compare every displayed field, showing ✓/✗ per field
+  - recompute `record_hash` from the downloaded record using the shared canonical-JSON library
+  - read the final flags with `eth_call` at the settlement block (needs an archive-capable source; the picker says when a source can't do this)
+- **Live record:** `eth_call getProposal` / `canExecute` at `latest`, shown against the displayed numbers with the block they were observed at.
+- **Completeness:** list all `ProposalCreated` logs for a body's plugin address through Blockscout, then compare with our list: "Blockscout: 7 · this site: 7 ✓".
+- **IPFS:** fetch the raw block, `crypto.subtle.digest('SHA-256')`, and compare with the CID multihash.
+- Results stay in the browser. Nothing is reported back to us.
+
+**Shared code:** canonical JSON, `record_hash`, ABIs and decoders live in one package (`@superbenefit/governance-ledger-schema`) used by both the ledger Worker and the site validator. Both sides then compute identical hashes.
 
 ### Phase 2: richer structure and cross-linking
 

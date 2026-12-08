@@ -1,5 +1,5 @@
 /**
- * The proposal list (docs/PLAN.md §7 Proposal list, R3, R9): its filter
+ * The proposal list (docs/PLAN.md §7 Proposal list, R3, R8): its filter
  * form, the loader filter it maps to, the row order and the labels.
  *
  * The filters are a plain GET form, so they work without JavaScript:
@@ -9,8 +9,9 @@
  *   while its metadata is pending), or `off-chain` for the legacy Snapshot
  *   proposals, which have no body. Body keys are letters and digits or an
  *   address, so `off-chain` can never be one.
- * - `status`: a status as the server sends it (`EXECUTED`, `closed`, …),
- *   matched case-insensitively by the loader.
+ * - `status`: `OPEN` (not archived yet) or an archived outcome (`EXECUTED`,
+ *   `EXPIRED`, `ACCEPTED`, `REJECTED`), matched case-insensitively by the
+ *   loader.
  * - `type`: a DAOIP-4 proposal type, matched exactly.
  *
  * Plain erasable TypeScript, so Node's type stripping can load it in tests.
@@ -28,17 +29,8 @@ export const LEGACY_LABEL = 'Legacy (off-chain)';
 /** The query parameters of the filter form, in form order. */
 export const QUERY_PARAMS = ['body', 'status', 'type'] as const;
 
-/** On-chain statuses (§4 Proposal status), then Snapshot's final state. */
-export const PROPOSAL_STATUSES: readonly string[] = [
-	'PENDING',
-	'ACTIVE',
-	'EXECUTABLE',
-	'ACCEPTED',
-	'EXECUTED',
-	'EXPIRED',
-	'REJECTED',
-	'closed',
-];
+/** The status filter: open, or one of the archived outcomes (§4 Archiving). */
+export const PROPOSAL_STATUSES: readonly string[] = ['OPEN', 'EXECUTED', 'EXPIRED', 'ACCEPTED', 'REJECTED'];
 
 /** DAOIP-4's proposal types, which the Proposal Policy adopts (§4 Proposal type). */
 export const PROPOSAL_TYPES: readonly string[] = [
@@ -142,10 +134,7 @@ export function bodyOptions(bodies: readonly Body[], current = ''): FilterOption
 
 /** The status control. */
 export function statusOptions(current = ''): FilterOption[] {
-	const options = PROPOSAL_STATUSES.map((value) => ({
-		value,
-		label: value === 'closed' ? 'Closed (legacy)' : statusLabel({ status: value }),
-	}));
+	const options = PROPOSAL_STATUSES.map((value) => ({ value, label: statusLabel({ status: value }) }));
 	return withCurrent(options, current);
 }
 

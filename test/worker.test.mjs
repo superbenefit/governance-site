@@ -348,7 +348,7 @@ test('/proposals lists every proposal with its slug, title, body, status and typ
 		assert.equal(row.cells[4], p['proposal-type'] ?? '', row.slug);
 		for (const cell of row.cells) assert.ok(!/\b(null|undefined)\b/.test(cell), `${row.slug}: ${cell}`);
 	}
-	assert.deepEqual(rows.find((r) => r.slug === 'GCP-1')?.cells.slice(2), ['General Circle', 'Active', 'metagov/small-change']);
+	assert.deepEqual(rows.find((r) => r.slug === 'GCP-1')?.cells.slice(2), ['General Circle', 'Open', 'metagov/small-change']);
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-1') && tags.includes('bodies'), String(tags));
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
@@ -385,6 +385,18 @@ test('without JavaScript, submitting the form for body GCP and status EXECUTED l
 	assert.match(html, /<option value="gcp" selected[^>]*>General Circle<\/option>/);
 	assert.match(html, /<option value="EXECUTED" selected[^>]*>Executed<\/option>/);
 	assert.ok(text(html).includes('2 proposals match these filters'));
+});
+
+test('the status filter offers open and the outcomes; open lists only proposals with status OPEN', async () => {
+	const html = await (await fetch(`${origin}/proposals/`)).text();
+	const select = html.match(/<select name="status"[^>]*>([\s\S]*?)<\/select>/)?.[1] ?? '';
+	assert.deepEqual([...select.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]), ['', 'OPEN', 'EXECUTED', 'EXPIRED', 'ACCEPTED', 'REJECTED']);
+	const rows = proposalRows(await (await fetch(submitFilterForm(html, { status: 'OPEN' }))).text());
+	assert.deepEqual(
+		rows.map((r) => r.slug).sort(),
+		PROPOSALS.filter((/** @type {any} */ p) => p.status === 'OPEN').map((/** @type {any} */ p) => p.slug).sort(),
+	);
+	assert.ok(rows.length > 0 && rows.every((r) => r.cells[3] === 'Open'));
 });
 
 test('filtering by treasury/grant lists only proposals of that type', async () => {

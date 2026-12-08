@@ -1,10 +1,11 @@
 ---
 /**
- * /proposals: every Aragon proposal and every legacy Snapshot proposal,
- * rendered on request in the Worker (docs/PLAN.md §7 Proposal list, R3).
+ * /proposals: every Aragon proposal, open or archived, and every legacy
+ * Snapshot proposal, rendered on request in the Worker (docs/PLAN.md §7
+ * Proposal list, R3).
  *
- * The filters (body, status, proposal type) are a plain GET form, so they
- * work without JavaScript (R9); the loader does the filtering
+ * The filters (body, status: open or an outcome, proposal type) are a plain
+ * GET form, so they work without JavaScript (R8); the loader does the filtering
  * (`getLiveCollection('proposals', filter)`). Parameters and labels are in
  * src/governance/proposals.ts.
  */

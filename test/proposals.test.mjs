@@ -104,6 +104,12 @@ describe('filtering through the loader', () => {
 		assert.deepEqual((await list('body=GCP&status=executed')).map((p) => p.slug), ['GCP-3', 'GCP-2']);
 	});
 
+	test('status OPEN shows only proposals that are not archived yet', async () => {
+		const rows = await list('status=OPEN');
+		assert.deepEqual(rows.map((p) => p.slug), ['GCP-1']);
+		for (const p of rows) assert.equal(p.status, 'OPEN');
+	});
+
 	test('type treasury/grant shows only proposals of that type', async () => {
 		const rows = await list('type=treasury%2Fgrant');
 		assert.deepEqual(rows.map((p) => p.slug).sort(), ['GCP-2', 'GCP-4', 'SBP-1']);
@@ -164,10 +170,22 @@ describe('filter controls', () => {
 		assert.equal(bodyOptions(bodies).at(-1).label, LEGACY_LABEL);
 	});
 
-	test('the types are the 13 DAOIP-4 types; statuses include closed', () => {
+	test('the types are the 13 DAOIP-4 types', () => {
 		assert.equal(PROPOSAL_TYPES.length, 13);
 		assert.deepEqual(typeOptions().map((o) => o.value), PROPOSAL_TYPES);
-		assert.ok(statusOptions().some((o) => o.value === 'closed'));
+	});
+
+	test('the status filter offers open and the outcomes, and nothing else', () => {
+		assert.deepEqual(
+			statusOptions().map((o) => [o.value, o.label]),
+			[
+				['OPEN', 'Open'],
+				['EXECUTED', 'Executed'],
+				['EXPIRED', 'Expired'],
+				['ACCEPTED', 'Accepted'],
+				['REJECTED', 'Rejected'],
+			],
+		);
 	});
 
 	test('the submitted value is selected, and kept as an option when it is not a known one', () => {

@@ -82,10 +82,28 @@ function detailVariants() {
 	};
 	return { '/v1/proposals/GCP-2': JSON.stringify(gcp2), '/v1/proposals/SBP-2': JSON.stringify(sbp2) };
 }
+const MEMBER = '0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e';
+const MEMBER_ENS = 'example-member.eth';
+const MEMBER_DELEGATE = '0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2';
+/**
+ * The real members document with an ENS name and a delegation to someone
+ * else added to MEMBER (admin, GCP signer and SBP token holder), since the
+ * real data has neither yet.
+ */
+function membersWithVariants() {
+	const doc = JSON.parse(fixture('members'));
+	const member = doc.members.find((/** @type {any} */ m) => m.address === MEMBER);
+	member.ensName = MEMBER_ENS;
+	const holding = member.memberships.find((/** @type {any} */ ms) => ms.role === 'holder');
+	holding.delegate = MEMBER_DELEGATE;
+	holding.weight = '0';
+	return JSON.stringify(doc);
+}
 /** The server's documents, by path. */
 const DOCUMENTS = /** @type {Record<string, string>} */ ({
 	'/v1/bodies': fixture('bodies'),
-	'/v1/members': fixture('members'),
+	'/v1/members': membersWithVariants(),
+	'/v1/activity': fixture('activity'),
 	'/v1/status': fixture('status'),
 	'/v1/proposals': proposalsWithVariants(),
 	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
@@ -498,6 +516,135 @@ test('with the server down, a proposal page shows "data unavailable" and is not 
 		assert.equal(res.status, 200);
 		assert.ok(text(await res.text()).includes('Governance data is unavailable right now'));
 		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
+	} finally {
+		serverUp = true;
+	}
+});
+
+const MEMBERS = JSON.parse(DOCUMENTS['/v1/members']).members;
+const ACTIVITIES = JSON.parse(DOCUMENTS['/v1/activity']).activities;
+
+/** The rows of a table with the given class, as [attributes, inner HTML]. */
+function tableRows(/** @type {string} */ html, /** @type {string} */ cls) {
+	const body = html.match(new RegExp(`<table class="${cls}"[^>]*>[\\s\\S]*?<tbody[^>]*>([\\s\\S]*?)<\\/tbody>`))?.[1] ?? '';
+	return [...body.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)].map((m) => [m[1], m[2]]);
+}
+
+test('/members lists every member, including 57 token holders, with ENS names or addresses (no JavaScript)', async () => {
+	const res = await fetch(`${origin}/members/`);
+	assert.equal(res.status, 200);
+	const html = await res.text();
+	assert.ok(!/<script\b(?![^>]*type="application\/ld\+json")[^>]*src=/.test(html.slice(html.indexOf('<main'), html.indexOf('</main>'))), 'no scripts in the content');
+	assert.match(html, /<h1[^>]*>Members<\/h1>/);
+	const rows = tableRows(html, 'governance-member-list');
+	assert.equal(rows.length, MEMBERS.length);
+	assert.deepEqual(new Set(rows.map(([attrs]) => attrs.match(/data-address="([^"]+)"/)?.[1])), new Set(MEMBERS.map((/** @type {any} */ m) => m.address)));
+	const page = text(html);
+	assert.ok(page.includes('61 members: 2 admins, 8 signers, 57 token holders.'), page);
+	// ENS names first: the named member is the first row and shows its name, not its address.
+	assert.ok(rows[0][0].includes(MEMBER));
+	assert.ok(rows[0][1].includes(`href="/members/${MEMBER}/"`) && rows[0][1].includes(MEMBER_ENS));
+	assert.ok(!text(`<main>${rows[0][1]}</main>`).includes(MEMBER));
+	for (const [attrs, cells] of rows.slice(1)) {
+		const address = attrs.match(/data-address="([^"]+)"/)?.[1];
+		assert.ok(cells.includes(`<code>${address}</code>`), `${address} shows its address`);
+	}
+	const holders = rows.filter(([, cells]) => cells.includes('(token holder)'));
+	assert.equal(holders.length, 57);
+	assert.ok(rows[0][1].includes('href="/governance/gcp/"') && rows[0][1].includes('General Circle'));
+	const tags = res.headers.get('Cache-Tag')?.split(',');
+	assert.ok(tags?.includes('members') && tags.includes(`member:${MEMBER.toLowerCase()}`) && tags.includes('bodies'), String(tags));
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
+});
+
+test("a member's page shows the ENS name and each membership with one Etherscan and one Blockscout link", async () => {
+	const res = await fetch(`${origin}/members/${MEMBER}/`);
+	assert.equal(res.status, 200);
+	const html = await res.text();
+	assert.match(html, new RegExp(`<h1[^>]*>${MEMBER_ENS}</h1>`));
+	assert.ok(text(html).includes(MEMBER), 'the address is shown too');
+	const member = MEMBERS.find((/** @type {any} */ m) => m.address === MEMBER);
+	const rows = tableRows(html, 'governance-memberships');
+	assert.equal(rows.length, member.memberships.length);
+	assert.ok(rows.length >= 2, 'a member of several bodies');
+	rows.forEach(([, cells], i) => {
+		const { tx, logIndex } = member.memberships[i].evidence;
+		const links = explorerLinks(cells);
+		assert.deepEqual(links, [
+			['etherscan.io', tx, String(logIndex)],
+			['eth.blockscout.com', tx, String(logIndex)],
+		]);
+	});
+	assert.deepEqual(
+		rows.map(([, cells]) => text(`<main>${cells}</main>`).trim().split(' Evidence')[0]),
+		['ADMIN Admin', 'General Circle Signer', `Community Governance Token holder 0 21,529.07 ${MEMBER_DELEGATE}`],
+	);
+	const tags = res.headers.get('Cache-Tag')?.split(',');
+	assert.ok(tags?.includes(`member:${MEMBER.toLowerCase()}`) && tags.includes('activities'), String(tags));
+});
+
+test("a token holder's page shows voting power, balance and delegate together", async () => {
+	const holder = MEMBERS.find((/** @type {any} */ m) => m.address !== MEMBER && m.memberships.length === 1 && m.memberships[0].role === 'holder');
+	const html = await (await fetch(`${origin}/members/${holder.address}/`)).text();
+	assert.match(html, /<th scope="col">Voting power<\/th>\s*<th scope="col">Balance<\/th>\s*<th scope="col">Delegate<\/th>/);
+	const [[, cells]] = tableRows(html, 'governance-memberships');
+	const cellText = [...cells.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => text(`<main>${c[1]}</main>`).trim());
+	const ms = holder.memberships[0];
+	const tokens = (/** @type {string} */ v) => (Number(BigInt(v) / 10n ** 14n) / 1e4).toLocaleString('en-US', { maximumFractionDigits: 4 });
+	assert.deepEqual(cellText.slice(1, 5), ['Token holder', tokens(ms.weight), tokens(ms.balance), 'Self']);
+});
+
+test("a member's page lists exactly its vote and approval activities, each linking to its proposal", async () => {
+	for (const member of MEMBERS) {
+		const expected = ACTIVITIES.filter(
+			(/** @type {any} */ a) => (a.kind === 'vote' || a.kind === 'approval') && a.member.id.split(':')[2].toLowerCase() === member.address.toLowerCase(),
+		);
+		const html = await (await fetch(`${origin}/members/${member.address}/`)).text();
+		const rows = tableRows(html, 'member-votes');
+		assert.deepEqual(
+			rows.map(([attrs]) => attrs.match(/data-activity="([^"]+)"/)?.[1]?.replace(/&amp;/g, '&')).sort(),
+			expected.map((/** @type {any} */ a) => a.id).sort(),
+			member.address,
+		);
+		for (const [attrs, cells] of rows) {
+			const slug = attrs.match(/data-slug="([^"]+)"/)?.[1] ?? '';
+			assert.ok(cells.includes(`<a href="/proposals/${encodeURIComponent(slug)}/">${slug}</a>`), `${member.address} ${slug}`);
+		}
+		if (expected.length === 0) assert.ok(text(html).includes('has not voted on or approved any proposal'));
+	}
+	const html = await (await fetch(`${origin}/members/${MEMBER}/`)).text();
+	const rows = tableRows(html, 'member-votes');
+	assert.equal(rows.length, 6);
+	const approval = rows.find(([attrs]) => attrs.includes('data-slug="GCP-1"'));
+	assert.ok(approval && text(`<main>${approval[1]}</main>`).includes('Approved'));
+	assert.equal(explorerLinks(approval[1]).length, 2, 'the approval has evidence');
+	assert.equal(rows.filter(([, cells]) => cells.includes('Off-chain (Snapshot)')).length, 5, 'legacy votes have no evidence');
+});
+
+test('a lowercase address resolves to the same member', async () => {
+	const res = await fetch(`${origin}/members/${MEMBER.toLowerCase()}/`);
+	assert.equal(res.status, 200);
+	assert.match(await res.text(), new RegExp(`<h1[^>]*>${MEMBER_ENS}</h1>`));
+});
+
+test('an unknown address returns 404 and is not cached', async () => {
+	for (const address of ['0x0000000000000000000000000000000000000001', 'not-an-address']) {
+		const res = await fetch(`${origin}/members/${address}/`);
+		assert.equal(res.status, 404, address);
+		assert.ok(text(await res.text()).includes('is not a member of any governance body'), address);
+		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store', address);
+	}
+});
+
+test('with the server down, the member pages show "data unavailable" and are not cached', async () => {
+	serverUp = false;
+	try {
+		for (const path of ['/members/', `/members/${MEMBER}/`]) {
+			const res = await fetch(`${origin}${path}`);
+			assert.equal(res.status, 200, path);
+			assert.ok(text(await res.text()).includes('Governance data is unavailable right now'), path);
+			assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store', path);
+		}
 	} finally {
 		serverUp = true;
 	}

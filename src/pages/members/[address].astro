@@ -1,0 +1,178 @@
+---
+/**
+ * /members/[address]: one member, rendered on request in the Worker
+ * (docs/PLAN.md §7 Member page, R2, R4, R9): each membership with its role
+ * and Etherscan and Blockscout evidence links, a token holder's voting power
+ * beside its balance and delegate, and the member's votes and approvals from
+ * the `activities` collection, each linking to its proposal.
+ *
+ * `[address]` is the member's checksummed address (memberPath in
+ * src/governance/links.ts); the loader also matches any letter case and the
+ * CAIP-10 id. An address that is not a member is a 404.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataUnavailable from '../../components/DataUnavailable.astro';
+import EvidenceLinks from '../../components/EvidenceLinks.astro';
+import { cachePage } from '../../cache.ts';
+import { isNotFound } from '../../governance/describe.ts';
+import { blockscoutAddress, etherscanAddress } from '../../governance/links.ts';
+import { isTokenHolding, memberLabel, membershipViews, memberVotes } from '../../governance/members.ts';
+import { formatTime } from '../../governance/proposal.ts';
+
+export const prerender = false;
+
+const param = Astro.params.address ?? '';
+const [result, activities, bodies] = await Promise.all([
+	getLiveEntry('members', param),
+	getLiveCollection('activities', { member: param }),
+	getLiveCollection('bodies'),
+]);
+cachePage(Astro.cache, [result, activities, bodies]);
+
+const notFound = isNotFound(result.error);
+if (notFound) Astro.response.status = 404;
+
+const member = result.entry?.data;
+const memberships = member ? membershipViews(member, bodies.entries?.map((e) => e.data)) : [];
+const tokenColumns = member ? member.memberships.some(isTokenHolding) : false;
+const votes = member && activities.entries ? memberVotes(activities.entries.map((e) => e.data), member.address) : undefined;
+const counting = votes?.filter((v) => v.counts).length ?? 0;
+const anyOnChain = votes?.some((v) => !v.legacy) ?? false;
+const HEADINGS = [
+	{ depth: 2, slug: 'memberships', text: 'Memberships' },
+	{ depth: 2, slug: 'votes', text: 'Votes' },
+];
+---
+
+{
+	notFound ? (
+		<StarlightPage frontmatter={{ title: 'Member not found', description: 'No member has this address.' }}>
+			<p>
+				<code>{param}</code> is not a member of any governance body. See the <a href="/members/">list of members</a>.
+			</p>
+		</StarlightPage>
+	) : !member ? (
+		<StarlightPage frontmatter={{ title: 'Member', description: 'A member of SuperBenefit DAO.' }}>
+			<DataUnavailable />
+		</StarlightPage>
+	) : (
+		<StarlightPage
+			frontmatter={{
+				title: memberLabel(member),
+				description: `${memberLabel(member)}, a member of SuperBenefit DAO: memberships, voting power and votes.`,
+			}}
+			headings={HEADINGS}
+		>
+			<p class="governance-member" data-address={member.address}>
+				{member.ensName && <>ENS name <strong>{member.ensName}</strong>. </>}
+				Address <code>{member.address}</code> (
+				<a href={etherscanAddress(member.address)} rel="external noopener">
+					Etherscan
+				</a>{' '}
+				·{' '}
+				<a href={blockscoutAddress(member.address)} rel="external noopener">
+					Blockscout
+				</a>
+				).
+			</p>
+
+			<h2 id="memberships">Memberships</h2>
+			<div class="governance-table">
+				<table class="governance-memberships">
+					<thead>
+						<tr>
+							<th scope="col">Body</th>
+							<th scope="col">Role</th>
+							{tokenColumns && <th scope="col">Voting power</th>}
+							{tokenColumns && <th scope="col">Balance</th>}
+							{tokenColumns && <th scope="col">Delegate</th>}
+							<th scope="col">Since</th>
+						</tr>
+					</thead>
+					<tbody>
+						{memberships.map((m) => (
+							<tr data-body={m.body} data-role={m.role}>
+								<td>
+									<a href={m.bodyHref}>{m.bodyName}</a>
+								</td>
+								<td>{m.roleLabel}</td>
+								{tokenColumns && <td>{m.weight ?? ''}</td>}
+								{tokenColumns && <td>{m.balance ?? ''}</td>}
+								{tokenColumns && (
+									<td>
+										{m.role !== 'holder' && m.delegate === undefined ? (
+											''
+										) : m.delegate === undefined ? (
+											'Never delegated'
+										) : m.delegate.self ? (
+											'Self'
+										) : (
+											<a href={etherscanAddress(m.delegate.address)} rel="external noopener">
+												<code>{m.delegate.address}</code>
+											</a>
+										)}
+									</td>
+								)}
+								<td>
+									<EvidenceLinks evidence={m.evidence} />
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			{tokenColumns && (
+				<p>
+					<small>
+						Voting power is the votes delegated to this member, which can differ from its own token balance.
+					</small>
+				</p>
+			)}
+
+			<h2 id="votes">Votes</h2>
+			{!votes ? (
+				<DataUnavailable />
+			) : votes.length === 0 ? (
+				<p>This member has not voted on or approved any proposal.</p>
+			) : (
+				<>
+					<p>
+						{votes.length} {votes.length === 1 ? 'vote or approval' : 'votes and approvals'}, newest first.
+						{votes.length > counting && ' A vote the member later replaced is listed but does not count.'}
+					</p>
+					<div class="governance-table">
+						<table class="member-votes">
+							<thead>
+								<tr>
+									<th scope="col">Proposal</th>
+									<th scope="col">Vote</th>
+									<th scope="col">Voting power</th>
+									<th scope="col">Counts</th>
+									<th scope="col">When</th>
+									{anyOnChain && <th scope="col">Evidence</th>}
+								</tr>
+							</thead>
+							<tbody>
+								{votes.map((vote) => (
+									<tr data-activity={vote.id} data-slug={vote.slug} data-counts={String(vote.counts)}>
+										<td>
+											<a href={vote.proposalHref}>{vote.slug}</a>
+										</td>
+										<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
+										<td>{vote.weight}</td>
+										<td>{vote.counts ? 'Counts' : 'Replaced by a later vote'}</td>
+										<td>{formatTime(vote.time)}</td>
+										{anyOnChain && (
+											<td>{vote.evidence ? <EvidenceLinks evidence={vote.evidence} /> : 'Off-chain (Snapshot)'}</td>
+										)}
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</>
+			)}
+		</StarlightPage>
+	)
+}

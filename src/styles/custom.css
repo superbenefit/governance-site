@@ -666,3 +666,12 @@ starlight-theme-select select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ========================================
+   Governance tables
+   ======================================== */
+
+/* Wide governance tables (member pages) scroll sideways on small screens. */
+.governance-table {
+  overflow-x: auto;
+}

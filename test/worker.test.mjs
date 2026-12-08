@@ -502,10 +502,10 @@ test('an ACCEPTED proposal with executable false shows "passed, cannot be execut
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
 });
 
-test('an EXECUTED proposal is cached for a day, with its tags', async () => {
+test('an EXECUTED proposal is cached like every other page, with its tags', async () => {
 	const res = await fetch(`${origin}/proposals/GCP-2/`);
 	assert.equal(res.status, 200);
-	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=86400\b/);
+	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=300\b/);
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-2') && tags.includes('bodies'), String(tags));
 	assert.equal(res.headers.get('Last-Modified'), new Date(GCP1_DETAIL.asOf.time * 1000).toUTCString());
@@ -526,7 +526,7 @@ test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not
 	assert.ok(page.includes('For 100,000') && page.includes('Abstain 25,000'), 'tally');
 	assert.ok(html.includes(LEGACY_DETAIL.description), 'description markup');
 	assert.equal([...html.matchAll(/<tr data-counts="true"/g)].length, LEGACY_DETAIL.activities.length);
-	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=86400\b/);
+	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=300\b/);
 });
 
 test('voters and creators link to a member page only when they are current members, otherwise to Etherscan', async () => {

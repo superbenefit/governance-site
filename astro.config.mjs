@@ -22,7 +22,7 @@ export default defineConfig({
 	cache: { provider: cacheCloudflare() },
 	// Every governance route: 5 minutes fresh, then 10 minutes
 	// stale-while-revalidate. Pages pass the loader's cacheHint through
-	// cachePage() in src/cache.ts, which gives settled proposals a day.
+	// cachePage() in src/cache.ts.
 	routeRules: {
 		'/governance': { maxAge: 300, swr: 600 },
 		'/governance/[body]': { maxAge: 300, swr: 600 },

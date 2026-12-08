@@ -71,7 +71,7 @@ Every governance page, and no agreement or policy page, shows how current its da
 - **The line:** `<p class="data-age">Data as of block 26580818, 2025-12-06 05:46 UTC.</p>`, from the `status` entry's `cursor_block` (the last finalized block the server stored) and `synced_at` (when its last run without an error finished). Every server document has the same `asOf`, since both come from the server's one sync row.
 - **The warning:** a Starlight caution aside titled "Data may be out of date" (`<aside class="… data-age-warning" role="alert">`), shown when `synced_at` is more than 2 hours old (`STALE_AFTER = 7200`, strictly greater), when the server has not synced yet (no `synced_at`), or when `last_error` is set, whatever the age. It says how old the last sync is ("The last successful sync was 2 hours 1 minute ago, …") and quotes `last_error` ("The last sync reported a problem: checks failed: …"). A run with an error leaves `synced_at` alone, so a failing sync also ages the data.
 - **Status unavailable:** the line reads "Data age unknown: the sync status is unavailable right now." and no warning is shown; the page's own data still renders if it loaded. The `status` result goes to `cachePage()` with the page's other results, so such a page is not cached.
-- **Age is measured at render time,** with no JavaScript. A cached page keeps the line and warning it was rendered with: up to 5 minutes (plus 10 stale), or a day for a settled proposal, whose data no longer changes.
+- **Age is measured at render time,** with no JavaScript. A cached page keeps the line and warning it was rendered with: up to 5 minutes (plus 10 stale), the same on every page.
 
 ## Caching
 
@@ -79,10 +79,9 @@ Governance pages are cached in Workers Cache by Astro route caching with the Clo
 
 - **Provider:** `cache: { provider: cacheCloudflare() }` in `astro.config.mjs` (`cacheCloudflare` from `@astrojs/cloudflare/cache`). It sends `Cloudflare-CDN-Cache-Control` and `Cache-Tag` headers and turns on `"cache": { "enabled": true }` in the generated `dist/server/wrangler.json`. Responses that declare no cache intent get `Cloudflare-CDN-Cache-Control: no-store` from the adapter, so prerendered pages and uncached routes are never cached by accident.
 - **Route rules:** `routeRules` give `/governance`, `/governance/[body]`, `/proposals`, `/proposals/[slug]`, `/members` and `/members/[address]` `{ maxAge: 300, swr: 600 }`: fresh for 5 minutes, then served stale for up to 10 more while one request re-renders. The rules match with or without a trailing slash.
-- **Pages:** each governance page calls `cachePage(Astro.cache, results, proposal?)` from `src/cache.ts` with every `getLiveEntry` / `getLiveCollection` result it rendered from:
+- **Pages:** each governance page calls `cachePage(Astro.cache, results)` from `src/cache.ts` with every `getLiveEntry` / `getLiveCollection` result it rendered from:
   - each result's `cacheHint` (tags and `lastModified`, the server's `synced_at`) is passed to `Astro.cache.set()`; tags accumulate and the latest `lastModified` wins, which becomes the `Last-Modified` header;
   - if any result has an `error` (server unavailable, or not found), the page calls `Astro.cache.set(false)`: a "data unavailable" page or a 404 is never cached;
-  - on a proposal page, a settled proposal (`isSettled()`) sets `maxAge: 86400`; any other proposal keeps 300. Settled means `EXECUTED`, `EXPIRED` or `REJECTED` with its metadata read (a proposal whose metadata is still pending has no `name`, and the server retries it every sync), or any legacy Snapshot proposal (`source: 'snapshot'`, static data).
 - **No purge on sync:** pages expire within 5 minutes and the server syncs every 15, so nothing calls `Astro.cache.invalidate()`.
 - **Pinned versions:** the Cloudflare provider is still experimental, so `astro` and `@astrojs/cloudflare` are pinned to exact versions in `package.json` (no `^` or `~`). Upgrade them together and re-run the checks.
 
@@ -97,7 +96,7 @@ If the Cloudflare provider changes or is withdrawn, do the same thing by hand:
    "cache": { "enabled": true }
    ```
 
-3. Have `cachePage()` in `src/cache.ts` set the headers itself instead of calling `Astro.cache.set()`: `Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')` on every governance page (`max-age=86400` for a settled proposal), and `Cache-Control: no-store` when a result has an error. Pages keep calling `cachePage()` unchanged.
+3. Have `cachePage()` in `src/cache.ts` set the headers itself instead of calling `Astro.cache.set()`: `Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')` on every governance page, and `Cache-Control: no-store` when a result has an error. Pages keep calling `cachePage()` unchanged.
 
 There is still no purge on sync.
 

@@ -17,9 +17,9 @@ registerHooks({ resolve });
 
 const { env } = await import('./support/cloudflare-workers.mjs');
 const { default: config } = await import('../astro.config.mjs');
-const { cachePage, isSettled, ROUTE_RULE, SETTLED_MAX_AGE, SETTLED_STATUSES } = await import('../src/cache.ts');
+const { cachePage, ROUTE_RULE } = await import('../src/cache.ts');
 const { collections } = await import('../src/live.config.ts');
-const { createGetLiveCollection, createGetLiveEntry } = await import('astro/content/runtime');
+const { createGetLiveEntry } = await import('astro/content/runtime');
 // Astro's runtime cache and route matching, which `astro` does not export.
 const runtime = join(root, 'node_modules', 'astro', 'dist', 'core', 'cache', 'runtime');
 const { AstroCache, isCacheActive } = await import(join(runtime, 'cache.js'));
@@ -47,7 +47,6 @@ env.GOVERNANCE = {
 		});
 	},
 };
-const getLiveCollection = createGetLiveCollection({ liveCollections: collections });
 const getLiveEntry = createGetLiveEntry({ liveCollections: collections });
 
 const compiled = compileCacheRoutes(config.routeRules, '/', 'ignore');
@@ -95,44 +94,18 @@ describe('configuration', () => {
 	});
 });
 
-describe('isSettled', () => {
-	const aragon = (status, extra = {}) => ({ source: 'aragon', name: 'A proposal', status, ...extra });
-
-	test('EXECUTED, EXPIRED and REJECTED are settled', () => {
-		assert.deepEqual(SETTLED_STATUSES, ['EXECUTED', 'EXPIRED', 'REJECTED']);
-		for (const status of SETTLED_STATUSES) assert.equal(isSettled(aragon(status)), true, status);
-	});
-
-	test('open statuses and a missing status are not', () => {
-		for (const status of ['PENDING', 'ACTIVE', 'EXECUTABLE', 'ACCEPTED', undefined]) {
-			assert.equal(isSettled(aragon(status)), false, String(status));
-		}
-	});
-
-	test('a settled proposal whose metadata is pending is not, since the server retries it', () => {
-		assert.equal(isSettled(aragon('EXECUTED', { name: undefined })), false);
-	});
-
-	test('legacy Snapshot proposals are static and settled', () => {
-		assert.equal(isSettled({ source: 'snapshot', name: 'Legacy', status: 'closed' }), true);
-	});
-});
-
 describe('cachePage', () => {
-	test('given an EXECUTED, EXPIRED or REJECTED proposal, sets maxAge 86400', () => {
-		for (const status of ['EXECUTED', 'EXPIRED', 'REJECTED']) {
-			const cache = cacheFor('/proposals/GCP-1/');
-			cachePage(cache, [], { source: 'aragon', name: 'A proposal', status });
-			assert.equal(cache.options.maxAge, SETTLED_MAX_AGE, status);
-			assert.equal(cache.options.maxAge, 86400);
-			assert.equal(cache.options.swr, 600, 'the route rule swr stays');
+	test('every proposal keeps the route rule, whatever its status', async () => {
+		for (const slug of ['GCP-1', '1-L']) {
+			const path = `/proposals/${slug}/`;
+			const cache = cacheFor(path);
+			cachePage(cache, [await getLiveEntry('proposals', slug)]);
+			assert.equal(
+				headersFor(cache, path).get('Cloudflare-CDN-Cache-Control'),
+				'public, max-age=300, stale-while-revalidate=600',
+				slug,
+			);
 		}
-	});
-
-	test('given an ACTIVE proposal, leaves the route rule max-age of 300', () => {
-		const cache = cacheFor('/proposals/GCP-1/');
-		cachePage(cache, [], { source: 'aragon', name: 'A proposal', status: 'ACTIVE' });
-		assert.deepEqual({ maxAge: cache.options.maxAge, swr: cache.options.swr }, { maxAge: 300, swr: 600 });
 	});
 
 	test('passes the loader cacheHint through: ACTIVE GCP-1 from the loader', async () => {
@@ -140,7 +113,7 @@ describe('cachePage', () => {
 		const cache = cacheFor(path);
 		const result = await getLiveEntry('proposals', 'GCP-1');
 		assert.equal(result.entry.data.status, 'ACTIVE');
-		cachePage(cache, [result], result.entry.data);
+		cachePage(cache, [result]);
 		assert.equal(cache.options.maxAge, 300);
 		assert.deepEqual(cache.tags, ['proposals', 'proposal:GCP-1']);
 		assert.deepEqual(cache.options.lastModified, SYNCED_AT);
@@ -148,28 +121,6 @@ describe('cachePage', () => {
 		assert.equal(headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
 		assert.equal(headers.get('Cache-Tag'), `proposals,proposal:GCP-1,astro-path:${path}`);
 		assert.equal(headers.get('Last-Modified'), SYNCED_AT.toUTCString());
-	});
-
-	test('a legacy proposal from the loader is cached for a day', async () => {
-		const path = '/proposals/1-L/';
-		const cache = cacheFor(path);
-		const result = await getLiveEntry('proposals', '1-L');
-		cachePage(cache, [result], result.entry.data);
-		assert.equal(
-			headersFor(cache, path).get('Cloudflare-CDN-Cache-Control'),
-			'public, max-age=86400, stale-while-revalidate=600',
-		);
-	});
-
-	test('an EXECUTED proposal from the list is cached for a day', async () => {
-		const path = '/proposals/ADMIN-1/';
-		const cache = cacheFor(path);
-		const list = await getLiveCollection('proposals');
-		const admin = list.entries.find((e) => e.id === 'ADMIN-1');
-		assert.equal(admin.data.status, 'EXECUTED');
-		cachePage(cache, [list], admin.data);
-		assert.equal(cache.options.maxAge, 86400);
-		assert.ok(cache.tags.includes('proposal:ADMIN-1'));
 	});
 
 	test('merges several results: tags accumulate, the latest lastModified wins', async () => {

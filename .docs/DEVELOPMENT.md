@@ -141,7 +141,7 @@ import { cachePage } from '../../cache.ts';
 import { STATUS_ID } from '../../loaders/governance.ts';
 export const prerender = false;
 const [result, status] = await Promise.all([getLiveEntry('proposals', Astro.params.slug ?? ''), getLiveEntry('status', STATUS_ID)]);
-cachePage(Astro.cache, [result, status], result.entry?.data);
+cachePage(Astro.cache, [result, status]);
 ---
 <StarlightPage frontmatter={{ title: 'Proposal' }}>
 	<DataAge status={status} />

@@ -11,7 +11,6 @@
  * members (in the `members` collection); anyone else links to Etherscan.
  *
  * `[slug]` is the proposal's slug (`GCP-1`, `1-L`). An unknown slug is a 404.
- * A settled proposal is cached for a day (cachePage in src/cache.ts).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
@@ -44,7 +43,7 @@ const [result, bodies, members, status] = await Promise.all([
 	getLiveEntry('status', STATUS_ID),
 ]);
 const proposal = result.entry?.data;
-cachePage(Astro.cache, [result, bodies, members, status], proposal);
+cachePage(Astro.cache, [result, bodies, members, status]);
 
 const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;

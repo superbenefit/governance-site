@@ -16,8 +16,7 @@
  *   the page's own data, if any, still came from the server.
  *
  * Age is measured when the page is rendered. A cached page keeps the line and
- * warning it was rendered with (5 minutes, or a day for a settled proposal,
- * whose data no longer changes).
+ * warning it was rendered with (5 minutes, the same on every page).
  *
  * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */

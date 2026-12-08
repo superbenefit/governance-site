@@ -5,7 +5,8 @@
  * Cloudflare provider (`cache` in astro.config.mjs). Every governance route
  * gets `ROUTE_RULE` from `routeRules` in astro.config.mjs; a page then calls `cachePage()` with
  * the results of its live collection calls, which passes the loader's
- * `cacheHint` (tags and `lastModified`) on and gives settled proposals a day.
+ * `cacheHint` (tags and `lastModified`) on. Every page uses the same rule, so
+ * the data-age line and warning are never more than a few minutes old.
  *
  * There is no purge on sync: pages expire within 5 minutes and the server
  * syncs every 15.
@@ -14,16 +15,9 @@
  * it in tests.
  */
 import type { CacheHint, CacheOptions } from 'astro';
-import type { Proposal } from './loaders/governance.ts';
 
 /** Every governance route: fresh for 5 minutes, then stale-while-revalidate for 10. */
 export const ROUTE_RULE = { maxAge: 300, swr: 600 } as const;
-
-/** Settled proposals never change, so their pages are cached for a day. */
-export const SETTLED_MAX_AGE = 86400;
-
-/** On-chain statuses that never change again (§4 Proposal status). */
-export const SETTLED_STATUSES: readonly string[] = ['EXECUTED', 'EXPIRED', 'REJECTED'];
 
 /** The part of `Astro.cache` this module uses. */
 export interface CacheSetter {
@@ -36,23 +30,6 @@ export interface LiveResult {
 	error?: unknown;
 }
 
-/** The proposal fields that decide whether it is settled. */
-export type SettledFields = Pick<Proposal, 'status' | 'source' | 'name'>;
-
-/**
- * Whether a proposal can no longer change: an on-chain proposal that is
- * `EXECUTED`, `EXPIRED` or `REJECTED` and whose metadata has been read, or
- * any legacy Snapshot proposal (static data bundled with the server).
- *
- * A settled proposal whose metadata is still pending (no `name`) is not
- * treated as settled: the server retries the metadata every sync.
- */
-export function isSettled(proposal: SettledFields): boolean {
-	if (proposal.source === 'snapshot') return true;
-	if (proposal.name === undefined) return false;
-	return SETTLED_STATUSES.includes((proposal.status ?? '').toUpperCase());
-}
-
 /**
  * Applies a governance page's caching to `Astro.cache`.
  *
@@ -60,11 +37,8 @@ export function isSettled(proposal: SettledFields): boolean {
  *   `cacheHint`s are passed to `cache.set()`. If any result has an error
  *   (server unreachable, not found), the page is not cached at all, so a
  *   "data unavailable" page or a 404 never stays in the cache.
- * - `proposal`: on a proposal page, the proposal; when it is settled, the
- *   page's max-age becomes `SETTLED_MAX_AGE`. Otherwise the route rule's
- *   max-age (300 s) stays.
  */
-export function cachePage(cache: CacheSetter, results: readonly LiveResult[], proposal?: SettledFields): void {
+export function cachePage(cache: CacheSetter, results: readonly LiveResult[]): void {
 	if (results.some((result) => result.error)) {
 		cache.set(false);
 		return;
@@ -72,5 +46,4 @@ export function cachePage(cache: CacheSetter, results: readonly LiveResult[], pr
 	for (const { cacheHint } of results) {
 		if (cacheHint) cache.set(cacheHint);
 	}
-	if (proposal && isSettled(proposal)) cache.set({ maxAge: SETTLED_MAX_AGE });
 }

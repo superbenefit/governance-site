@@ -1,0 +1,150 @@
+---
+/**
+ * /proposals: every Aragon proposal and every legacy Snapshot proposal,
+ * rendered on request in the Worker (docs/PLAN.md §7 Proposal list, R3).
+ *
+ * The filters (body, status, proposal type) are a plain GET form, so they
+ * work without JavaScript (R9); the loader does the filtering
+ * (`getLiveCollection('proposals', filter)`). Parameters and labels are in
+ * src/governance/proposals.ts.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveCollection } from 'astro:content';
+import DataUnavailable from '../../components/DataUnavailable.astro';
+import { cachePage } from '../../cache.ts';
+import { proposalPath } from '../../governance/links.ts';
+import {
+	bodyLabel,
+	bodyNames,
+	bodyOptions,
+	isFiltered,
+	isSelected,
+	parseProposalQuery,
+	proposalFilter,
+	sortProposals,
+	statusLabel,
+	statusOptions,
+	titleOf,
+	typeOf,
+	typeOptions,
+} from '../../governance/proposals.ts';
+
+export const prerender = false;
+
+const query = parseProposalQuery(Astro.url.searchParams);
+const [proposals, bodies] = await Promise.all([
+	getLiveCollection('proposals', proposalFilter(query)),
+	getLiveCollection('bodies'),
+]);
+cachePage(Astro.cache, [proposals, bodies]);
+
+const bodyList = bodies.entries?.map((e) => e.data) ?? [];
+const names = bodyNames(bodyList);
+const rows = proposals.entries ? sortProposals(proposals.entries.map((e) => e.data)) : undefined;
+const filtered = isFiltered(query);
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Proposals',
+		description: "SuperBenefit DAO's proposals: on-chain Aragon proposals and the legacy Snapshot proposals.",
+	}}
+	headings={[]}
+>
+	<p>
+		Every proposal of SuperBenefit DAO: those made on chain through its Aragon governance bodies, and the
+		earlier off-chain proposals from its retired Snapshot space, marked “Legacy (off-chain)”.
+	</p>
+
+	<form method="get" action="/proposals/" class="proposal-filters" role="search" aria-label="Filter proposals">
+		<label>
+			Body
+			<select name="body">
+				<option value="" selected={query.body === ''}>All bodies</option>
+				{bodyOptions(bodyList, query.body).map((o) => <option value={o.value} selected={isSelected(o, query.body)}>{o.label}</option>)}
+			</select>
+		</label>
+		<label>
+			Status
+			<select name="status">
+				<option value="" selected={query.status === ''}>Any status</option>
+				{statusOptions(query.status).map((o) => <option value={o.value} selected={isSelected(o, query.status)}>{o.label}</option>)}
+			</select>
+		</label>
+		<label>
+			Proposal type
+			<select name="type">
+				<option value="" selected={query.type === ''}>Any type</option>
+				{typeOptions(query.type).map((o) => <option value={o.value} selected={isSelected(o, query.type, true)}>{o.label}</option>)}
+			</select>
+		</label>
+		<button type="submit">Filter</button>
+		{filtered && <a href="/proposals/">Clear filters</a>}
+	</form>
+
+	{
+		!rows ? (
+			<DataUnavailable />
+		) : rows.length === 0 ? (
+			<p class="proposal-count">{filtered ? 'No proposals match these filters.' : 'There are no proposals yet.'}</p>
+		) : (
+			<>
+				<p class="proposal-count">
+					{rows.length} {rows.length === 1 ? 'proposal' : 'proposals'}
+					{filtered ? ' match these filters' : ''}, newest first.
+				</p>
+				<div class="proposal-table">
+					<table class="governance-proposals">
+						<thead>
+							<tr>
+								<th scope="col">Proposal</th>
+								<th scope="col">Title</th>
+								<th scope="col">Body</th>
+								<th scope="col">Status</th>
+								<th scope="col">Type</th>
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((p) => (
+								<tr data-slug={p.slug} data-source={p.source}>
+									<td>
+										<a href={proposalPath(p.slug)}>{p.slug}</a>
+									</td>
+									<td>
+										<a href={proposalPath(p.slug)}>{titleOf(p)}</a>
+									</td>
+									<td>{bodyLabel(p, names)}</td>
+									<td>{statusLabel(p)}</td>
+									<td>{typeOf(p) && <code>{typeOf(p)}</code>}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</>
+		)
+	}
+</StarlightPage>
+
+<style>
+	.proposal-filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		align-items: end;
+	}
+	.proposal-filters label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		font-size: var(--sl-text-sm);
+	}
+	.proposal-filters select,
+	.proposal-filters button {
+		font: inherit;
+		padding: 0.25rem 0.5rem;
+	}
+	.proposal-table {
+		overflow-x: auto;
+	}
+</style>

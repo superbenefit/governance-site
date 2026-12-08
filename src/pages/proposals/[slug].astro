@@ -1,0 +1,292 @@
+---
+/**
+ * /proposals/[slug]: one proposal, rendered on request in the Worker
+ * (docs/PLAN.md §7 Proposal page, R3, R4, R5, R9): status, proposal type,
+ * tally, votes, decoded actions, the description (sanitized by the server,
+ * rendered as is), Etherscan and Blockscout links for each transaction and
+ * log, and "Open in Aragon" for Aragon proposals. Legacy Snapshot proposals
+ * are labelled "Legacy (off-chain)" and link to Snapshot.
+ *
+ * `[slug]` is the proposal's slug (`GCP-1`, `1-L`). An unknown slug is a 404.
+ * A settled proposal is cached for a day (cachePage in src/cache.ts).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataUnavailable from '../../components/DataUnavailable.astro';
+import EvidenceLinks from '../../components/EvidenceLinks.astro';
+import { cachePage } from '../../cache.ts';
+import { isNotFound } from '../../governance/describe.ts';
+import { bodyPath, etherscanAddress, memberPath, shortAddress } from '../../governance/links.ts';
+import {
+	actionViews,
+	cannotExecute,
+	formatTime,
+	recordRows,
+	statusText,
+	tallyRows,
+	typeSourceText,
+	voteRows,
+} from '../../governance/proposal.ts';
+import { LEGACY_LABEL, bodyLabel, bodyNames, titleOf, typeOf } from '../../governance/proposals.ts';
+import { bodyKey } from '../../loaders/governance.ts';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const [result, bodies] = await Promise.all([getLiveEntry('proposals', slug), getLiveCollection('bodies')]);
+const proposal = result.entry?.data;
+cachePage(Astro.cache, [result, bodies], proposal);
+
+const notFound = isNotFound(result.error);
+if (notFound) Astro.response.status = 404;
+
+const bodyList = bodies.entries?.map((e) => e.data) ?? [];
+const body = proposal?.body ? bodyList.find((b) => b.id.toLowerCase() === proposal.body?.toLowerCase()) : undefined;
+const legacy = proposal?.source === 'snapshot';
+const tally = proposal ? tallyRows(proposal) : [];
+const votes = proposal ? voteRows(proposal) : [];
+const counting = votes.filter((v) => v.counts).length;
+const actions = proposal ? actionViews(proposal.actions) : [];
+const records = proposal ? recordRows(proposal) : [];
+const type = proposal ? typeOf(proposal) : '';
+const HEADINGS = [
+	{ depth: 2, slug: 'tally', text: 'Tally' },
+	{ depth: 2, slug: 'votes', text: 'Votes' },
+	{ depth: 2, slug: 'actions', text: 'Actions' },
+	{ depth: 2, slug: 'description', text: 'Description' },
+	...(records.length ? [{ depth: 2, slug: 'evidence', text: 'Evidence' }] : []),
+];
+---
+
+{
+	notFound ? (
+		<StarlightPage frontmatter={{ title: 'Proposal not found', description: 'No proposal has this slug.' }}>
+			<p>
+				There is no proposal <code>{slug}</code>. See the <a href="/proposals/">list of proposals</a>.
+			</p>
+		</StarlightPage>
+	) : !proposal ? (
+		<StarlightPage frontmatter={{ title: 'Proposal', description: 'A proposal of SuperBenefit DAO.' }}>
+			<DataUnavailable />
+		</StarlightPage>
+	) : (
+		<StarlightPage
+			frontmatter={{
+				title: `${proposal.slug}: ${titleOf(proposal)}`,
+				description: proposal.summary ?? `Proposal ${proposal.slug} of SuperBenefit DAO.`,
+			}}
+			headings={HEADINGS}
+		>
+			<dl class="governance-proposal" data-slug={proposal.slug} data-source={proposal.source}>
+				<dt>Body</dt>
+				<dd>
+					{legacy ? (
+						<span class="legacy-label">{LEGACY_LABEL}</span>
+					) : body ? (
+						<a href={bodyPath(bodyKey(body))}>{body.name}</a>
+					) : (
+						bodyLabel(proposal, bodyNames(bodyList))
+					)}
+				</dd>
+				<dt>Status</dt>
+				<dd class="proposal-status">
+					{statusText(proposal) || 'Not read yet'}
+					{cannotExecute(proposal) && (
+						<small>
+							{' '}
+							(simulating its execution fails, so its actions cannot run as they are)
+						</small>
+					)}
+				</dd>
+				<dt>Proposal type</dt>
+				<dd>
+					{type ? (
+						<>
+							<code>{type}</code>
+							{typeSourceText(proposal) && ` (${typeSourceText(proposal)})`}
+						</>
+					) : (
+						'Not known'
+					)}
+				</dd>
+				{proposal.startDate !== undefined && (
+					<>
+						<dt>Voting</dt>
+						<dd>
+							{formatTime(proposal.startDate)}
+							{proposal.endDate !== undefined && ` to ${formatTime(proposal.endDate)}`}
+						</dd>
+					</>
+				)}
+			</dl>
+
+			{proposal.summary && <p class="proposal-summary">{proposal.summary}</p>}
+
+			<p class="proposal-links">
+				{proposal.links.aragon && (
+					<a href={proposal.links.aragon} class="open-in-aragon" rel="external noopener">
+						Open in Aragon
+					</a>
+				)}
+				{proposal.links.snapshot && (
+					<a href={proposal.links.snapshot} class="open-in-snapshot" rel="external noopener">
+						View on Snapshot
+					</a>
+				)}
+			</p>
+			{legacy && (
+				<p>
+					This is a legacy off-chain proposal from SuperBenefit's retired Snapshot space. Its votes were signed
+					messages, not transactions, so they have no on-chain evidence; Snapshot holds the record.
+				</p>
+			)}
+
+			<h2 id="tally">Tally</h2>
+			{tally.length ? (
+				<dl class="proposal-tally">
+					{tally.map((row) => (
+						<>
+							<dt>{row.label}</dt>
+							<dd>{row.value}</dd>
+						</>
+					))}
+				</dl>
+			) : (
+				<p>No tally has been recorded for this proposal.</p>
+			)}
+
+			<h2 id="votes">Votes</h2>
+			{votes.length === 0 ? (
+				<p>No votes have been cast.</p>
+			) : (
+				<>
+					<p>
+						{counting} {counting === 1 ? 'vote counts' : 'votes count'}: each voter's latest.
+						{votes.length > counting && ' Earlier votes that a voter replaced are listed but do not count.'}
+					</p>
+					<div class="proposal-table">
+						<table class="proposal-votes">
+							<thead>
+								<tr>
+									<th scope="col">Voter</th>
+									<th scope="col">Vote</th>
+									<th scope="col">Voting power</th>
+									<th scope="col">Counts</th>
+									<th scope="col">When</th>
+									{!legacy && <th scope="col">Evidence</th>}
+								</tr>
+							</thead>
+							<tbody>
+								{votes.map((vote) => (
+									<tr data-counts={String(vote.counts)}>
+										<td>
+											<a href={memberPath(vote.member)}>
+												<code>{shortAddress(vote.member)}</code>
+											</a>
+										</td>
+										<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
+										<td>{vote.weight}</td>
+										<td>{vote.counts ? 'Counts' : 'Replaced by a later vote'}</td>
+										<td>{formatTime(vote.time)}</td>
+										{!legacy && <td>{vote.evidence && <EvidenceLinks evidence={vote.evidence} />}</td>}
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</>
+			)}
+
+			<h2 id="actions">Actions</h2>
+			{actions.length === 0 ? (
+				<p>This proposal has no on-chain actions.</p>
+			) : (
+				<ol class="proposal-actions">
+					{actions.map((action) => (
+						<li data-decoded={String(action.decoded)}>
+							<p>
+								<code>{action.call}</code> on{' '}
+								<a href={etherscanAddress(action.to)} rel="external noopener">
+									<code>{action.to}</code>
+								</a>
+								{action.value && `, sending ${action.value}`}
+							</p>
+							{action.args.length > 0 && (
+								<dl>
+									{action.args.map((arg) => (
+										<>
+											<dt>
+												<code>{arg.label}</code>
+											</dt>
+											<dd>
+												{arg.value.split('\n').map((line, i) => (
+													<>
+														{i > 0 && <br />}
+														<code>{line}</code>
+													</>
+												))}
+											</dd>
+										</>
+									))}
+								</dl>
+							)}
+							<details>
+								<summary>Raw calldata</summary>
+								<code class="calldata">{action.data}</code>
+							</details>
+						</li>
+					))}
+				</ol>
+			)}
+
+			<h2 id="description">Description</h2>
+			{proposal.description ? (
+				<div class="proposal-description">
+					<Fragment set:html={proposal.description} />
+				</div>
+			) : (
+				<p>{proposal.name ? 'This proposal has no description.' : 'The description is pending: its metadata has not been read yet.'}</p>
+			)}
+
+			{records.length > 0 && (
+				<>
+					<h2 id="evidence">Evidence</h2>
+					<ul class="proposal-evidence">
+						{records.map((record) => (
+							<li>
+								{record.label}
+								{record.time !== undefined && ` ${formatTime(record.time)}`}
+								{record.member && (
+									<>
+										{' by '}
+										<a href={memberPath(record.member)}>
+											<code>{shortAddress(record.member)}</code>
+										</a>
+									</>
+								)}
+								. <EvidenceLinks evidence={record.evidence} />
+							</li>
+						))}
+					</ul>
+				</>
+			)}
+		</StarlightPage>
+	)
+}
+
+<style>
+	.proposal-links {
+		display: flex;
+		gap: 1rem;
+	}
+	.proposal-table {
+		overflow-x: auto;
+	}
+	.calldata {
+		word-break: break-all;
+	}
+	.proposal-description {
+		border-inline-start: 2px solid var(--sl-color-gray-5);
+		padding-inline-start: 1rem;
+	}
+</style>

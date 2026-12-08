@@ -38,12 +38,59 @@ function proposalsWithVariants() {
 	);
 	return JSON.stringify(doc);
 }
+const GCP1_DETAIL = JSON.parse(fixture('proposals_GCP-1'));
+const LEGACY_DETAIL = JSON.parse(fixture('proposals_1-L'));
+const EXECUTED_TX = `0x${'cd'.repeat(32)}`;
+const REPLACED_TX = `0x${'ab'.repeat(32)}`;
+/**
+ * Proposal detail documents the real data has no example of, made from
+ * GCP-1's: an executed proposal (GCP-2, as in the list) and a token-voting
+ * proposal that passed but cannot be executed, with one replaced vote (SBP-2).
+ */
+function detailVariants() {
+	const sbp = JSON.parse(fixture('bodies')).bodies.find((/** @type {any} */ b) => b.slug === 'SBP');
+	const [created, approval] = GCP1_DETAIL.activities;
+	const activity = (/** @type {string} */ slug, /** @type {object} */ fields) => ({
+		...structuredClone(approval),
+		proposal: { ...approval.proposal, slug },
+		...fields,
+	});
+	const gcp2 = {
+		...structuredClone(GCP1_DETAIL),
+		slug: 'GCP-2',
+		status: 'EXECUTED',
+		'proposal-type': 'treasury/grant',
+		tally: { approvals: '3', minApprovals: '3' },
+		evidence: { ...GCP1_DETAIL.evidence, executed: { tx: EXECUTED_TX, logIndex: 12 } },
+		links: { aragon: 'https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/GCP-2' },
+	};
+	gcp2.activities.push(
+		activity('GCP-2', { id: `eip155:1:${EXECUTED_TX}:12`, kind: 'executed', current: undefined, member: { id: GCP1_DETAIL.body }, tx: EXECUTED_TX, logIndex: 12 }),
+	);
+	const voter = 'eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2';
+	const vote = (/** @type {string} */ option, /** @type {boolean} */ current, /** @type {number} */ logIndex) =>
+		activity('SBP-2', { id: `eip155:1:${REPLACED_TX}:${logIndex}`, kind: 'vote', member: { id: voter }, option, weight: '12000000000000000000000', current, tx: REPLACED_TX, logIndex });
+	const sbp2 = {
+		...structuredClone(GCP1_DETAIL),
+		slug: 'SBP-2',
+		body: sbp.id,
+		status: 'ACCEPTED',
+		executable: false,
+		tally: { abstain: '0', yes: '12000000000000000000000', no: '0' },
+		links: { aragon: 'https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/SBP-2' },
+		activities: [structuredClone(created), vote('3', false, 1), vote('2', true, 2)],
+	};
+	return { '/v1/proposals/GCP-2': JSON.stringify(gcp2), '/v1/proposals/SBP-2': JSON.stringify(sbp2) };
+}
 /** The server's documents, by path. */
 const DOCUMENTS = /** @type {Record<string, string>} */ ({
 	'/v1/bodies': fixture('bodies'),
 	'/v1/members': fixture('members'),
 	'/v1/status': fixture('status'),
 	'/v1/proposals': proposalsWithVariants(),
+	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
+	'/v1/proposals/1-L': fixture('proposals_1-L'),
+	...detailVariants(),
 });
 const status = JSON.parse(DOCUMENTS['/v1/status']).status;
 const SYNCED_AT = new Date(status.synced_at * 1000);
@@ -330,6 +377,126 @@ test('with the server down, /proposals shows "data unavailable" and is not cache
 		const html = await res.text();
 		assert.ok(text(html).includes('Governance data is unavailable right now'));
 		assert.equal(proposalRows(html).length, 0);
+		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
+	} finally {
+		serverUp = true;
+	}
+});
+
+/** Every explorer link in a fragment of HTML, as [explorer, tx, log index]. */
+function explorerLinks(/** @type {string} */ html) {
+	return [...html.matchAll(/href="https:\/\/(etherscan\.io|eth\.blockscout\.com)\/tx\/(0x[0-9a-f]{64})(?:#eventlog|\?tab=logs)"[^>]*>\s*(?:Etherscan|Blockscout)(?: \(log (\d+)\))?/g)].map((m) => [m[1], m[2], m[3]]);
+}
+
+test('/proposals/GCP-1 shows status, type, tally, votes, actions and the description as markup (no JavaScript)', async () => {
+	const res = await fetch(`${origin}/proposals/GCP-1/`);
+	assert.equal(res.status, 200);
+	const html = await res.text();
+	assert.ok(!/<script\b(?![^>]*type="application\/ld\+json")[^>]*src=/.test(html.slice(html.indexOf('<main'), html.indexOf('</main>'))), 'no scripts in the content');
+	assert.match(html, /<h1[^>]*>GCP-1: Switch rather(&#39;|')s GC signer addresses<\/h1>/);
+	const page = text(html);
+	assert.ok(page.includes('Body General Circle'), page);
+	assert.ok(page.includes('Status Active'));
+	assert.ok(page.includes('Proposal type metagov/small-change (derived from its actions)'));
+	assert.ok(page.includes('Approvals 1 of 3 needed'), 'tally');
+	assert.ok(page.includes('2 votes count'), 'votes');
+	assert.ok(page.includes('multisig.addAddresses') && page.includes('multisig.removeAddresses'), 'actions');
+	assert.ok(page.includes('0x3fad8bcd2aea732d02a203c156b19205253f2a06'), 'action arguments');
+	assert.ok(html.includes(GCP1_DETAIL.actions[0].data), 'raw calldata');
+	// The sanitized description is rendered as HTML, not escaped.
+	assert.ok(html.includes(GCP1_DETAIL.description), 'description markup');
+	assert.ok(!html.includes('&lt;p&gt;Proposal to remove'), 'not escaped');
+	assert.ok(!page.includes('Legacy (off-chain)'));
+});
+
+test('"Open in Aragon" links to the proposal\'s Aragon URL', async () => {
+	const html = await (await fetch(`${origin}/proposals/GCP-1/`)).text();
+	const links = [...html.matchAll(/<a href="([^"]+)" class="open-in-aragon"[^>]*>\s*Open in Aragon\s*<\/a>/g)].map((m) => m[1]);
+	assert.deepEqual(links, [GCP1_DETAIL.links.aragon]);
+});
+
+test('every evidence entry on a proposal page has one Etherscan and one Blockscout link', async () => {
+	for (const [slug, doc] of [
+		['GCP-1', GCP1_DETAIL],
+		['GCP-2', JSON.parse(DOCUMENTS['/v1/proposals/GCP-2'])],
+		['SBP-2', JSON.parse(DOCUMENTS['/v1/proposals/SBP-2'])],
+	]) {
+		const html = await (await fetch(`${origin}/proposals/${slug}/`)).text();
+		const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+		const entries = main.split(/<span class="evidence"/).slice(1).map((s) => s.slice(0, s.indexOf('</span>')));
+		const expected = [
+			doc.evidence.created,
+			...(doc.evidence.executed ? [doc.evidence.executed] : []),
+			...doc.activities.filter((/** @type {any} */ a) => a.kind === 'vote' || a.kind === 'approval'),
+		].map((/** @type {any} */ e) => `${e.tx}:${e.logIndex}`);
+		assert.equal(entries.length, expected.length, slug);
+		for (const entry of entries) {
+			const links = explorerLinks(entry);
+			assert.deepEqual(links.map((l) => l[0]), ['etherscan.io', 'eth.blockscout.com'], slug);
+			assert.deepEqual(links[0].slice(1), links[1].slice(1), slug);
+		}
+		assert.deepEqual(entries.map((e) => explorerLinks(e)[0].slice(1).join(':')).sort(), expected.sort(), slug);
+	}
+});
+
+test('an ACCEPTED proposal with executable false shows "passed, cannot be executed"; only current votes count', async () => {
+	const html = await (await fetch(`${origin}/proposals/SBP-2/`)).text();
+	const page = text(html);
+	assert.ok(page.includes('Status Accepted: passed, cannot be executed'), page);
+	assert.ok(page.includes('Body Community Governance'));
+	assert.ok(page.includes('Yes 12,000 voting power'), 'token tally');
+	const rows = [...html.matchAll(/<tr data-counts="(true|false)"[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => [m[1], text(`<main>${m[2]}</main>`).trim()]);
+	assert.equal(rows.length, 2);
+	assert.equal(rows[0][0], 'false');
+	assert.match(rows[0][1], /^0x4F17…dAE2 No 12,000 Replaced by a later vote/);
+	assert.equal(rows[1][0], 'true');
+	assert.match(rows[1][1], /^0x4F17…dAE2 Yes 12,000 Counts/);
+	assert.ok(page.includes('1 vote counts'));
+	// Open proposals keep the route's 5 minutes.
+	const res = await fetch(`${origin}/proposals/SBP-2/`);
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
+});
+
+test('an EXECUTED proposal is cached for a day, with its tags', async () => {
+	const res = await fetch(`${origin}/proposals/GCP-2/`);
+	assert.equal(res.status, 200);
+	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=86400\b/);
+	const tags = res.headers.get('Cache-Tag')?.split(',');
+	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-2') && tags.includes('bodies'), String(tags));
+	assert.equal(res.headers.get('Last-Modified'), new Date(GCP1_DETAIL.asOf.time * 1000).toUTCString());
+	const page = text(await res.text());
+	assert.ok(page.includes('Status Executed'));
+	assert.ok(page.includes('Executed') && page.includes('Etherscan (log 12)'));
+});
+
+test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not Aragon', async () => {
+	const res = await fetch(`${origin}/proposals/1-L/`);
+	assert.equal(res.status, 200);
+	const html = await res.text();
+	const page = text(html);
+	assert.ok(page.includes('Body Legacy (off-chain)'));
+	assert.ok(page.includes('Status Closed'));
+	assert.ok(html.includes(`<a href="${LEGACY_DETAIL.links.snapshot}" class="open-in-snapshot"`));
+	assert.ok(!html.includes('Open in Aragon') && !html.includes('app.aragon.org'));
+	assert.ok(page.includes('For 100,000') && page.includes('Abstain 25,000'), 'tally');
+	assert.ok(html.includes(LEGACY_DETAIL.description), 'description markup');
+	assert.equal([...html.matchAll(/<tr data-counts="true"/g)].length, LEGACY_DETAIL.activities.length);
+	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=86400\b/);
+});
+
+test('/proposals/NOPE-999 returns 404 and is not cached', async () => {
+	const res = await fetch(`${origin}/proposals/NOPE-999/`);
+	assert.equal(res.status, 404);
+	assert.ok(text(await res.text()).includes('There is no proposal NOPE-999'));
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
+});
+
+test('with the server down, a proposal page shows "data unavailable" and is not cached', async () => {
+	serverUp = false;
+	try {
+		const res = await fetch(`${origin}/proposals/GCP-1/`);
+		assert.equal(res.status, 200);
+		assert.ok(text(await res.text()).includes('Governance data is unavailable right now'));
 		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
 	} finally {
 		serverUp = true;

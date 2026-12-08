@@ -8,7 +8,7 @@ The site is an Astro 7 + Starlight project built as a Cloudflare Worker with `@a
 
 - **Rendering mode:** Astro's default static output. Every page is prerendered unless it sets `export const prerender = false`; those render on request in the Worker.
 - **Agreements and policies** come from the governance submodule and are prerendered by Starlight.
-- **Governance routes** (`/governance`, `/proposals`, `/members` and their detail pages) render on request inside `<StarlightPage>`. They will read the governance server through Astro live collections (plan §7). For now `/governance/` is the only on-demand route and proves the mode.
+- **Governance routes** (`/governance`, `/proposals`, `/members` and their detail pages) render on request inside `<StarlightPage>`. They read the governance server through Astro live collections (plan §7, see below). For now `/governance/` is the only on-demand route and proves the mode.
 - **No sessions:** `session: false` in `astro.config.mjs`, so the adapter configures no KV namespace.
 - **No image service binding:** the adapter uses `imageService: 'passthrough'`; the site has no images to transform.
 - Pages render fully without JavaScript.
@@ -24,6 +24,24 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 | `policies/**/*.md` | `/policies/...` |
 
 `readme.md` files are maintainer notes and are not published. Pages use Starlight's frontmatter schema (`title` is required).
+
+## Live collections
+
+`src/live.config.ts` defines five live collections that mirror the server's documents (plan §6, §7). All are backed by one loader, `src/loaders/governance.ts`, the only code in the site that knows the server: no other file under `src/` names the binding, `GOVERNANCE_URL` or an API path.
+
+| Collection | Server document | Entry id | Collection filter |
+|---|---|---|---|
+| `bodies` | `/v1/bodies` | the body key: its slug lowercased (`gcp`), or its lowercase address while its metadata is pending (`bodyKey()`) | `kind` |
+| `proposals` | `/v1/proposals`; entries from `/v1/proposals/{slug}` | the slug (`GCP-1`, `1-L`) | `body` (key, CAIP-10 id or address), `status` (case-insensitive), `type` (DAOIP-4), `source` |
+| `members` | `/v1/members` | the checksummed address | `body` (CAIP-10 id or address) |
+| `activities` | `/v1/activity` | the DAOIP-2 activity id | `proposal` (slug), `member` (CAIP-10 id or address), `kind` |
+| `status` | `/v1/status` | `status` (one entry) | none |
+
+- `loadCollection` fetches the whole document and filters it in the loader. `loadEntry` fetches `/v1/proposals/{slug}` for a proposal (the entry then also has `description`, `actions` and `activities`) and picks a body, member or activity from its document. A body or member can be looked up by key, CAIP-10 id or address.
+- **Server access:** the `GOVERNANCE` service binding, called with `fetch` (never RPC methods: Workers Cache only covers `fetch`). When `GOVERNANCE_URL` is set (local dev, in `.dev.vars`), it takes precedence and the loader uses the global `fetch` on that origin. `cloudflare:workers` is imported on first use, because `astro sync` and `astro check` load the live config in Node.
+- **Cache hints:** every entry has `tags` (`bodies` + `body:<key>`, `proposals` + `proposal:<slug>`, `members` + `member:<lowercase address>`, `activities` + `proposal:<slug>`, `status`) and `lastModified`, the server's `synced_at` (the documents' `asOf.time`, Unix seconds). A collection result also carries its collection tag.
+- **Errors:** nothing throws. A server that is unreachable, answers non-2xx or sends an unexpected body gives `error`, a `GovernanceError` (`GovernanceError.is(error)`, `error.status` is the HTTP status when there was one). An unknown entry gives Astro's `LiveEntryNotFoundError` (`LiveEntryNotFoundError.is(error)`), so pages can tell "not found" (404) from "data unavailable".
+- **Types:** `types/governance-api.d.ts` is generated from the server's `/v1/openapi.json` by `npm run api:types` and committed. The loader's `LiveLoader<…>` generics use it, so `astro check` fails where the loader uses a field the API no longer has. There is no second schema in the site.
 
 ## Navigation
 
@@ -42,12 +60,14 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 
 ## Worker
 
-`wrangler.jsonc` holds the Worker's name, compatibility settings and domain. The build merges it into `dist/server/wrangler.json`, which is the config to run (`wrangler dev --config dist/server/wrangler.json`). It has no KV, D1, R2 or other bindings; the governance server's service binding is added with the live loader.
+`wrangler.jsonc` holds the Worker's name, compatibility settings and domain. The build merges it into `dist/server/wrangler.json`, which is the config to run (`wrangler dev --config dist/server/wrangler.json`). Its only binding besides `ASSETS` is the `GOVERNANCE` service binding to the `governance-server` Worker (no `entrypoint`, so the server's `fetch` handler). It has no KV, D1 or R2.
 
 ## Checks
 
 - `npm run check`: `astro check`.
 - `npm run build`.
-- `npm test`: `node:test` suites in `test/` that check `dist/` (every agreement and policy prerendered, no KV namespace, the on-demand route absent from the static output, the sidebar) and run the built Worker with `wrangler dev` to fetch an agreement and the on-demand route.
+- `npm test`: `node:test` suites in `test/` that check `dist/` (every agreement and policy prerendered, no KV namespace, the `GOVERNANCE` service binding, the on-demand route absent from the static output, the sidebar) and run the built Worker with `wrangler dev` to fetch an agreement and the on-demand route.
+  - `test/loader.test.mjs` runs the live collections through Astro's `getLiveCollection` / `getLiveEntry` in Node, with a fake service binding serving `test/fixtures/governance/` (documents captured from the server's handlers over the real chain history). `test/support/hooks.mjs` maps `cloudflare:workers` and `astro:content` for Node.
+  - `test/types.test.mjs` renames fields in a copy of the generated types and checks that the loader then fails to type-check.
 
 CI runs all three on every push and pull request.

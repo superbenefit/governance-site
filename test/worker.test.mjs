@@ -258,13 +258,12 @@ test('/governance lists every body and links to the server daoURI', async () => 
 	assert.ok(html.includes(`<a href="${DAO_URI}" class="dao-uri">${DAO_URI}</a>`), 'links to /v1/dao');
 });
 
-test('/governance is cached for 5 minutes with the loader cacheHints', async () => {
+test('/governance is cached for 12 hours with the loader cacheHints', async () => {
 	const res = await fetch(`${origin}/governance/`);
 	assert.equal(res.status, 200);
-	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
 	const tags = res.headers.get('Cache-Tag')?.split(',');
-	assert.ok(tags?.includes('bodies') && tags.includes('body:gcp') && tags.includes('status'), String(tags));
-	assert.equal(res.headers.get('Last-Modified'), SYNCED_AT.toUTCString());
+	assert.ok(tags?.includes('bodies') && tags.includes('body:gcp'), String(tags));
 });
 
 test('the GCP page shows 3 of 6, its six members and its permissions in the HTML (no JavaScript)', async () => {
@@ -352,7 +351,7 @@ test('/proposals lists every proposal with its slug, title, body, status and typ
 	assert.deepEqual(rows.find((r) => r.slug === 'GCP-1')?.cells.slice(2), ['General Circle', 'Active', 'metagov/small-change']);
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-1') && tags.includes('bodies'), String(tags));
-	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
 });
 
 test('all 16 legacy proposals are listed, each labelled "Legacy (off-chain)"', async () => {
@@ -487,18 +486,17 @@ test('an ACCEPTED proposal with executable false shows "passed, cannot be execut
 	assert.equal(rows[1][0], 'true');
 	assert.match(rows[1][1], /^0x4F17…dAE2 Yes 12,000 Counts/);
 	assert.ok(page.includes('1 vote counts'));
-	// Open proposals keep the route's 5 minutes.
+	// An archived proposal never changes: 30 days.
 	const res = await fetch(`${origin}/proposals/SBP-2/`);
-	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
 });
 
-test('an EXECUTED proposal is cached like every other page, with its tags', async () => {
+test('an EXECUTED proposal is cached for 30 days, with its tags', async () => {
 	const res = await fetch(`${origin}/proposals/GCP-2/`);
 	assert.equal(res.status, 200);
-	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=300\b/);
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-2') && tags.includes('bodies'), String(tags));
-	assert.equal(res.headers.get('Last-Modified'), new Date(GCP1_DETAIL.asOf.time * 1000).toUTCString());
 	const page = text(await res.text());
 	assert.ok(page.includes('Status Executed'));
 	assert.ok(page.includes('Executed') && page.includes('Etherscan (log 12)'));
@@ -516,7 +514,7 @@ test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not
 	assert.ok(page.includes('For 100,000') && page.includes('Abstain 25,000'), 'tally');
 	assert.ok(html.includes(LEGACY_DETAIL.description), 'description markup');
 	assert.equal([...html.matchAll(/<tr data-counts="true"/g)].length, LEGACY_DETAIL.activities.length);
-	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=300\b/);
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
 });
 
 test('voters and creators link to a member page only when they are current members, otherwise to Etherscan', async () => {
@@ -602,7 +600,7 @@ test('/members lists every member, including 57 token holders, with ENS names or
 	assert.ok(rows[0][1].includes('href="/governance/gcp/"') && rows[0][1].includes('General Circle'));
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('members') && tags.includes(`member:${MEMBER.toLowerCase()}`) && tags.includes('bodies'), String(tags));
-	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
 });
 
 test("a member's page shows the ENS name and each membership with one Etherscan and one Blockscout link", async () => {

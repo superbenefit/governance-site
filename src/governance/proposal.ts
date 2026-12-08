@@ -16,6 +16,19 @@ import type { Evidence } from './links.ts';
 
 type Action = NonNullable<Proposal['actions']>[number];
 
+/**
+ * Which of the three proposal pages (§7) a proposal gets:
+ * - `legacy`: a Snapshot proposal, served as is;
+ * - `open`: an Aragon proposal with status `OPEN` (not archived yet);
+ * - `archived`: an Aragon proposal with its final outcome, which never changes.
+ */
+export type ProposalView = 'open' | 'archived' | 'legacy';
+
+export function proposalView(proposal: Pick<Proposal, 'source' | 'status'>): ProposalView {
+	if (proposal.source === 'snapshot') return 'legacy';
+	return (proposal.status ?? 'OPEN').toUpperCase() === 'OPEN' ? 'open' : 'archived';
+}
+
 /** One line of a table of labels and values. */
 export interface Row {
 	label: string;

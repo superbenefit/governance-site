@@ -22,6 +22,7 @@ import { accountLink, bodyPath, etherscanAddress, memberAddressSet, shortAddress
 import {
 	actionViews,
 	formatTime,
+	proposalView,
 	recordRows,
 	tallyRows,
 	typeSourceText,
@@ -39,7 +40,8 @@ const [result, bodies, members] = await Promise.all([
 	getLiveCollection('members'),
 ]);
 const proposal = result.entry?.data;
-cachePage(Astro.cache, [result, bodies, members]);
+// Archived and legacy proposals never change: 30 days instead of 12 hours.
+cachePage(Astro.cache, [result, bodies, members], proposal !== undefined && proposalView(proposal) !== 'open');
 
 const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;

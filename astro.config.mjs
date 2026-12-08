@@ -20,16 +20,16 @@ export default defineConfig({
 	// @astrojs/cloudflare are pinned to exact versions; .docs/ARCHITECTURE.md
 	// describes the manual fallback.
 	cache: { provider: cacheCloudflare() },
-	// Every governance route: 5 minutes fresh, then 10 minutes
-	// stale-while-revalidate. Pages pass the loader's cacheHint through
-	// cachePage() in src/cache.ts.
+	// Every governance route: 12 hours, since the server collects data every
+	// 12. Archived and legacy proposal pages raise it to 30 days, and errors
+	// are not cached, through cachePage() in src/cache.ts.
 	routeRules: {
-		'/governance': { maxAge: 300, swr: 600 },
-		'/governance/[body]': { maxAge: 300, swr: 600 },
-		'/proposals': { maxAge: 300, swr: 600 },
-		'/proposals/[slug]': { maxAge: 300, swr: 600 },
-		'/members': { maxAge: 300, swr: 600 },
-		'/members/[address]': { maxAge: 300, swr: 600 },
+		'/governance': { maxAge: 43200 },
+		'/governance/[body]': { maxAge: 43200 },
+		'/proposals': { maxAge: 43200 },
+		'/proposals/[slug]': { maxAge: 43200 },
+		'/members': { maxAge: 43200 },
+		'/members/[address]': { maxAge: 43200 },
 	},
 	integrations: [
 		starlight({

@@ -17,7 +17,8 @@ registerHooks({ resolve });
 
 const { env } = await import('./support/cloudflare-workers.mjs');
 const { default: config } = await import('../astro.config.mjs');
-const { cachePage, ROUTE_RULE } = await import('../src/cache.ts');
+const { ARCHIVE_RULE, cachePage, ROUTE_RULE } = await import('../src/cache.ts');
+const { proposalView } = await import('../src/governance/proposal.ts');
 const { collections } = await import('../src/live.config.ts');
 const { createGetLiveEntry } = await import('astro/content/runtime');
 // Astro's runtime cache and route matching, which `astro` does not export.
@@ -78,14 +79,15 @@ describe('configuration', () => {
 		assert.equal(config.cache?.provider?.entrypoint, '@astrojs/cloudflare/cache/provider');
 	});
 
-	test('routeRules give exactly the governance routes { maxAge: 300, swr: 600 }', () => {
-		assert.deepEqual(ROUTE_RULE, { maxAge: 300, swr: 600 });
-		assert.deepEqual(config.routeRules, Object.fromEntries(ROUTES.map((r) => [r, { maxAge: 300, swr: 600 }])));
+	test('routeRules give exactly the governance routes { maxAge: 43200 }, with no swr', () => {
+		assert.deepEqual(ROUTE_RULE, { maxAge: 43200 });
+		assert.deepEqual(config.routeRules, Object.fromEntries(ROUTES.map((r) => [r, { maxAge: 43200 }])));
+		assert.deepEqual(ARCHIVE_RULE, { maxAge: 2592000 });
 	});
 
 	test('the rules match the governance pages, with or without a trailing slash, and nothing else', () => {
 		for (const path of ['/governance', '/governance/', '/governance/gcp/', '/proposals/', '/proposals/GCP-1', '/proposals/1-L/', '/members/', '/members/0xAbC/']) {
-			assert.deepEqual(matchCacheRoute(path, compiled), { maxAge: 300, swr: 600 }, path);
+			assert.deepEqual(matchCacheRoute(path, compiled), { maxAge: 43200 }, path);
 		}
 		for (const path of ['/', '/agreements/dao/operating-agreement/', '/proposals/GCP-1/votes', '/governanceX']) {
 			assert.equal(matchCacheRoute(path, compiled), null, path);
@@ -94,51 +96,55 @@ describe('configuration', () => {
 });
 
 describe('cachePage', () => {
-	test('every proposal keeps the route rule, whatever its status', async () => {
-		for (const slug of ['GCP-1', '1-L']) {
-			const path = `/proposals/${slug}/`;
-			const cache = cacheFor(path);
-			cachePage(cache, [await getLiveEntry('proposals', slug)]);
-			assert.equal(
-				headersFor(cache, path).get('Cloudflare-CDN-Cache-Control'),
-				'public, max-age=300, stale-while-revalidate=600',
-				slug,
-			);
+	/** Caches proposal `slug`'s page as /proposals/[slug] does; returns its CDN Cache-Control. */
+	async function proposalPage(slug, fields = {}) {
+		const path = `/proposals/${slug}/`;
+		const cache = cacheFor(path);
+		const result = await getLiveEntry('proposals', slug);
+		const proposal = { ...result.entry.data, ...fields };
+		cachePage(cache, [result], proposalView(proposal) !== 'open');
+		return { cache, header: headersFor(cache, path).get('Cloudflare-CDN-Cache-Control') };
+	}
+
+	test('an open proposal page keeps the route rule: 12 hours', async () => {
+		const { cache, header } = await proposalPage('GCP-1');
+		assert.equal(cache.options.maxAge, 43200);
+		assert.equal(header, 'public, max-age=43200');
+	});
+
+	test('an archived proposal page (status other than OPEN) is cached for 30 days', async () => {
+		for (const status of ['EXECUTED', 'EXPIRED', 'ACCEPTED', 'REJECTED']) {
+			const { header } = await proposalPage('GCP-1', { status });
+			assert.equal(header, 'public, max-age=2592000', status);
 		}
 	});
 
-	test('passes the loader cacheHint through: ACTIVE GCP-1 from the loader', async () => {
-		const path = '/proposals/GCP-1/';
-		const cache = cacheFor(path);
-		const result = await getLiveEntry('proposals', 'GCP-1');
-		assert.equal(result.entry.data.status, 'ACTIVE');
-		cachePage(cache, [result]);
-		assert.equal(cache.options.maxAge, 300);
-		assert.deepEqual(cache.tags, ['proposals', 'proposal:GCP-1']);
-		assert.deepEqual(cache.options.lastModified, SYNCED_AT);
-		const headers = headersFor(cache, path);
-		assert.equal(headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=300, stale-while-revalidate=600');
-		assert.equal(headers.get('Cache-Tag'), `proposals,proposal:GCP-1,astro-path:${path}`);
-		assert.equal(headers.get('Last-Modified'), SYNCED_AT.toUTCString());
+	test('a legacy proposal page is cached for 30 days', async () => {
+		const { header } = await proposalPage('1-L');
+		assert.equal(header, 'public, max-age=2592000');
 	});
 
-	test('merges several results: tags accumulate, the latest lastModified wins', async () => {
+	test("passes the loader cacheHint's tags through", async () => {
+		const path = '/proposals/GCP-1/';
+		const { cache } = await proposalPage('GCP-1');
+		assert.deepEqual(cache.tags, ['proposals', 'proposal:GCP-1']);
+		assert.equal(headersFor(cache, path).get('Cache-Tag'), `proposals,proposal:GCP-1,astro-path:${path}`);
+	});
+
+	test('merges several results: tags accumulate', async () => {
 		const cache = cacheFor('/governance/');
-		const status = await getLiveEntry('status', 'status');
-		const later = new Date(SYNCED_AT.getTime() + 1000);
-		cachePage(cache, [status, { cacheHint: { tags: ['bodies'], lastModified: later } }]);
-		assert.deepEqual(cache.tags, ['status', 'bodies']);
-		assert.deepEqual(cache.options.lastModified, later);
-		assert.equal(cache.options.maxAge, 300);
+		cachePage(cache, [await getLiveEntry('bodies', 'gcp'), { cacheHint: { tags: ['members'] } }]);
+		assert.deepEqual(cache.tags, ['bodies', 'body:gcp', 'members']);
+		assert.equal(cache.options.maxAge, 43200);
 	});
 
 	test('a loader error turns caching off for the page, route rule included', async () => {
 		serverUp = false;
 		try {
 			const cache = cacheFor('/governance/');
-			const status = await getLiveEntry('status', 'status');
-			assert.ok(status.error);
-			cachePage(cache, [status]);
+			const bodies = await getLiveEntry('bodies', 'gcp');
+			assert.ok(bodies.error);
+			cachePage(cache, [bodies], true);
 			assert.equal(isCacheActive(cache), false);
 			assert.equal(headersFor(cache, '/governance/'), null);
 		} finally {
@@ -150,7 +156,7 @@ describe('cachePage', () => {
 		const cache = cacheFor('/proposals/NOPE-1/');
 		const result = await getLiveEntry('proposals', 'NOPE-1');
 		assert.equal(result.error?.name, 'LiveEntryNotFoundError');
-		cachePage(cache, [result]);
+		cachePage(cache, [result], true);
 		assert.equal(isCacheActive(cache), false);
 	});
 });

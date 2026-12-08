@@ -2,22 +2,27 @@
  * Route caching for the governance pages (docs/PLAN.md §7 Caching).
  *
  * Pages are cached in Workers Cache by Astro route caching with the
- * Cloudflare provider (`cache` in astro.config.mjs). Every governance route
- * gets `ROUTE_RULE` from `routeRules` in astro.config.mjs; a page then calls `cachePage()` with
- * the results of its live collection calls, which passes the loader's
- * `cacheHint` (tags and `lastModified`) on. Every page uses the same rule, so
- * the data-age line and warning are never more than a few minutes old.
+ * Cloudflare provider (`cache` in astro.config.mjs).
  *
- * There is no purge on sync: pages expire within 5 minutes and the server
- * syncs every 15.
+ * - Every governance route gets `ROUTE_RULE` from `routeRules` in
+ *   astro.config.mjs: 12 hours, since the server collects data every 12.
+ * - An archived or legacy proposal page never changes, so it gets
+ *   `ARCHIVE_RULE`: 30 days.
+ * - Error, not-found and "data unavailable" responses are not cached.
+ *
+ * A page calls `cachePage()` with the results of its live collection calls,
+ * which passes the loader's `cacheHint` tags on.
  *
  * This module is plain erasable TypeScript so Node's type stripping can load
  * it in tests.
  */
 import type { CacheHint, CacheOptions } from 'astro';
 
-/** Every governance route: fresh for 5 minutes, then stale-while-revalidate for 10. */
-export const ROUTE_RULE = { maxAge: 300, swr: 600 } as const;
+/** Every governance route: 12 hours. */
+export const ROUTE_RULE = { maxAge: 43200 } as const;
+
+/** An archived or legacy proposal page: 30 days. */
+export const ARCHIVE_RULE = { maxAge: 2592000 } as const;
 
 /** The part of `Astro.cache` this module uses. */
 export interface CacheSetter {
@@ -33,12 +38,13 @@ export interface LiveResult {
 /**
  * Applies a governance page's caching to `Astro.cache`.
  *
- * - `results`: every live collection result the page rendered from. Their
- *   `cacheHint`s are passed to `cache.set()`. If any result has an error
- *   (server unreachable, not found), the page is not cached at all, so a
- *   "data unavailable" page or a 404 never stays in the cache.
+ * - `results`: every live collection result the page rendered from. If any
+ *   has an error (server unreachable, not found), the page is not cached at
+ *   all, route rule included. Otherwise their `cacheHint`s are passed on.
+ * - `archived`: the page is an archived or legacy proposal, cached for
+ *   `ARCHIVE_RULE` instead of the route rule.
  */
-export function cachePage(cache: CacheSetter, results: readonly LiveResult[]): void {
+export function cachePage(cache: CacheSetter, results: readonly LiveResult[], archived = false): void {
 	if (results.some((result) => result.error)) {
 		cache.set(false);
 		return;
@@ -46,4 +52,5 @@ export function cachePage(cache: CacheSetter, results: readonly LiveResult[]): v
 	for (const { cacheHint } of results) {
 		if (cacheHint) cache.set(cacheHint);
 	}
+	if (archived) cache.set(ARCHIVE_RULE);
 }

@@ -2,15 +2,24 @@
 /**
  * Governance overview, rendered on request in the Worker.
  *
- * This route proves the site's rendering mode: it is not prerendered, yet it
- * renders inside Starlight's layout with the site sidebar. The governance
- * pages replace its content once the live collections exist.
+ * This route proves the site's rendering mode and its route caching: it is
+ * not prerendered, yet it renders inside Starlight's layout with the site
+ * sidebar, and it reads the server's sync status through the live loader and
+ * passes the result to cachePage(). The governance pages replace its content.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveEntry } from 'astro:content';
+import { cachePage } from '../../cache.ts';
+import { STATUS_ID } from '../../loaders/governance.ts';
 
 export const prerender = false;
 
+const status = await getLiveEntry('status', STATUS_ID);
+cachePage(Astro.cache, [status]);
+
 const renderedAt = new Date().toISOString();
+const sync = status.entry?.data;
+const syncedAt = sync?.synced_at === undefined ? undefined : new Date(sync.synced_at * 1000).toISOString();
 ---
 
 <StarlightPage
@@ -23,6 +32,17 @@ const renderedAt = new Date().toISOString();
 		The structure of SuperBenefit DAO on Ethereum will appear here: its governance bodies, their
 		settings and members, and who can do what.
 	</p>
+	{
+		status.error ? (
+			<p>Governance data is unavailable right now.</p>
+		) : syncedAt ? (
+			<p>
+				Governance data as of block {sync?.cursor_block}, synced <time datetime={syncedAt}>{syncedAt}</time>.
+			</p>
+		) : (
+			<p>The governance server has not synced yet.</p>
+		)
+	}
 	<p>
 		This page is rendered on request. Rendered at <time datetime={renderedAt}>{renderedAt}</time>.
 	</p>

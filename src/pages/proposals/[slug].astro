@@ -1,14 +1,28 @@
 ---
 /**
  * /proposals/[slug]: one proposal, rendered on request in the Worker
- * (docs/PLAN.md §7 Proposal page, R3, R4, R5, R9): status, proposal type,
- * tally, votes, decoded actions, the description (sanitized by the server,
- * rendered as is), Etherscan and Blockscout links for each transaction and
- * log, and "Open in Aragon" for Aragon proposals. Legacy Snapshot proposals
- * are labelled "Legacy (off-chain)" and link to Snapshot.
+ * (docs/PLAN.md §7 Proposal page, R3, R4, R5, R8), in one of three views
+ * (proposalView in src/governance/proposal.ts):
  *
- * Voters and creators link to their member page only when they are current
- * members (in the `members` collection); anyone else links to Etherscan.
+ * - Open (status OPEN): title, summary, proposal type, start and end dates,
+ *   proposer, the body that decides, who can vote (that body's members),
+ *   the evidence links of its creation, and "Open in Aragon" to view or
+ *   vote. Once its end date has passed it reads "Voting ended, final record
+ *   pending" and the Aragon link is to view only. No tally and no votes: the
+ *   server records them when it archives the proposal.
+ * - Archived: title, summary, outcome, proposal type, dates, proposer, the
+ *   body that decided, final tally, votes or approvals, decoded actions, the
+ *   description (sanitized by the server, rendered as is), Etherscan and
+ *   Blockscout links for each transaction and log, and "Open in Aragon".
+ * - Legacy: the Snapshot record as served, labelled "Legacy (off-chain)",
+ *   with its link to Snapshot.
+ *
+ * Archived and legacy pages never change, so they are cached for 30 days;
+ * an open page keeps the route's 12 hours (src/cache.ts).
+ *
+ * Voters, creators and the voters list link to a member page only for
+ * current members (in the `members` collection); anyone else links to
+ * Etherscan.
  *
  * `[slug]` is the proposal's slug (`GCP-1`, `1-L`). An unknown slug is a 404.
  */
@@ -17,16 +31,19 @@ import { getLiveCollection, getLiveEntry } from 'astro:content';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import { cachePage } from '../../cache.ts';
-import { isNotFound } from '../../governance/describe.ts';
-import { accountLink, bodyPath, etherscanAddress, memberAddressSet, shortAddress } from '../../governance/links.ts';
+import { formatToken, isNotFound, membershipsIn } from '../../governance/describe.ts';
+import { accountLink, bodyPath, etherscanAddress, memberAddressSet, memberPath, shortAddress } from '../../governance/links.ts';
 import {
 	actionViews,
 	formatTime,
+	openStatusText,
 	proposalView,
 	recordRows,
 	tallyRows,
 	typeSourceText,
 	voteRows,
+	votersLine,
+	votingEnded,
 } from '../../governance/proposal.ts';
 import { LEGACY_LABEL, bodyLabel, bodyNames, statusLabel, titleOf, typeOf } from '../../governance/proposals.ts';
 import { bodyKey } from '../../loaders/governance.ts';
@@ -40,31 +57,43 @@ const [result, bodies, members] = await Promise.all([
 	getLiveCollection('members'),
 ]);
 const proposal = result.entry?.data;
+const view = proposal ? proposalView(proposal) : undefined;
 // Archived and legacy proposals never change: 30 days instead of 12 hours.
-cachePage(Astro.cache, [result, bodies, members], proposal !== undefined && proposalView(proposal) !== 'open');
+cachePage(Astro.cache, [result, bodies, members], view === 'archived' || view === 'legacy');
 
 const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;
 
+const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const body = proposal?.body ? bodyList.find((b) => b.id.toLowerCase() === proposal.body?.toLowerCase()) : undefined;
-const legacy = proposal?.source === 'snapshot';
+const memberList = members.entries?.map((e) => e.data);
 // Only current members have a member page; anyone else links to Etherscan.
-const memberSet = memberAddressSet(members.entries?.map((e) => e.data.address));
+const memberSet = memberAddressSet(memberList?.map((m) => m.address));
 const account = (id: string) => accountLink(id, memberSet);
-const tally = proposal ? tallyRows(proposal) : [];
-const votes = proposal ? voteRows(proposal) : [];
+const open = view === 'open';
+const ended = proposal && open ? votingEnded(proposal, now) : false;
+// Who can vote on an open proposal: the deciding body's members.
+const voters = open && body && memberList ? membershipsIn(body, memberList) : undefined;
+const tokenVoting = body?.kind === 'tokenVoting';
+const tally = proposal && !open ? tallyRows(proposal) : [];
+const votes = proposal && !open ? voteRows(proposal) : [];
 const counting = votes.filter((v) => v.counts).length;
-const actions = proposal ? actionViews(proposal.actions) : [];
+const actions = proposal && view === 'archived' ? actionViews(proposal.actions) : [];
 const records = proposal ? recordRows(proposal) : [];
 const type = proposal ? typeOf(proposal) : '';
-const HEADINGS = [
-	{ depth: 2, slug: 'tally', text: 'Tally' },
-	{ depth: 2, slug: 'votes', text: 'Votes' },
-	{ depth: 2, slug: 'actions', text: 'Actions' },
-	{ depth: 2, slug: 'description', text: 'Description' },
-	...(records.length ? [{ depth: 2, slug: 'evidence', text: 'Evidence' }] : []),
-];
+const HEADINGS = open
+	? [
+			{ depth: 2, slug: 'voters', text: 'Who can vote' },
+			...(records.length ? [{ depth: 2, slug: 'evidence', text: 'Evidence' }] : []),
+		]
+	: [
+			{ depth: 2, slug: 'tally', text: 'Tally' },
+			{ depth: 2, slug: 'votes', text: 'Votes' },
+			...(view === 'archived' ? [{ depth: 2, slug: 'actions', text: 'Actions' }] : []),
+			{ depth: 2, slug: 'description', text: 'Description' },
+			...(records.length ? [{ depth: 2, slug: 'evidence', text: 'Evidence' }] : []),
+		];
 ---
 
 {
@@ -86,10 +115,10 @@ const HEADINGS = [
 			}}
 			headings={HEADINGS}
 		>
-			<dl class="governance-proposal" data-slug={proposal.slug} data-source={proposal.source}>
+			<dl class="governance-proposal" data-slug={proposal.slug} data-source={proposal.source} data-view={view}>
 				<dt>Body</dt>
 				<dd>
-					{legacy ? (
+					{view === 'legacy' ? (
 						<span class="legacy-label">{LEGACY_LABEL}</span>
 					) : body ? (
 						<a href={bodyPath(bodyKey(body))}>{body.name}</a>
@@ -97,10 +126,8 @@ const HEADINGS = [
 						bodyLabel(proposal, bodyNames(bodyList))
 					)}
 				</dd>
-				<dt>Status</dt>
-				<dd class="proposal-status">
-					{statusLabel(proposal)}
-				</dd>
+				<dt>{view === 'archived' ? 'Outcome' : 'Status'}</dt>
+				<dd class="proposal-status">{open ? openStatusText(proposal, now) : statusLabel(proposal)}</dd>
 				<dt>Proposal type</dt>
 				<dd>
 					{type ? (
@@ -121,15 +148,32 @@ const HEADINGS = [
 						</dd>
 					</>
 				)}
+				{proposal.proposer && (
+					<>
+						<dt>Proposer</dt>
+						<dd>
+							<a
+								href={account(proposal.proposer).href}
+								class="account"
+								rel={account(proposal.proposer).external ? 'external noopener' : undefined}
+							>
+								<code>{shortAddress(proposal.proposer)}</code>
+							</a>
+						</dd>
+					</>
+				)}
 			</dl>
 
 			{proposal.summary && <p class="proposal-summary">{proposal.summary}</p>}
 
 			<p class="proposal-links">
 				{proposal.links.aragon && (
-					<a href={proposal.links.aragon} class="open-in-aragon" rel="external noopener">
-						Open in Aragon
-					</a>
+					<span>
+						<a href={proposal.links.aragon} class="open-in-aragon" rel="external noopener">
+							Open in Aragon
+						</a>
+						{open && (ended ? ' to view it.' : ' to view it or vote.')}
+					</span>
 				)}
 				{proposal.links.snapshot && (
 					<a href={proposal.links.snapshot} class="open-in-snapshot" rel="external noopener">
@@ -137,122 +181,151 @@ const HEADINGS = [
 					</a>
 				)}
 			</p>
-			{legacy && (
+			{view === 'legacy' && (
 				<p>
 					This is a legacy off-chain proposal from SuperBenefit's retired Snapshot space. Its votes were signed
 					messages, not transactions, so they have no on-chain evidence; Snapshot holds the record.
 				</p>
 			)}
 
-			<h2 id="tally">Tally</h2>
-			{tally.length ? (
-				<dl class="proposal-tally">
-					{tally.map((row) => (
+			{open ? (
+				<>
+					<h2 id="voters">Who can vote</h2>
+					{!voters ? (
+						<DataUnavailable />
+					) : !body || voters.length === 0 ? (
+						<p>No members of this body are known.</p>
+					) : (
 						<>
-							<dt>{row.label}</dt>
-							<dd>{row.value}</dd>
+							<p>{votersLine(body, voters.length)}</p>
+							<ul class="proposal-voters">
+								{voters.map(({ member, membership }) => (
+									<li>
+										<a href={memberPath(member.address)}>{member.ensName ?? <code>{member.address}</code>}</a>
+										{tokenVoting && membership.weight !== undefined && `, ${formatToken(membership.weight)} voting power`}
+									</li>
+								))}
+							</ul>
 						</>
-					))}
-				</dl>
-			) : (
-				<p>No tally has been recorded for this proposal.</p>
-			)}
-
-			<h2 id="votes">Votes</h2>
-			{votes.length === 0 ? (
-				<p>No votes have been cast.</p>
+					)}
+				</>
 			) : (
 				<>
-					<p>
-						{counting} {counting === 1 ? 'vote counts' : 'votes count'}: each voter's latest.
-						{votes.length > counting && ' Earlier votes that a voter replaced are listed but do not count.'}
-					</p>
-					<div class="proposal-table">
-						<table class="proposal-votes">
-							<thead>
-								<tr>
-									<th scope="col">Voter</th>
-									<th scope="col">Vote</th>
-									<th scope="col">Voting power</th>
-									<th scope="col">Counts</th>
-									<th scope="col">When</th>
-									{!legacy && <th scope="col">Evidence</th>}
-								</tr>
-							</thead>
-							<tbody>
-								{votes.map((vote) => (
-									<tr data-counts={String(vote.counts)}>
-										<td>
-											<a
-												href={account(vote.member).href}
-												class="account"
-												rel={account(vote.member).external ? 'external noopener' : undefined}
-											>
-												<code>{shortAddress(vote.member)}</code>
-											</a>
-										</td>
-										<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
-										<td>{vote.weight}</td>
-										<td>{vote.counts ? 'Counts' : 'Replaced by a later vote'}</td>
-										<td>{formatTime(vote.time)}</td>
-										{!legacy && <td>{vote.evidence && <EvidenceLinks evidence={vote.evidence} />}</td>}
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				</>
-			)}
+					<h2 id="tally">Tally</h2>
+					{tally.length ? (
+						<dl class="proposal-tally">
+							{tally.map((row) => (
+								<>
+									<dt>{row.label}</dt>
+									<dd>{row.value}</dd>
+								</>
+							))}
+						</dl>
+					) : (
+						<p>No tally is recorded for this proposal.</p>
+					)}
 
-			<h2 id="actions">Actions</h2>
-			{actions.length === 0 ? (
-				<p>This proposal has no on-chain actions.</p>
-			) : (
-				<ol class="proposal-actions">
-					{actions.map((action) => (
-						<li data-decoded={String(action.decoded)}>
+					<h2 id="votes">Votes</h2>
+					{votes.length === 0 ? (
+						<p>No votes or approvals are recorded for this proposal.</p>
+					) : (
+						<>
 							<p>
-								<code>{action.call}</code> on{' '}
-								<a href={etherscanAddress(action.to)} rel="external noopener">
-									<code>{action.to}</code>
-								</a>
-								{action.value && `, sending ${action.value}`}
+								{counting} {counting === 1 ? 'vote counts' : 'votes count'}: each voter's latest.
+								{votes.length > counting && ' Earlier votes that a voter replaced are listed but do not count.'}
 							</p>
-							{action.args.length > 0 && (
-								<dl>
-									{action.args.map((arg) => (
-										<>
-											<dt>
-												<code>{arg.label}</code>
-											</dt>
-											<dd>
-												{arg.value.split('\n').map((line, i) => (
-													<>
-														{i > 0 && <br />}
-														<code>{line}</code>
-													</>
-												))}
-											</dd>
-										</>
-									))}
-								</dl>
-							)}
-							<details>
-								<summary>Raw calldata</summary>
-								<code class="calldata">{action.data}</code>
-							</details>
-						</li>
-					))}
-				</ol>
-			)}
+							<div class="proposal-table">
+								<table class="proposal-votes">
+									<thead>
+										<tr>
+											<th scope="col">Voter</th>
+											<th scope="col">Vote</th>
+											<th scope="col">Voting power</th>
+											<th scope="col">Counts</th>
+											<th scope="col">When</th>
+											{view === 'archived' && <th scope="col">Evidence</th>}
+										</tr>
+									</thead>
+									<tbody>
+										{votes.map((vote) => (
+											<tr data-counts={String(vote.counts)}>
+												<td>
+													<a
+														href={account(vote.member).href}
+														class="account"
+														rel={account(vote.member).external ? 'external noopener' : undefined}
+													>
+														<code>{shortAddress(vote.member)}</code>
+													</a>
+												</td>
+												<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
+												<td>{vote.weight}</td>
+												<td>{vote.counts ? 'Counts' : 'Replaced by a later vote'}</td>
+												<td>{formatTime(vote.time)}</td>
+												{view === 'archived' && <td>{vote.evidence && <EvidenceLinks evidence={vote.evidence} />}</td>}
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						</>
+					)}
 
-			<h2 id="description">Description</h2>
-			{proposal.description ? (
-				<div class="proposal-description">
-					<Fragment set:html={proposal.description} />
-				</div>
-			) : (
-				<p>{proposal.name ? 'This proposal has no description.' : 'The description is pending: its metadata has not been read yet.'}</p>
+					{view === 'archived' && (
+						<>
+							<h2 id="actions">Actions</h2>
+							{actions.length === 0 ? (
+								<p>This proposal has no on-chain actions.</p>
+							) : (
+								<ol class="proposal-actions">
+									{actions.map((action) => (
+										<li data-decoded={String(action.decoded)}>
+											<p>
+												<code>{action.call}</code> on{' '}
+												<a href={etherscanAddress(action.to)} rel="external noopener">
+													<code>{action.to}</code>
+												</a>
+												{action.value && `, sending ${action.value}`}
+											</p>
+											{action.args.length > 0 && (
+												<dl>
+													{action.args.map((arg) => (
+														<>
+															<dt>
+																<code>{arg.label}</code>
+															</dt>
+															<dd>
+																{arg.value.split('\n').map((line, i) => (
+																	<>
+																		{i > 0 && <br />}
+																		<code>{line}</code>
+																	</>
+																))}
+															</dd>
+														</>
+													))}
+												</dl>
+											)}
+											<details>
+												<summary>Raw calldata</summary>
+												<code class="calldata">{action.data}</code>
+											</details>
+										</li>
+									))}
+								</ol>
+							)}
+						</>
+					)}
+
+					<h2 id="description">Description</h2>
+					{proposal.description ? (
+						<div class="proposal-description">
+							<Fragment set:html={proposal.description} />
+						</div>
+					) : (
+						<p>This proposal has no description.</p>
+					)}
+				</>
 			)}
 
 			{records.length > 0 && (

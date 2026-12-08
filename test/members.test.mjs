@@ -191,19 +191,34 @@ describe("a member's votes", () => {
 	});
 
 	test('choices, weights and evidence: an on-chain approval and legacy votes, newest first', () => {
-		const rows = memberVotes(ACTIVITIES, `eip155:1:${THREE_BODIES}`);
+		// The member's real approval of GCP-1, as the server will serve it once
+		// the proposal is archived (here as GCP-2; the real GCP-1 is still open).
+		const tx = '0xc33f7d50892d18e53ed89a5e1bc9f367061583355977c0b22bec57a8013875d9';
+		const archived = {
+			id: `eip155:1:${tx}:1255`,
+			type: 'activity',
+			proposal: { type: 'proposal', id: 'eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=2', slug: 'GCP-2' },
+			member: { id: `eip155:1:${THREE_BODIES}` },
+			kind: 'approval',
+			current: true,
+			block: 26538157,
+			time: 1796162975,
+			tx,
+			logIndex: 1255,
+		};
+		const activities = [...ACTIVITIES, archived];
+		const rows = memberVotes(activities, `eip155:1:${THREE_BODIES}`);
 		assert.equal(rows.length, 6);
 		assert.deepEqual(
 			rows.map((r) => r.time),
 			[...rows.map((r) => r.time)].sort((a, b) => b - a),
 		);
 		const approval = rows.find((r) => r.kind === 'approval');
-		assert.equal(approval.slug, 'GCP-1');
+		assert.equal(approval.slug, 'GCP-2');
 		assert.equal(approval.choice, 'Approved');
 		assert.equal(approval.weight, '');
 		assert.equal(approval.legacy, false);
-		const source = ACTIVITIES.find((a) => a.id === approval.id);
-		assert.deepEqual(approval.evidence, { tx: source.tx, logIndex: source.logIndex });
+		assert.deepEqual(approval.evidence, { tx, logIndex: 1255 });
 		const legacy = rows.filter((r) => r.legacy);
 		assert.equal(legacy.length, 5);
 		assert.ok(legacy.every((r) => r.slug.endsWith('-L') && r.evidence === undefined && r.choice !== ''));

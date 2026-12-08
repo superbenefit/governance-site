@@ -20,10 +20,14 @@ let worker;
 let origin = '';
 
 const fixture = (/** @type {string} */ name) => readFileSync(join(root, 'test', 'fixtures', 'governance', `${name}.json`), 'utf8');
+/** Unix seconds now, and a week. */
+const NOW = Math.floor(Date.now() / 1000);
+const WEEK = 7 * 24 * 3600;
 /**
  * The real proposals document plus GCP-1 copied into proposals that differ in
- * status, type or body, since the real data has no executed GCP proposal and
- * no treasury/grant proposal yet.
+ * status, type, body or end date, since the real data has no archived GCP
+ * proposal and no treasury/grant proposal yet: GCP-5 is open with its end
+ * date a week ahead, GCP-6 open with its end date a week past.
  */
 function proposalsWithVariants() {
 	const doc = JSON.parse(fixture('proposals'));
@@ -31,10 +35,12 @@ function proposalsWithVariants() {
 	const gcp1 = doc.proposals.find((/** @type {any} */ p) => p.slug === 'GCP-1');
 	const variant = (/** @type {string} */ slug, /** @type {object} */ fields) => ({ ...structuredClone(gcp1), slug, ...fields });
 	doc.proposals.push(
-		variant('GCP-2', { status: 'EXECUTED', 'proposal-type': 'treasury/grant' }),
-		variant('GCP-3', { status: 'EXECUTED', 'proposal-type': undefined }),
-		variant('GCP-4', { status: 'REJECTED', 'proposal-type': 'treasury/grant' }),
-		variant('SBP-1', { body: sbp.id, status: 'EXECUTED', 'proposal-type': 'treasury/grant' }),
+		variant('GCP-2', { status: 'EXECUTED', 'proposal-type': 'treasury/grant', tally: { approvals: '3', minApprovals: '3' } }),
+		variant('GCP-3', { status: 'EXECUTED', 'proposal-type': undefined, tally: { approvals: '3', minApprovals: '3' } }),
+		variant('GCP-4', { status: 'EXPIRED', 'proposal-type': 'treasury/grant', tally: { approvals: '1', minApprovals: '3' } }),
+		variant('GCP-5', { endDate: NOW + WEEK }),
+		variant('GCP-6', { endDate: NOW - WEEK }),
+		variant('SBP-1', { body: sbp.id, status: 'EXECUTED', 'proposal-type': 'treasury/grant', tally: { abstain: '0', yes: '1', no: '0' } }),
 	);
 	return JSON.stringify(doc);
 }
@@ -43,18 +49,39 @@ const LEGACY_DETAIL = JSON.parse(fixture('proposals_1-L'));
 const EXECUTED_TX = `0x${'cd'.repeat(32)}`;
 const REPLACED_TX = `0x${'ab'.repeat(32)}`;
 /**
+ * GCP-1's real creation and approvals, for the archived variants (the real
+ * GCP-1 is still open, so the server serves no activities for it).
+ * @param {string} slug
+ */
+function gcp1Activities(slug) {
+	const activity = (/** @type {string} */ kind, /** @type {string} */ member, /** @type {number} */ block, /** @type {number} */ time, /** @type {string} */ tx, /** @type {number} */ logIndex, current = kind === 'approval') => ({
+		id: `eip155:1:${tx}:${logIndex}`,
+		type: 'activity',
+		proposal: { type: 'proposal', id: GCP1_DETAIL.id, slug },
+		member: { id: `eip155:1:${member}` },
+		kind,
+		...(current ? { current } : {}),
+		block,
+		time,
+		tx,
+		logIndex,
+	});
+	const { tx, logIndex } = GCP1_DETAIL.evidence.created;
+	return [
+		activity('created', GCP1_DETAIL.proposer, 26530481, 1796070443, tx, logIndex),
+		activity('approval', GCP1_DETAIL.proposer, 26530502, 1796070695, '0xd0d7553c097bdccf8dde33c606e7a2790ca73e54290600f6897d25d14e818dd5', 236),
+		activity('approval', '0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e', 26538157, 1796162975, '0xc33f7d50892d18e53ed89a5e1bc9f367061583355977c0b22bec57a8013875d9', 1255),
+	];
+}
+/**
  * Proposal detail documents the real data has no example of, made from
- * GCP-1's: an executed proposal (GCP-2, as in the list) and a token-voting
- * proposal that passed but cannot be executed, with one replaced vote (SBP-2).
+ * GCP-1's: an executed multisig proposal (GCP-2, as in the list), an
+ * accepted token-voting proposal with one replaced vote (SBP-2), an executed
+ * one created by a removed signer (GCP-3), and the two open variants.
  */
 function detailVariants() {
 	const sbp = JSON.parse(fixture('bodies')).bodies.find((/** @type {any} */ b) => b.slug === 'SBP');
-	const [created, approval] = GCP1_DETAIL.activities;
-	const activity = (/** @type {string} */ slug, /** @type {object} */ fields) => ({
-		...structuredClone(approval),
-		proposal: { ...approval.proposal, slug },
-		...fields,
-	});
+	const aragon = (/** @type {string} */ slug) => ({ aragon: `https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/${slug}` });
 	const gcp2 = {
 		...structuredClone(GCP1_DETAIL),
 		slug: 'GCP-2',
@@ -62,30 +89,46 @@ function detailVariants() {
 		'proposal-type': 'treasury/grant',
 		tally: { approvals: '3', minApprovals: '3' },
 		evidence: { ...GCP1_DETAIL.evidence, executed: { tx: EXECUTED_TX, logIndex: 12 } },
-		links: { aragon: 'https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/GCP-2' },
+		links: aragon('GCP-2'),
+		activities: gcp1Activities('GCP-2'),
 	};
-	gcp2.activities.push(
-		activity('GCP-2', { id: `eip155:1:${EXECUTED_TX}:12`, kind: 'executed', current: undefined, member: { id: GCP1_DETAIL.body }, tx: EXECUTED_TX, logIndex: 12 }),
-	);
+	gcp2.activities.push({
+		...structuredClone(gcp2.activities[0]),
+		id: `eip155:1:${EXECUTED_TX}:12`,
+		kind: 'executed',
+		member: { id: GCP1_DETAIL.body },
+		block: 26540000,
+		time: 1796200000,
+		tx: EXECUTED_TX,
+		logIndex: 12,
+	});
 	const voter = 'eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2';
-	const vote = (/** @type {string} */ option, /** @type {boolean} */ current, /** @type {number} */ logIndex) =>
-		activity('SBP-2', { id: `eip155:1:${REPLACED_TX}:${logIndex}`, kind: 'vote', member: { id: voter }, option, weight: '12000000000000000000000', current, tx: REPLACED_TX, logIndex });
+	const [created] = gcp1Activities('SBP-2');
+	const vote = (/** @type {string} */ option, /** @type {boolean} */ current, /** @type {number} */ logIndex) => ({
+		...structuredClone(created),
+		id: `eip155:1:${REPLACED_TX}:${logIndex}`,
+		kind: 'vote',
+		member: { id: voter },
+		option,
+		weight: '12000000000000000000000',
+		current,
+		tx: REPLACED_TX,
+		logIndex,
+	});
 	const sbp2 = {
 		...structuredClone(GCP1_DETAIL),
 		slug: 'SBP-2',
 		body: sbp.id,
 		status: 'ACCEPTED',
-		executable: false,
 		tally: { abstain: '0', yes: '12000000000000000000000', no: '0' },
-		links: { aragon: 'https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/SBP-2' },
-		activities: [structuredClone(created), vote('3', false, 1), vote('2', true, 2)],
+		links: aragon('SBP-2'),
+		activities: [created, vote('3', false, 1), vote('2', true, 2)],
 	};
 	// GCP-3: created and approved by a signer who has since been removed (not in the members document).
-	const gcp3 = { ...structuredClone(GCP1_DETAIL), slug: 'GCP-3' };
-	for (const a of gcp3.activities) {
-		a.proposal = { ...a.proposal, slug: 'GCP-3' };
-		if (a.kind === 'created' || a === gcp3.activities[1]) a.member = { id: FORMER_MEMBER };
-	}
+	const former = FORMER_MEMBER.split(':')[2];
+	const gcp3 = { ...structuredClone(GCP1_DETAIL), slug: 'GCP-3', status: 'EXECUTED', proposer: former, links: aragon('GCP-3'), activities: gcp1Activities('GCP-3') };
+	gcp3.activities[0].member = { id: FORMER_MEMBER };
+	gcp3.activities[1].member = { id: FORMER_MEMBER };
 	// 4-L: the legacy proposal as served, with its real votes, one by a non-member.
 	const legacy4 = {
 		...structuredClone(LEGACY_DETAIL),
@@ -96,8 +139,16 @@ function detailVariants() {
 		'/v1/proposals/GCP-2': JSON.stringify(gcp2),
 		'/v1/proposals/SBP-2': JSON.stringify(sbp2),
 		'/v1/proposals/GCP-3': JSON.stringify(gcp3),
+		'/v1/proposals/GCP-5': JSON.stringify({ ...structuredClone(GCP1_DETAIL), slug: 'GCP-5', endDate: NOW + WEEK, links: aragon('GCP-5') }),
+		'/v1/proposals/GCP-6': JSON.stringify({ ...structuredClone(GCP1_DETAIL), slug: 'GCP-6', endDate: NOW - WEEK, links: aragon('GCP-6') }),
 		'/v1/proposals/4-L': JSON.stringify(legacy4),
 	};
+}
+/** The real activity log plus the archived GCP-2's activities. */
+function activityWithVariants() {
+	const doc = JSON.parse(fixture('activity'));
+	doc.activities.push(...JSON.parse(detailVariants()['/v1/proposals/GCP-2']).activities);
+	return JSON.stringify(doc);
 }
 /** A legacy voter on 4-L and 8-L in the activity fixture who is not in the members document. */
 const FORMER_MEMBER = 'eip155:1:0x94EF4078c207e60560cC8583aDB62884a125555b';
@@ -122,7 +173,7 @@ function membersWithVariants() {
 const DOCUMENTS = /** @type {Record<string, string>} */ ({
 	'/v1/bodies': fixture('bodies'),
 	'/v1/members': membersWithVariants(),
-	'/v1/activity': fixture('activity'),
+	'/v1/activity': activityWithVariants(),
 	'/v1/proposals': proposalsWithVariants(),
 	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
 	'/v1/proposals/1-L': fixture('proposals_1-L'),
@@ -132,6 +183,8 @@ const DOCUMENTS = /** @type {Record<string, string>} */ ({
 const DAO_URI = 'https://governance-server.superbenefit.dev/v1/dao';
 const BODIES = JSON.parse(DOCUMENTS['/v1/bodies']).bodies;
 const PROPOSALS = JSON.parse(DOCUMENTS['/v1/proposals']).proposals;
+const MEMBERS = JSON.parse(DOCUMENTS['/v1/members']).members;
+const ACTIVITIES = JSON.parse(DOCUMENTS['/v1/activity']).activities;
 let serverUp = true;
 let serverRequests = 0;
 const governance = createHttpServer((req, res) => {
@@ -434,46 +487,96 @@ function explorerLinks(/** @type {string} */ html) {
 	return [...html.matchAll(/href="https:\/\/(etherscan\.io|eth\.blockscout\.com)\/tx\/(0x[0-9a-f]{64})(?:#eventlog|\?tab=logs)"[^>]*>\s*(?:Etherscan|Blockscout)(?: \(log (\d+)\))?/g)].map((m) => [m[1], m[2], m[3]]);
 }
 
-test('/proposals/GCP-1 shows status, type, tally, votes, actions and the description as markup (no JavaScript)', async () => {
-	const res = await fetch(`${origin}/proposals/GCP-1/`);
-	assert.equal(res.status, 200);
+/** The <dl> of a proposal page as "label value" pairs, and its view. */
+async function proposalPage(/** @type {string} */ slug) {
+	const res = await fetch(`${origin}/proposals/${slug}/`);
 	const html = await res.text();
+	return { res, html, page: text(html), view: html.match(/<dl class="governance-proposal"[^>]*data-view="([^"]+)"/)?.[1] };
+}
+
+test('an open proposal shows its basic information, who can vote and its creation evidence, and no tally or votes (no JavaScript)', async () => {
+	const { res, html, page, view } = await proposalPage('GCP-1');
+	assert.equal(res.status, 200);
+	assert.equal(view, 'open');
 	assert.ok(!/<script\b(?![^>]*type="application\/ld\+json")[^>]*src=/.test(html.slice(html.indexOf('<main'), html.indexOf('</main>'))), 'no scripts in the content');
 	assert.match(html, /<h1[^>]*>GCP-1: Switch rather(&#39;|')s GC signer addresses<\/h1>/);
-	const page = text(html);
 	assert.ok(page.includes('Body General Circle'), page);
-	assert.ok(page.includes('Status Active'));
 	assert.ok(page.includes('Proposal type metagov/small-change (derived from its actions)'));
-	assert.ok(page.includes('Approvals 1 of 3 needed'), 'tally');
-	assert.ok(page.includes('2 votes count'), 'votes');
+	assert.ok(page.includes('Voting 2026-11-30 20:27 UTC to 2026-12-09 20:26 UTC'), 'start and end dates');
+	assert.ok(page.includes('Proposer 0x0427…A0f7'), 'proposer');
+	assert.ok(page.includes(GCP1_DETAIL.summary), 'summary');
+	// Who can vote: General Circle's six signers, each linking to their member page.
+	assert.ok(page.includes('6 signers of General Circle can approve this proposal.'), page);
+	const voters = html.match(/<ul class="proposal-voters"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
+	const gcp = BODIES.find((/** @type {any} */ b) => b.slug === 'GCP').id;
+	const signers = MEMBERS.filter((/** @type {any} */ m) => m.memberships.some((/** @type {any} */ ms) => ms.body === gcp)).map((/** @type {any} */ m) => `/members/${m.address}/`);
+	assert.deepEqual([...voters.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).sort(), signers.sort());
+	// Its creation evidence, by its proposer.
+	const evidence = html.match(/<ul class="proposal-evidence"[\s\S]*?<\/ul>/)?.[0] ?? '';
+	assert.deepEqual(explorerLinks(evidence), [
+		['etherscan.io', GCP1_DETAIL.evidence.created.tx, String(GCP1_DETAIL.evidence.created.logIndex)],
+		['eth.blockscout.com', GCP1_DETAIL.evidence.created.tx, String(GCP1_DETAIL.evidence.created.logIndex)],
+	]);
+	assert.ok(text(`<main>${evidence}</main>`).includes('Created by 0x0427…A0f7'));
+	// No tally, votes, actions or description: those come with the final record.
+	for (const absent of ['id="tally"', 'id="votes"', 'id="actions"', 'class="proposal-tally', 'class="proposal-votes', 'class="proposal-actions', 'class="proposal-description']) {
+		assert.ok(!html.includes(absent), absent);
+	}
+	assert.ok(!page.includes('Legacy (off-chain)'));
+	// An open page keeps the route's 12 hours.
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
+});
+
+test('"Open in Aragon" links to the proposal\'s Aragon URL: to view or vote while open, to view once voting has ended', async () => {
+	for (const [slug, status, purpose] of [
+		['GCP-5', 'Open', 'to view it or vote.'],
+		['GCP-6', 'Voting ended, final record pending', 'to view it.'],
+	]) {
+		const { html, page, view } = await proposalPage(slug);
+		assert.equal(view, 'open', slug);
+		assert.ok(page.includes(`Status ${status} `), `${slug}: ${page}`);
+		const links = [...html.matchAll(/<a href="([^"]+)" class="open-in-aragon"[^>]*>\s*Open in Aragon\s*<\/a>/g)].map((m) => m[1]);
+		assert.deepEqual(links, [JSON.parse(DOCUMENTS[`/v1/proposals/${slug}`]).links.aragon], slug);
+		assert.ok(page.includes(`Open in Aragon ${purpose}`), slug);
+		assert.ok(!html.includes('id="tally"') && !html.includes('proposal-votes'), slug);
+	}
+	assert.ok(!(await proposalPage('GCP-5')).page.includes('Voting ended'));
+});
+
+test('an archived proposal shows its outcome, final tally, approvals, actions and the description as markup', async () => {
+	const { res, html, page, view } = await proposalPage('GCP-2');
+	assert.equal(res.status, 200);
+	assert.equal(view, 'archived');
+	assert.ok(page.includes('Body General Circle'));
+	assert.ok(page.includes('Outcome Executed'), page);
+	assert.ok(page.includes('Proposal type treasury/grant'));
+	assert.ok(page.includes('Proposer 0x0427…A0f7'));
+	assert.ok(page.includes('Approvals 3 of 3 needed'), 'tally');
+	assert.ok(page.includes('2 votes count'), 'approvals');
+	assert.equal([...html.matchAll(/<tr data-counts="true"[^>]*>[\s\S]*?Approved/g)].length, 2);
 	assert.ok(page.includes('multisig.addAddresses') && page.includes('multisig.removeAddresses'), 'actions');
 	assert.ok(page.includes('0x3fad8bcd2aea732d02a203c156b19205253f2a06'), 'action arguments');
 	assert.ok(html.includes(GCP1_DETAIL.actions[0].data), 'raw calldata');
 	// The sanitized description is rendered as HTML, not escaped.
 	assert.ok(html.includes(GCP1_DETAIL.description), 'description markup');
-	assert.ok(!html.includes('&lt;p&gt;Proposal to remove'), 'not escaped');
-	assert.ok(!page.includes('Legacy (off-chain)'));
-});
-
-test('"Open in Aragon" links to the proposal\'s Aragon URL', async () => {
-	const html = await (await fetch(`${origin}/proposals/GCP-1/`)).text();
+	assert.ok(!html.includes('&lt;p&gt;'), 'not escaped');
+	assert.ok(page.includes('Executed 2026-12-02 08:26 UTC') && page.includes('Etherscan (log 12)'));
 	const links = [...html.matchAll(/<a href="([^"]+)" class="open-in-aragon"[^>]*>\s*Open in Aragon\s*<\/a>/g)].map((m) => m[1]);
-	assert.deepEqual(links, [GCP1_DETAIL.links.aragon]);
+	assert.deepEqual(links, ['https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/GCP-2']);
+	assert.ok(!page.includes('to view it'), 'no open-proposal wording');
+	assert.ok(!html.includes('proposal-voters'));
 });
 
 test('every evidence entry on a proposal page has one Etherscan and one Blockscout link', async () => {
-	for (const [slug, doc] of [
-		['GCP-1', GCP1_DETAIL],
-		['GCP-2', JSON.parse(DOCUMENTS['/v1/proposals/GCP-2'])],
-		['SBP-2', JSON.parse(DOCUMENTS['/v1/proposals/SBP-2'])],
-	]) {
+	for (const slug of ['GCP-1', 'GCP-2', 'SBP-2']) {
+		const doc = JSON.parse(DOCUMENTS[`/v1/proposals/${slug}`]);
 		const html = await (await fetch(`${origin}/proposals/${slug}/`)).text();
 		const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 		const entries = main.split(/<span class="evidence"/).slice(1).map((s) => s.slice(0, s.indexOf('</span>')));
 		const expected = [
 			doc.evidence.created,
 			...(doc.evidence.executed ? [doc.evidence.executed] : []),
-			...doc.activities.filter((/** @type {any} */ a) => a.kind === 'vote' || a.kind === 'approval'),
+			...(doc.activities ?? []).filter((/** @type {any} */ a) => a.kind === 'vote' || a.kind === 'approval'),
 		].map((/** @type {any} */ e) => `${e.tx}:${e.logIndex}`);
 		assert.equal(entries.length, expected.length, slug);
 		for (const entry of entries) {
@@ -485,10 +588,10 @@ test('every evidence entry on a proposal page has one Etherscan and one Blocksco
 	}
 });
 
-test('an ACCEPTED proposal with executable false shows "passed, cannot be executed"; only current votes count', async () => {
-	const html = await (await fetch(`${origin}/proposals/SBP-2/`)).text();
-	const page = text(html);
-	assert.ok(page.includes('Status Accepted: passed, cannot be executed'), page);
+test('an ACCEPTED token-voting proposal shows its tally; only current votes count', async () => {
+	const { res, html, page, view } = await proposalPage('SBP-2');
+	assert.equal(view, 'archived');
+	assert.ok(page.includes('Outcome Accepted '), page);
 	assert.ok(page.includes('Body Community Governance'));
 	assert.ok(page.includes('Yes 12,000 voting power'), 'token tally');
 	const rows = [...html.matchAll(/<tr data-counts="(true|false)"[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => [m[1], text(`<main>${m[2]}</main>`).trim()]);
@@ -499,26 +602,21 @@ test('an ACCEPTED proposal with executable false shows "passed, cannot be execut
 	assert.match(rows[1][1], /^0x4F17…dAE2 Yes 12,000 Counts/);
 	assert.ok(page.includes('1 vote counts'));
 	// An archived proposal never changes: 30 days.
-	const res = await fetch(`${origin}/proposals/SBP-2/`);
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
 });
 
-test('an EXECUTED proposal is cached for 30 days, with its tags', async () => {
+test('an archived proposal is cached for 30 days, with its tags', async () => {
 	const res = await fetch(`${origin}/proposals/GCP-2/`);
 	assert.equal(res.status, 200);
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-2') && tags.includes('bodies'), String(tags));
-	const page = text(await res.text());
-	assert.ok(page.includes('Status Executed'));
-	assert.ok(page.includes('Executed') && page.includes('Etherscan (log 12)'));
 });
 
-test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not Aragon', async () => {
-	const res = await fetch(`${origin}/proposals/1-L/`);
+test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not Aragon, and is cached for 30 days', async () => {
+	const { res, html, page, view } = await proposalPage('1-L');
 	assert.equal(res.status, 200);
-	const html = await res.text();
-	const page = text(html);
+	assert.equal(view, 'legacy');
 	assert.ok(page.includes('Body Legacy (off-chain)'));
 	assert.ok(page.includes('Status Closed'));
 	assert.ok(html.includes(`<a href="${LEGACY_DETAIL.links.snapshot}" class="open-in-snapshot"`));
@@ -579,8 +677,6 @@ test('with the server down, a proposal page shows "data unavailable" and is not 
 	}
 });
 
-const MEMBERS = JSON.parse(DOCUMENTS['/v1/members']).members;
-const ACTIVITIES = JSON.parse(DOCUMENTS['/v1/activity']).activities;
 
 /** The rows of a table with the given class, as [attributes, inner HTML]. */
 function tableRows(/** @type {string} */ html, /** @type {string} */ cls) {
@@ -673,7 +769,7 @@ test("a member's page lists exactly its vote and approval activities, each linki
 	const html = await (await fetch(`${origin}/members/${MEMBER}/`)).text();
 	const rows = tableRows(html, 'member-votes');
 	assert.equal(rows.length, 6);
-	const approval = rows.find(([attrs]) => attrs.includes('data-slug="GCP-1"'));
+	const approval = rows.find(([attrs]) => attrs.includes('data-slug="GCP-2"'));
 	assert.ok(approval && text(`<main>${approval[1]}</main>`).includes('Approved'));
 	assert.equal(explorerLinks(approval[1]).length, 2, 'the approval has evidence');
 	assert.equal(rows.filter(([, cells]) => cells.includes('Off-chain (Snapshot)')).length, 5, 'legacy votes have no evidence');

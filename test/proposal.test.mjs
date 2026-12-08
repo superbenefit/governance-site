@@ -1,6 +1,6 @@
-// The proposal page (docs/PLAN.md §7 Proposal page, R3, R4): its status,
-// tally, votes, actions and evidence from src/governance/proposal.ts, run
-// against the server's detail documents in test/fixtures/governance/ and
+// The proposal page (docs/PLAN.md §7 Proposal page, R3, R4): its view,
+// status, who can vote, tally, votes, actions and evidence from
+// src/governance/proposal.ts, run against the server's detail documents in test/fixtures/governance/ and
 // variants of them made here. No network.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,7 +17,12 @@ const {
 	argText,
 	formatDecimal,
 	formatTime,
+	openStatusText,
+	proposalView,
 	recordRows,
+	VOTING_ENDED,
+	votersLine,
+	votingEnded,
 	tallyRows,
 	typeSourceText,
 	voteRows,
@@ -85,6 +90,28 @@ function acceptedTokenProposal() {
 		activities: [EXECUTED.activities[0], vote('3', '12000000000000000000000', false, 1), vote('2', '12000000000000000000000', true, 2)],
 	};
 }
+
+describe('view and status', () => {
+	test('open, archived or legacy', () => {
+		assert.equal(proposalView(GCP1), 'open');
+		assert.equal(proposalView({ source: 'aragon', status: 'open' }), 'open');
+		for (const status of ['EXECUTED', 'EXPIRED', 'ACCEPTED', 'REJECTED']) assert.equal(proposalView({ source: 'aragon', status }), 'archived');
+		assert.equal(proposalView(LEGACY), 'legacy');
+	});
+	test('an open proposal reads "Voting ended, final record pending" once its end date has passed', () => {
+		assert.equal(votingEnded(GCP1, GCP1.endDate - 1), false);
+		assert.equal(votingEnded(GCP1, GCP1.endDate), false);
+		assert.equal(votingEnded(GCP1, GCP1.endDate + 1), true);
+		assert.equal(votingEnded({}, GCP1.endDate + 1), false);
+		assert.equal(openStatusText(GCP1, GCP1.startDate), 'Open');
+		assert.equal(openStatusText(GCP1, GCP1.endDate + 1), VOTING_ENDED);
+		assert.equal(VOTING_ENDED, 'Voting ended, final record pending');
+	});
+	test('who can vote: the deciding body\'s members', () => {
+		assert.equal(votersLine({ kind: 'multisig', name: 'General Circle' }, 6), '6 signers of General Circle can approve this proposal.');
+		assert.equal(votersLine({ kind: 'tokenVoting', name: 'Community Governance' }, 1), '1 token holder of Community Governance can vote on this proposal.');
+	});
+});
 
 describe('proposal type', () => {
 	test('the proposal type source', () => {

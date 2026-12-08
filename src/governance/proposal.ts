@@ -1,7 +1,12 @@
 /**
- * The proposal page (docs/PLAN.md §7 Proposal page, R3, R4, R5): its status
- * line, tally, votes, decoded actions and evidence, as pure functions of the
- * server's proposal detail document (a `proposals` entry). The page only lays them out.
+ * The proposal page (docs/PLAN.md §7 Proposal page, R3, R4, R5): which view
+ * a proposal gets, its status line, who can vote, its tally, votes, decoded
+ * actions and evidence, as pure functions of the server's proposal detail
+ * document (a `proposals` entry). The page only lays them out.
+ *
+ * An open proposal has no tally and no votes: the server archives a proposal
+ * once it is finished, and only then records them. Until then the page uses
+ * only its end date to say that voting has ended.
  *
  * Votes: every vote and approval the server returns is listed, in the
  * server's order, and only the one marked `current` (each voter's latest)
@@ -10,8 +15,8 @@
  *
  * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
-import type { Activity, Proposal } from '../loaders/governance.ts';
-import { formatToken } from './describe.ts';
+import type { Activity, Body, Proposal } from '../loaders/governance.ts';
+import { formatToken, memberNoun } from './describe.ts';
 import type { Evidence } from './links.ts';
 
 type Action = NonNullable<Proposal['actions']>[number];
@@ -27,6 +32,26 @@ export type ProposalView = 'open' | 'archived' | 'legacy';
 export function proposalView(proposal: Pick<Proposal, 'source' | 'status'>): ProposalView {
 	if (proposal.source === 'snapshot') return 'legacy';
 	return (proposal.status ?? 'OPEN').toUpperCase() === 'OPEN' ? 'open' : 'archived';
+}
+
+/** What an open proposal whose end date has passed reads, until it is archived. */
+export const VOTING_ENDED = 'Voting ended, final record pending';
+
+/** Whether an open proposal's end date has passed at `now` (Unix seconds). */
+export function votingEnded(proposal: Pick<Proposal, 'endDate'>, now: number): boolean {
+	return proposal.endDate !== undefined && proposal.endDate < now;
+}
+
+/** An open proposal's status line at `now`: `Open`, or `Voting ended, final record pending`. */
+export function openStatusText(proposal: Pick<Proposal, 'endDate'>, now: number): string {
+	return votingEnded(proposal, now) ? VOTING_ENDED : 'Open';
+}
+
+/** Who can vote on an open proposal: `6 signers of General Circle can approve this proposal.` */
+export function votersLine(body: Pick<Body, 'kind' | 'name'>, count: number): string {
+	const noun = count === 1 ? memberNoun(body).replace(/s$/, '') : memberNoun(body);
+	const verb = body.kind === 'multisig' ? 'approve' : 'vote on';
+	return `${count} ${noun} of ${body.name} can ${verb} this proposal.`;
 }
 
 /** One line of a table of labels and values. */

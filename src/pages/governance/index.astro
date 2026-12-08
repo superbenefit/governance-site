@@ -1,25 +1,27 @@
 ---
 /**
- * Governance overview, rendered on request in the Worker.
+ * /governance: SuperBenefit DAO's governance bodies, rendered on request in
+ * the Worker (docs/PLAN.md §7 Pages), with a link to the server's daoURI for
+ * other tools.
  *
- * This route proves the site's rendering mode and its route caching: it is
- * not prerendered, yet it renders inside Starlight's layout with the site
- * sidebar, and it reads the server's sync status through the live loader and
- * passes the result to cachePage(). The governance pages replace its content.
+ * The daoURI is the server's own absolute URL of its DAOIP-2 entry document,
+ * which its status document reports as `registration.expected`, so this page
+ * needs no server address of its own.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { getLiveEntry } from 'astro:content';
+import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataUnavailable from '../../components/DataUnavailable.astro';
 import { cachePage } from '../../cache.ts';
+import { kindName, summary } from '../../governance/describe.ts';
+import { bodyPath } from '../../governance/links.ts';
 import { STATUS_ID } from '../../loaders/governance.ts';
 
 export const prerender = false;
 
-const status = await getLiveEntry('status', STATUS_ID);
-cachePage(Astro.cache, [status]);
+const [bodies, status] = await Promise.all([getLiveCollection('bodies'), getLiveEntry('status', STATUS_ID)]);
+cachePage(Astro.cache, [bodies, status]);
 
-const renderedAt = new Date().toISOString();
-const sync = status.entry?.data;
-const syncedAt = sync?.synced_at === undefined ? undefined : new Date(sync.synced_at * 1000).toISOString();
+const daoURI = status.entry?.data.registration.expected;
 ---
 
 <StarlightPage
@@ -27,23 +29,41 @@ const syncedAt = sync?.synced_at === undefined ? undefined : new Date(sync.synce
 		title: 'Governance',
 		description: "SuperBenefit DAO's governance bodies, their settings and who can do what.",
 	}}
+	headings={[
+		{ depth: 2, slug: 'bodies', text: 'Bodies' },
+		{ depth: 2, slug: 'for-other-tools', text: 'For other tools' },
+	]}
 >
 	<p>
-		The structure of SuperBenefit DAO on Ethereum will appear here: its governance bodies, their
-		settings and members, and who can do what.
+		SuperBenefit DAO runs on Ethereum as an Aragon DAO. Its governance bodies below decide what the
+		DAO does; each page shows a body's settings, its members and who can do what, with links to the
+		on-chain evidence.
 	</p>
 	{
-		status.error ? (
-			<p>Governance data is unavailable right now.</p>
-		) : syncedAt ? (
-			<p>
-				Governance data as of block {sync?.cursor_block}, synced <time datetime={syncedAt}>{syncedAt}</time>.
-			</p>
+		!bodies.entries ? (
+			<DataUnavailable />
 		) : (
-			<p>The governance server has not synced yet.</p>
+			<>
+				<h2 id="bodies">Bodies</h2>
+				<ul class="governance-bodies">
+					{bodies.entries.map(({ id, data }) => (
+						<li>
+							<a href={bodyPath(id)}>{data.name}</a> ({kindName(data)}). {summary(data)}
+						</li>
+					))}
+				</ul>
+			</>
 		)
 	}
-	<p>
-		This page is rendered on request. Rendered at <time datetime={renderedAt}>{renderedAt}</time>.
-	</p>
+	<h2 id="for-other-tools">For other tools</h2>
+	{
+		daoURI ? (
+			<p>
+				The same data is published as a read-only DAOIP-2 API. Its entry document, the daoURI, is{' '}
+				<a href={daoURI} class="dao-uri">{daoURI}</a>.
+			</p>
+		) : (
+			<p>The DAOIP-2 API's daoURI is unavailable right now.</p>
+		)
+	}
 </StarlightPage>

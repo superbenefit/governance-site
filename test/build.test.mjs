@@ -60,15 +60,17 @@ test('the Wrangler config binds the governance server as a fetch service binding
 	assert.deepEqual(JSON.parse(services[1]), expected);
 });
 
-test('the on-demand governance route is not prerendered', () => {
+test('the on-demand governance routes are not prerendered', () => {
 	assert.equal(existsSync(join(client, 'governance')), false);
 	assert.equal(existsSync(join(client, 'governance.html')), false);
-	// ...but it is in the Worker bundle.
-	const pages = readdirSync(join(server, 'chunks'));
-	assert.ok(
-		pages.some((name) => readFileSync(join(server, 'chunks', name), 'utf8').includes('This page is rendered on request.')),
-		'governance page is in the server bundle',
-	);
+	// ...but they are in the Worker bundle.
+	const chunks = readdirSync(join(server, 'chunks')).map((name) => readFileSync(join(server, 'chunks', name), 'utf8'));
+	for (const [page, marker] of [
+		['/governance', 'For other tools'],
+		['/governance/[body]', 'Who can do what'],
+	]) {
+		assert.ok(chunks.some((code) => code.includes(marker)), `${page} is in the server bundle`);
+	}
 });
 
 test('the sidebar shows exactly Governance, Proposals, Members, Agreements, Policies', () => {

@@ -72,8 +72,7 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 - **Static by default** - Agreements and policies are prerendered from the submodule
 - **On demand where needed** - Governance routes render in the Worker inside Starlight's layout
 - **Fixed navigation** - Governance, Proposals, Members, Agreements, Policies
-- **Live governance data** - Bodies, proposals and members are read through Astro live collections from the governance server, cached for 5 minutes
-- **Data age** - Every governance page says which block its data is from, and warns when the sync has stalled or reported a problem
+- **Governance data** - Bodies, proposals and members are read through Astro live collections from the governance server, which collects them every 12 hours; pages are cached for 12 hours, archived and legacy proposals for 30 days
 - **No JavaScript needed** - Every page's content is in its HTML
 
 See [Architecture Guide](.docs/ARCHITECTURE.md) for detailed information.
@@ -87,7 +86,7 @@ governance-site/
 │   ├── content/
 │   │   ├── governance/       # Git submodule (governance repository)
 │   │   └── docs -> governance  # Symlink read by Starlight's docs collection
-│   ├── components/           # DataAge, DataUnavailable, EvidenceLinks
+│   ├── components/           # DataUnavailable, EvidenceLinks
 │   ├── governance/           # Pure functions behind the governance pages
 │   ├── loaders/governance.ts # The live loader: the only code that knows the server
 │   ├── pages/                # On-demand routes: governance/, proposals/, members/
@@ -95,7 +94,7 @@ governance-site/
 │   ├── sidebar.mjs           # The fixed sidebar
 │   ├── cache.ts              # Route caching for governance pages
 │   ├── content.config.ts     # The docs collection
-│   └── live.config.ts        # Live collections: bodies, proposals, members, activities, status
+│   └── live.config.ts        # Live collections: bodies, proposals, members, activities
 ├── test/                     # Unit, loader and Worker tests (npm test)
 ├── types/                    # Generated API types (npm run api:types)
 ├── public/                   # Static assets

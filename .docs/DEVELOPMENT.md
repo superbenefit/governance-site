@@ -76,10 +76,12 @@ governance-site/
 │   ├── content/
 │   │   ├── governance/        # Git submodule (governance repo) - never edit here
 │   │   └── docs -> governance # Symlink: Starlight's docs directory
+│   ├── components/            # EvidenceLinks, DataUnavailable
+│   ├── governance/            # describe.ts (plain language), links.ts (explorer links)
 │   ├── loaders/
 │   │   └── governance.ts      # The live loader: the only code that knows the server
 │   ├── pages/
-│   │   └── governance/index.astro  # On-demand route inside <StarlightPage>
+│   │   └── governance/        # /governance and /governance/[body], on demand
 │   ├── styles/
 │   │   ├── design-tokens.css  # SuperBenefit design tokens
 │   │   └── custom.css         # Maps the tokens onto Starlight's theme

@@ -8,7 +8,7 @@ The site is an Astro 7 + Starlight project built as a Cloudflare Worker with `@a
 
 - **Rendering mode:** Astro's default static output. Every page is prerendered unless it sets `export const prerender = false`; those render on request in the Worker.
 - **Agreements and policies** come from the governance submodule and are prerendered by Starlight.
-- **Governance routes** (`/governance`, `/proposals`, `/members` and their detail pages) render on request inside `<StarlightPage>`. They read the governance server through Astro live collections (plan §7, see below). For now `/governance/` is the only on-demand route and proves the mode.
+- **Governance routes** (`/governance`, `/proposals`, `/members` and their detail pages) render on request inside `<StarlightPage>`. They read the governance server through Astro live collections (plan §7, see below). Built so far: `/governance` and `/governance/[body]` (see Pages).
 - **No sessions:** `session: false` in `astro.config.mjs`, so the adapter configures no KV namespace.
 - **No image service binding:** the adapter uses `imageService: 'passthrough'`; the site has no images to transform.
 - Pages render fully without JavaScript.
@@ -42,6 +42,18 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 - **Cache hints:** every entry has `tags` (`bodies` + `body:<key>`, `proposals` + `proposal:<slug>`, `members` + `member:<lowercase address>`, `activities` + `proposal:<slug>`, `status`) and `lastModified`, the server's `synced_at` (the documents' `asOf.time`, Unix seconds). A collection result also carries its collection tag.
 - **Errors:** nothing throws. A server that is unreachable, answers non-2xx or sends an unexpected body gives `error`, a `GovernanceError` (`GovernanceError.is(error)`, `error.status` is the HTTP status when there was one). An unknown entry gives Astro's `LiveEntryNotFoundError` (`LiveEntryNotFoundError.is(error)`), so pages can tell "not found" (404) from "data unavailable".
 - **Types:** `types/governance-api.d.ts` is generated from the server's `/v1/openapi.json` by `npm run api:types` and committed. The loader's `LiveLoader<…>` generics use it, so `astro check` fails where the loader uses a field the API no longer has. There is no second schema in the site.
+
+## Pages
+
+| Route | File | Reads | Shows |
+|---|---|---|---|
+| `/governance` | `src/pages/governance/index.astro` | `bodies` collection, `status` entry | every body (name, kind, how it decides) linking to its page, and the server's daoURI (`status.registration.expected`, the server's own absolute DAOIP-2 entry URL) |
+| `/governance/[body]` | `src/pages/governance/[body].astro` | `bodies` entry, `members` collection filtered by the body's CAIP-10 id | settings, who can do what, members |
+
+- **`[body]`** is the body's entry id: its slug lowercased (`gcp`, `sbp`, `admin`), or its lowercase address while its metadata is pending. The address and the CAIP-10 id also resolve.
+- **Plain language** comes from `src/governance/describe.ts`, pure functions of the server's documents: `settingRows()` (e.g. "Approvals needed: 3 of 6 signers"), `permissionLines()` ("Anyone can execute a proposal in General Circle once it has passed.", grants to anyone first) with `conditionText()` ("Its condition currently allows only setMetadata on the DAO."; a plugin's own create-proposal condition is described from its settings), `membershipsIn()` (token holders by voting power) and `summary()`. Token amounts assume 18 decimals (GovernanceERC20); ratios use Aragon's 10^6 = 100%.
+- **Evidence** (R4): `src/governance/links.ts` `evidenceLinks({ tx, logIndex })` gives one Etherscan and one Blockscout link, rendered by `src/components/EvidenceLinks.astro`. Neither explorer has a stable URL for a single log, so the link is the transaction's log tab (`https://etherscan.io/tx/<tx>#eventlog`, `https://eth.blockscout.com/tx/<tx>?tab=logs`) and the link text names the log (`Etherscan (log 647)`). Each permission and each membership has them.
+- **Errors:** an unknown body sets HTTP 404 and renders "Body not found" (`isNotFound()` checks for `LiveEntryNotFoundError`). A `GovernanceError` renders `src/components/DataUnavailable.astro` with HTTP 200. Either way `cachePage()` stops the page being cached.
 
 ## Caching
 
@@ -94,7 +106,8 @@ There is still no purge on sync.
 
 - `npm run check`: `astro check`.
 - `npm run build`.
-- `npm test`: `node:test` suites in `test/` that check `dist/` (every agreement and policy prerendered, no KV namespace, the `GOVERNANCE` service binding, the on-demand route absent from the static output, the sidebar, Workers Cache turned on) and run the built Worker with `wrangler dev` to fetch an agreement and the on-demand route. The Worker test serves the status fixture from a local Node server through `GOVERNANCE_URL` and checks the route's cache headers, and `no-store` when that server is down.
+- `npm test`: `node:test` suites in `test/` that check `dist/` (every agreement and policy prerendered, no KV namespace, the `GOVERNANCE` service binding, the on-demand route absent from the static output, the sidebar, Workers Cache turned on) and run the built Worker with `wrangler dev` to fetch an agreement and the governance pages. The Worker test serves the bodies, members and status fixtures from a local Node server through `GOVERNANCE_URL` and checks the pages' text, evidence links, 404, cache headers, and the "data unavailable" state with `no-store` when that server is down.
+  - `test/describe.test.mjs` checks the plain language and the evidence links against the fixtures.
   - `test/cache.test.mjs` checks the pinned versions, the `cache` provider and `routeRules`, and runs `cachePage()` against Astro's own `AstroCache`, seeded from `routeRules` as Astro does per request, with the Cloudflare provider's headers.
   - `test/loader.test.mjs` runs the live collections through Astro's `getLiveCollection` / `getLiveEntry` in Node, with a fake service binding serving `test/fixtures/governance/` (documents captured from the server's handlers over the real chain history). `test/support/hooks.mjs` maps `cloudflare:workers` and `astro:content` for Node.
   - `test/types.test.mjs` renames fields in a copy of the generated types and checks that the loader then fails to type-check.

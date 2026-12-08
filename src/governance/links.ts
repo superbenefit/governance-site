@@ -68,3 +68,8 @@ export function memberPath(id: string): string {
 export function bodyPath(key: string): string {
 	return `/governance/${encodeURIComponent(key)}/`;
 }
+
+/** The site's page of a proposal (`/proposals/[slug]`), by its slug (`GCP-1`, `1-L`). */
+export function proposalPath(slug: string): string {
+	return `/proposals/${encodeURIComponent(slug)}/`;
+}

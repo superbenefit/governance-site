@@ -120,6 +120,19 @@ export const prerender = false;
 
 It gets the site sidebar automatically. Everything else stays prerendered.
 
+A governance page also adds its route to `routeRules` in `astro.config.mjs` if it is new, and calls `cachePage()` from `src/cache.ts` with its live collection results (and, on a proposal page, the proposal):
+
+```astro
+---
+import { getLiveEntry } from 'astro:content';
+import { cachePage } from '../../cache.ts';
+const result = await getLiveEntry('proposals', Astro.params.slug);
+cachePage(Astro.cache, [result], result.entry?.data);
+---
+```
+
+See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and local `wrangler dev` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
+
 ### Navigation
 
 The sidebar is fixed in `src/sidebar.mjs`: Governance, Proposals, Members, Agreements, Policies. Agreements and Policies list their pages automatically from the submodule.

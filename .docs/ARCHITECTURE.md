@@ -43,6 +43,34 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 - **Errors:** nothing throws. A server that is unreachable, answers non-2xx or sends an unexpected body gives `error`, a `GovernanceError` (`GovernanceError.is(error)`, `error.status` is the HTTP status when there was one). An unknown entry gives Astro's `LiveEntryNotFoundError` (`LiveEntryNotFoundError.is(error)`), so pages can tell "not found" (404) from "data unavailable".
 - **Types:** `types/governance-api.d.ts` is generated from the server's `/v1/openapi.json` by `npm run api:types` and committed. The loader's `LiveLoader<…>` generics use it, so `astro check` fails where the loader uses a field the API no longer has. There is no second schema in the site.
 
+## Caching
+
+Governance pages are cached in Workers Cache by Astro route caching with the Cloudflare provider (plan §7 Caching).
+
+- **Provider:** `cache: { provider: cacheCloudflare() }` in `astro.config.mjs` (`cacheCloudflare` from `@astrojs/cloudflare/cache`). It sends `Cloudflare-CDN-Cache-Control` and `Cache-Tag` headers and turns on `"cache": { "enabled": true }` in the generated `dist/server/wrangler.json`. Responses that declare no cache intent get `Cloudflare-CDN-Cache-Control: no-store` from the adapter, so prerendered pages and uncached routes are never cached by accident.
+- **Route rules:** `routeRules` give `/governance`, `/governance/[body]`, `/proposals`, `/proposals/[slug]`, `/members` and `/members/[address]` `{ maxAge: 300, swr: 600 }`: fresh for 5 minutes, then served stale for up to 10 more while one request re-renders. The rules match with or without a trailing slash.
+- **Pages:** each governance page calls `cachePage(Astro.cache, results, proposal?)` from `src/cache.ts` with every `getLiveEntry` / `getLiveCollection` result it rendered from:
+  - each result's `cacheHint` (tags and `lastModified`, the server's `synced_at`) is passed to `Astro.cache.set()`; tags accumulate and the latest `lastModified` wins, which becomes the `Last-Modified` header;
+  - if any result has an `error` (server unavailable, or not found), the page calls `Astro.cache.set(false)`: a "data unavailable" page or a 404 is never cached;
+  - on a proposal page, a settled proposal (`isSettled()`) sets `maxAge: 86400`; any other proposal keeps 300. Settled means `EXECUTED`, `EXPIRED` or `REJECTED` with its metadata read (a proposal whose metadata is still pending has no `name`, and the server retries it every sync), or any legacy Snapshot proposal (`source: 'snapshot'`, static data).
+- **No purge on sync:** pages expire within 5 minutes and the server syncs every 15, so nothing calls `Astro.cache.invalidate()`.
+- **Pinned versions:** the Cloudflare provider is still experimental, so `astro` and `@astrojs/cloudflare` are pinned to exact versions in `package.json` (no `^` or `~`). Upgrade them together and re-run the checks.
+
+### Fallback: caching by hand
+
+If the Cloudflare provider changes or is withdrawn, do the same thing by hand:
+
+1. Remove `cache` (and `routeRules`) from `astro.config.mjs`.
+2. Turn on Workers Cache for the site in `wrangler.jsonc`, at the top level:
+
+   ```jsonc
+   "cache": { "enabled": true }
+   ```
+
+3. Have `cachePage()` in `src/cache.ts` set the headers itself instead of calling `Astro.cache.set()`: `Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')` on every governance page (`max-age=86400` for a settled proposal), and `Cache-Control: no-store` when a result has an error. Pages keep calling `cachePage()` unchanged.
+
+There is still no purge on sync.
+
 ## Navigation
 
 `src/sidebar.mjs` exports the fixed sidebar, used by every page including on-demand ones:
@@ -60,13 +88,14 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 
 ## Worker
 
-`wrangler.jsonc` holds the Worker's name, compatibility settings and domain. The build merges it into `dist/server/wrangler.json`, which is the config to run (`wrangler dev --config dist/server/wrangler.json`). Its only binding besides `ASSETS` is the `GOVERNANCE` service binding to the `governance-server` Worker (no `entrypoint`, so the server's `fetch` handler). It has no KV, D1 or R2.
+`wrangler.jsonc` holds the Worker's name, compatibility settings and domain. The build merges it into `dist/server/wrangler.json`, which is the config to run (`wrangler dev --config dist/server/wrangler.json`). Its only binding besides `ASSETS` is the `GOVERNANCE` service binding to the `governance-server` Worker (no `entrypoint`, so the server's `fetch` handler). It has no KV, D1 or R2. The generated config also has `"cache": { "enabled": true }`, added by the Cloudflare cache provider (see Caching).
 
 ## Checks
 
 - `npm run check`: `astro check`.
 - `npm run build`.
-- `npm test`: `node:test` suites in `test/` that check `dist/` (every agreement and policy prerendered, no KV namespace, the `GOVERNANCE` service binding, the on-demand route absent from the static output, the sidebar) and run the built Worker with `wrangler dev` to fetch an agreement and the on-demand route.
+- `npm test`: `node:test` suites in `test/` that check `dist/` (every agreement and policy prerendered, no KV namespace, the `GOVERNANCE` service binding, the on-demand route absent from the static output, the sidebar, Workers Cache turned on) and run the built Worker with `wrangler dev` to fetch an agreement and the on-demand route. The Worker test serves the status fixture from a local Node server through `GOVERNANCE_URL` and checks the route's cache headers, and `no-store` when that server is down.
+  - `test/cache.test.mjs` checks the pinned versions, the `cache` provider and `routeRules`, and runs `cachePage()` against Astro's own `AstroCache`, seeded from `routeRules` as Astro does per request, with the Cloudflare provider's headers.
   - `test/loader.test.mjs` runs the live collections through Astro's `getLiveCollection` / `getLiveEntry` in Node, with a fake service binding serving `test/fixtures/governance/` (documents captured from the server's handlers over the real chain history). `test/support/hooks.mjs` maps `cloudflare:workers` and `astro:content` for Node.
   - `test/types.test.mjs` renames fields in a copy of the generated types and checks that the loader then fails to type-check.
 

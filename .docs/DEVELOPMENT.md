@@ -1,189 +1,112 @@
 # Development Guide
 
-This guide covers day-to-day development tasks for the SuperBenefit Governance Site.
+Day-to-day development for the SuperBenefit Governance Site.
 
 ## Prerequisites
 
-- **Node.js** v18 or higher
-- **npm** or your preferred package manager
+- **Node.js** 22.23.4 or newer (see `.nvmrc`; Astro 7 requires it)
+- **npm**
 - **Git** with submodule support
 
 ## Installation
 
-1. Clone the repository with submodules:
-
 ```bash
 git clone --recurse-submodules https://github.com/superbenefit/governance-site.git
 cd governance-site
-```
-
-If you've already cloned without submodules:
-
-```bash
-git submodule init
-git submodule update
-```
-
-2. Install dependencies:
-
-```bash
 npm install
 ```
 
-## Development Commands
+If you cloned without submodules:
 
-All commands are run from the root of the project:
+```bash
+git submodule update --init
+```
+
+## Commands
 
 | Command | Action |
 |---------|--------|
-| `npm install` | Install dependencies |
-| `npm run dev` | Start local dev server at `localhost:4321` |
-| `npm run build` | Build production site to `./dist/` |
-| `npm run preview` | Preview production build locally |
-| `npm run astro ...` | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI |
+| `npm run dev` | Dev server at `localhost:4321` (runs on-demand routes in `workerd`) |
+| `npm run check` | `astro check` (type check) |
+| `npm run build` | Build into `./dist/`: static pages in `dist/client/`, the Worker in `dist/server/` |
+| `npm test` | Check `dist/` (run `npm run build` first), including running the built Worker with `wrangler dev` |
+| `npm run preview` | Preview the built Worker locally |
+
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
+
+### Running the built Worker
+
+```bash
+npm run build
+npx wrangler dev --config dist/server/wrangler.json
+curl http://localhost:8787/governance/
+```
+
+`wrangler dev` runs locally and needs no Cloudflare account. Deploys are not part of the development workflow.
 
 ## Project Structure
 
 ```
 governance-site/
 ├── .docs/                     # Technical documentation
-├── public/                    # Static assets (favicons, etc.)
+├── .github/workflows/         # CI and the submodule update workflow
+├── public/                    # Static assets (favicon)
 ├── src/
-│   ├── assets/               # Images and media files
-│   ├── components/
-│   │   └── starlight/
-│   │       └── Sidebar.astro     # Custom navigation sidebar
 │   ├── content/
-│   │   ├── docs/             # Empty (required by Starlight)
-│   │   └── governance/       # Git submodule (governance repo)
-│   │       ├── agreements/   # Agreement markdown files
-│   │       ├── policies/     # Policy markdown files
-│   │       └── proposals/    # Proposal markdown files (unused)
-│   ├── loaders/              # Custom content loaders
-│   │   └── snapshot-loader.ts    # Snapshot API integration
-│   ├── pages/                # Route pages
-│   │   ├── index.astro       # Home/landing page
-│   │   ├── agreements/       # Agreements index & pages
-│   │   ├── policies/         # Policies index & pages
-│   │   └── proposals/        # Proposals index & pages
+│   │   ├── governance/        # Git submodule (governance repo) - never edit here
+│   │   └── docs -> governance # Symlink: Starlight's docs directory
+│   ├── pages/
+│   │   └── governance/index.astro  # On-demand route inside <StarlightPage>
 │   ├── styles/
-│   │   └── custom.css        # Custom CSS
-│   └── content.config.ts     # Content collections config
-├── astro.config.mjs          # Astro and Starlight config
-├── CLAUDE.md                 # AI assistant guidance
-├── CONTRIBUTING.md           # Contributor guidelines
-└── package.json
+│   │   ├── design-tokens.css  # SuperBenefit design tokens
+│   │   └── custom.css         # Maps the tokens onto Starlight's theme
+│   ├── sidebar.mjs            # The fixed sidebar
+│   └── content.config.ts      # The docs collection
+├── test/                      # Build-output tests (node:test)
+├── astro.config.mjs           # Astro, Starlight and adapter config
+├── wrangler.jsonc             # Worker settings (merged into dist/server/wrangler.json)
+└── LICENSE                    # MIT
 ```
 
-## Common Development Tasks
+## Common Tasks
 
-### Starting Local Development
+### Updating governance content
 
-```bash
-npm run dev
-```
-
-The site will be available at `http://localhost:4321`. Changes to most files will hot-reload automatically.
-
-### Building for Production
+See [CONTENT.md](./CONTENT.md).
 
 ```bash
-npm run build
-```
-
-The built site will be output to `./dist/`. You can preview it with:
-
-```bash
-npm run preview
-```
-
-### Updating Governance Content
-
-See [CONTENT.md](./CONTENT.md) for detailed instructions on working with the governance submodule.
-
-Quick version:
-
-```bash
-# Pull latest governance content
 git submodule update --remote src/content/governance
-
-# Commit the submodule reference
 git add src/content/governance
-git commit -m "Update governance submodule to latest"
+git commit -m "chore: Update governance submodule"
 ```
 
-### Working with Components
+### Adding an on-demand page
 
-The site uses Starlight components available from `@astrojs/starlight/components`:
+Create a page under `src/pages/` with `export const prerender = false` and wrap it in `<StarlightPage>`:
 
 ```astro
 ---
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+export const prerender = false;
 ---
-
-<CardGrid>
-  <Card title="Title" icon="star">
-    Content goes here
-  </Card>
-</CardGrid>
+<StarlightPage frontmatter={{ title: 'Members' }}>...</StarlightPage>
 ```
 
-### Modifying Navigation
+It gets the site sidebar automatically. Everything else stays prerendered.
 
-The custom sidebar navigation is in `src/components/starlight/Sidebar.astro`. It automatically generates navigation from the governance content collections.
+### Navigation
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md#custom-navigation-sidebar) for details on how it works.
-
-### Configuration Files
-
-- **astro.config.mjs** - Astro and Starlight configuration (site title, social links, etc.)
-- **src/content.config.ts** - Content collections and schema definitions
-- **tsconfig.json** - TypeScript configuration
+The sidebar is fixed in `src/sidebar.mjs`: Governance, Proposals, Members, Agreements, Policies. Agreements and Policies list their pages automatically from the submodule.
 
 ## Troubleshooting
 
-### Port Already in Use
-
-If port 4321 is already in use:
-
-```bash
-npm run dev -- --port 3000
-```
-
-### Submodule Issues
-
-If the governance submodule appears empty:
-
-```bash
-git submodule update --init --recursive
-```
-
-### Build Errors
-
-Clear the cache and rebuild:
-
-```bash
-rm -rf .astro node_modules/.astro
-npm run build
-```
-
-### Type Errors
-
-Run the Astro type checker:
-
-```bash
-npm run astro check
-```
+- **Submodule empty:** `git submodule update --init`
+- **Port in use:** `npm run dev -- --port 3000`
+- **Stale build:** `rm -rf .astro dist && npm run build`
 
 ## Further Reading
 
-- [Content Management](./CONTENT.md) - Working with governance content and submodules
-- [Architecture](./ARCHITECTURE.md) - System architecture and technical design
-- [Snapshot Loader](./SNAPSHOT_LOADER.md) - Snapshot proposals integration
-- [Contributing](../CONTRIBUTING.md) - Contribution guidelines
-
-## External Resources
-
-- [Astro Documentation](https://docs.astro.build)
-- [Starlight Documentation](https://starlight.astro.build/)
+- [Content Management](./CONTENT.md)
+- [Architecture](./ARCHITECTURE.md)
+- [System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)
+- [Contributing](../CONTRIBUTING.md)

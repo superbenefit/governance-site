@@ -152,7 +152,7 @@ Co-authored-by: rathermercurial <rathermercurial@protonmail.com>"
 # Documentation
 git commit -m "docs: Update architecture documentation
 
-Adds section on Snapshot loader caching strategy.
+Adds a section on the rendering mode.
 
 Co-authored-by: rathermercurial <rathermercurial@protonmail.com>"
 ```
@@ -281,4 +281,4 @@ All contributors will be recognized in the project. Your GitHub profile will app
 - [Development Guide](.docs/DEVELOPMENT.md) - Development setup and commands
 - [Architecture Guide](.docs/ARCHITECTURE.md) - Technical architecture details
 - [Content Guide](.docs/CONTENT.md) - Working with governance content
-- [Snapshot Loader](.docs/SNAPSHOT_LOADER.md) - Snapshot integration details
+- [System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md) - Requirements and design

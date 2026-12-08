@@ -22,7 +22,7 @@ src/content/governance/
 │   ├── metagovernance/  # Meta-governance policies
 │   ├── operations/      # Operational policies
 │   └── platforms/       # Platform-specific policies
-└── proposals/           # (Not used - proposals come from Snapshot API)
+└── proposals/           # (Not published - proposals come from the governance server)
     └── index.md         # Proposals landing page content
 ```
 
@@ -106,57 +106,32 @@ git status
 
 ## Content Schema
 
-All governance content must include frontmatter with required fields:
-
-### Required Fields
+Published files use [Starlight's frontmatter](https://starlight.astro.build/reference/frontmatter/). `title` is required:
 
 ```yaml
 ---
+title: Document Title
 description: A brief description of this document
 ---
 ```
 
-### Optional Fields
-
-```yaml
----
-title: Document Title  # If omitted, extracted from first H1 heading
-description: A brief description of this document
-status: active  # Can be: draft, active, deprecated
-lastUpdated: 2024-01-15
-tags:
-  - governance
-  - policy
-relatedDocs:
-  - /policies/related-policy
----
-```
+`readme.md` files are maintainer notes and are not published, so they need no frontmatter.
 
 ## How Content Becomes Pages
 
-The site automatically generates pages from governance content:
-
-1. **Content Collections** - Astro scans `src/content/governance/` and creates typed collections
-2. **Schema Validation** - Each file is validated against the governance schema
-3. **Dynamic Routes** - Pages are generated at build time via `[...slug].astro` files
-4. **Navigation** - The custom sidebar automatically reflects the content structure
+1. **Docs collection** - Starlight's `docs` collection reads `index.md`, `agreements/` and `policies/` through `src/content/docs`, a symlink to the submodule (`src/content.config.ts`).
+2. **Schema validation** - Each file is validated against Starlight's docs schema; a missing `title` fails the build.
+3. **Prerendering** - Starlight prerenders one page per file at build time.
+4. **Navigation** - The Agreements and Policies sidebar groups list the pages automatically.
 
 ### URL Mapping
 
-Files in the submodule map to URLs:
-
 | File Path | URL |
 |-----------|-----|
+| `index.md` | `/` |
+| `agreements/index.md` | `/agreements/` |
 | `agreements/dao/operating-agreement.md` | `/agreements/dao/operating-agreement/` |
 | `policies/operations/authority-delegation.md` | `/policies/operations/authority-delegation/` |
-
-### Index Pages
-
-Each collection has an index page that combines:
-- Static content from `index.md` in the governance repository
-- Dynamically generated list of all documents in that collection
-
-For example, `/agreements/` displays content from `src/content/governance/agreements/index.md` plus cards for all agreements.
 
 ## Troubleshooting
 

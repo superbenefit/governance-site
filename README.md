@@ -4,7 +4,7 @@
 
 The official documentation website for SuperBenefit DAO's governance framework, built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build/).
 
-**Live Site:** [governance.superbenefit.org](https://governance.superbenefit.org)
+**Live Site:** [governance.superbenefit.dev](https://governance.superbenefit.dev)
 
 ## About
 
@@ -12,7 +12,7 @@ This website provides accessible and searchable access to SuperBenefit DAO's gov
 
 - **Agreements** - Relational foundations that define how community members work together
 - **Policies** - Practical coordination mechanisms across operational domains
-- **Proposals** - Institutional memory archive of decision-making processes, automatically fetched from [Snapshot](https://snapshot.org/#/superbenefit.eth)
+- **Governance, Proposals and Members** - SuperBenefit DAO's on-chain structure, proposals and members, rendered on request from the [governance server](https://github.com/superbenefit/governance-server) (in progress)
 
 SuperBenefit DAO embraces "minimum viable coordination"—establishing just enough structure to enable effective collaboration while preserving contributor autonomy.
 
@@ -32,6 +32,12 @@ npm run dev
 
 Visit `http://localhost:4321` to see the site.
 
+```bash
+npm run check   # astro check
+npm run build   # build the Worker and the static pages into dist/
+npm test        # check dist/, including running the Worker locally with wrangler dev
+```
+
 ## Documentation
 
 Comprehensive documentation is available in the [.docs](.docs/) directory:
@@ -39,7 +45,7 @@ Comprehensive documentation is available in the [.docs](.docs/) directory:
 - **[Development Guide](.docs/DEVELOPMENT.md)** - Setup, commands, and common tasks
 - **[Architecture Guide](.docs/ARCHITECTURE.md)** - Technical architecture and design decisions
 - **[Content Guide](.docs/CONTENT.md)** - Managing governance content and submodules
-- **[Snapshot Loader](.docs/SNAPSHOT_LOADER.md)** - Snapshot API integration details
+- **[System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)** - Requirements and design for the site and its server
 
 ## Contributing
 
@@ -54,19 +60,19 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 
 ## Technology Stack
 
-- **[Astro 5.x](https://astro.build)** - Static site generator
-- **[Starlight](https://starlight.astro.build/)** - Documentation theme
+- **[Astro 7](https://astro.build)** - Static output, with on-demand routes where needed
+- **[Starlight](https://starlight.astro.build/)** - Documentation theme and page layout
+- **[@astrojs/cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)** - Builds the site as a Cloudflare Worker
 - **TypeScript** - Type-safe development
-- **Content Collections** - Type-safe content management
 - **Git Submodules** - Integration with governance repository
 
 ## Architecture Highlights
 
 - **Single Source of Truth** - Governance content lives in separate [governance repository](https://github.com/superbenefit/governance)
-- **Dynamic Content Loading** - Proposals fetched from Snapshot API at build time
-- **Custom Navigation** - Hierarchical sidebar generated from content collections
-- **Type Safety** - Schema validation for all content
-- **Performance** - Static generation with optimized assets
+- **Static by default** - Agreements and policies are prerendered from the submodule
+- **On demand where needed** - Governance routes render in the Worker inside Starlight's layout
+- **Fixed navigation** - Governance, Proposals, Members, Agreements, Policies
+- **No JavaScript needed** - Every page's content is in its HTML
 
 See [Architecture Guide](.docs/ARCHITECTURE.md) for detailed information.
 
@@ -77,11 +83,15 @@ governance-site/
 ├── .docs/                    # Technical documentation
 ├── src/
 │   ├── content/
-│   │   └── governance/       # Git submodule (governance repository)
-│   ├── pages/                # Route pages
-│   ├── components/           # Custom components
-│   └── loaders/              # Custom content loaders
+│   │   ├── governance/       # Git submodule (governance repository)
+│   │   └── docs -> governance  # Symlink read by Starlight's docs collection
+│   ├── pages/                # On-demand routes (e.g. governance/index.astro)
+│   ├── styles/               # Design tokens and Starlight theme mapping
+│   ├── sidebar.mjs           # The fixed sidebar
+│   └── content.config.ts     # The docs collection
+├── test/                     # Checks on the build output (npm test)
 ├── public/                   # Static assets
+├── wrangler.jsonc            # Worker settings
 ├── CONTRIBUTING.md           # Contribution guidelines
 ├── CLAUDE.md                 # AI assistant guidance
 └── README.md                 # This file
@@ -89,17 +99,16 @@ governance-site/
 
 ## Resources
 
-- **Live Site:** [governance.superbenefit.org](https://governance.superbenefit.org)
+- **Live Site:** [governance.superbenefit.dev](https://governance.superbenefit.dev)
 - **Governance Repository:** [github.com/superbenefit/governance](https://github.com/superbenefit/governance)
 - **SuperBenefit Website:** [superbenefit.org](https://superbenefit.org)
-- **Snapshot Space:** [snapshot.org/#/superbenefit.eth](https://snapshot.org/#/superbenefit.eth)
 - **Discord:** [discord.gg/superbenefit](https://discord.gg/superbenefit)
 - **Astro Docs:** [docs.astro.build](https://docs.astro.build)
 - **Starlight Docs:** [starlight.astro.build](https://starlight.astro.build/)
 
 ## License
 
-The governance content is licensed under CC0-1.0. The website code follows standard open-source practices.
+The website code is licensed under the [MIT License](LICENSE). The governance content is licensed under CC0-1.0 in the governance repository.
 
 ---
 

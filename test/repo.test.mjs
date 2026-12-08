@@ -40,3 +40,19 @@ test('the docs collection reads the submodule through the src/content/docs symli
 	assert.match(mode, /^120000 /, 'src/content/docs is a symlink');
 	assert.equal(execFileSync('git', ['cat-file', '-p', mode.split(/\s+/)[1]], { cwd: root, encoding: 'utf8' }), 'governance');
 });
+
+test('CI runs on every push and pull request and fails on a check, build or test error', () => {
+	const ci = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
+	// Every branch (including main and throwaway branches) and every pull request.
+	assert.match(ci, /^on:\n(?:\s+\S.*\n)*?\s+push:\s*\n/m, 'CI triggers on push');
+	assert.match(ci, /^\s+pull_request:\s*$/m, 'CI triggers on pull requests');
+	assert.doesNotMatch(ci, /^\s+(branches|branches-ignore|paths|paths-ignore):/m, 'CI is not limited to some branches or paths');
+	// The gates, in order, and none of them allowed to fail.
+	const runs = [...ci.matchAll(/^\s+run:\s*(.+)$/gm)].map((m) => m[1].trim());
+	assert.deepEqual(runs, ['npm ci', 'npm run check', 'npm run build', 'npm test']);
+	assert.doesNotMatch(ci, /continue-on-error|\|\|\s*true|if:\s*always\(\)/, 'no step is allowed to fail');
+	// The scripts the gates call are the real ones.
+	const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+	assert.equal(scripts.check, 'astro check');
+	assert.match(scripts.build, /^astro build\b/);
+});

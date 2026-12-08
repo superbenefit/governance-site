@@ -80,8 +80,27 @@ function detailVariants() {
 		links: { aragon: 'https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/SBP-2' },
 		activities: [structuredClone(created), vote('3', false, 1), vote('2', true, 2)],
 	};
-	return { '/v1/proposals/GCP-2': JSON.stringify(gcp2), '/v1/proposals/SBP-2': JSON.stringify(sbp2) };
+	// GCP-3: created and approved by a signer who has since been removed (not in the members document).
+	const gcp3 = { ...structuredClone(GCP1_DETAIL), slug: 'GCP-3' };
+	for (const a of gcp3.activities) {
+		a.proposal = { ...a.proposal, slug: 'GCP-3' };
+		if (a.kind === 'created' || a === gcp3.activities[1]) a.member = { id: FORMER_MEMBER };
+	}
+	// 4-L: the legacy proposal as served, with its real votes, one by a non-member.
+	const legacy4 = {
+		...structuredClone(LEGACY_DETAIL),
+		slug: '4-L',
+		activities: JSON.parse(fixture('activity')).activities.filter((/** @type {any} */ a) => a.proposal.slug === '4-L'),
+	};
+	return {
+		'/v1/proposals/GCP-2': JSON.stringify(gcp2),
+		'/v1/proposals/SBP-2': JSON.stringify(sbp2),
+		'/v1/proposals/GCP-3': JSON.stringify(gcp3),
+		'/v1/proposals/4-L': JSON.stringify(legacy4),
+	};
 }
+/** A legacy voter on 4-L and 8-L in the activity fixture who is not in the members document. */
+const FORMER_MEMBER = 'eip155:1:0x94EF4078c207e60560cC8583aDB62884a125555b';
 const MEMBER = '0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e';
 const MEMBER_ENS = 'example-member.eth';
 const MEMBER_DELEGATE = '0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2';
@@ -508,6 +527,37 @@ test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not
 	assert.ok(html.includes(LEGACY_DETAIL.description), 'description markup');
 	assert.equal([...html.matchAll(/<tr data-counts="true"/g)].length, LEGACY_DETAIL.activities.length);
 	assert.match(res.headers.get('Cloudflare-CDN-Cache-Control') ?? '', /^public, max-age=86400\b/);
+});
+
+test('voters and creators link to a member page only when they are current members, otherwise to Etherscan', async () => {
+	const members = new Set(JSON.parse(DOCUMENTS['/v1/members']).members.map((/** @type {any} */ m) => m.address.toLowerCase()));
+	const former = FORMER_MEMBER.split(':').pop() ?? '';
+	assert.ok(!members.has(former.toLowerCase()));
+	for (const slug of ['GCP-1', 'GCP-2', 'GCP-3', 'SBP-2', '1-L', '4-L']) {
+		const res = await fetch(`${origin}/proposals/${slug}/`);
+		assert.equal(res.status, 200, slug);
+		const html = await res.text();
+		const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+		// Every link whose text is an address: voters and the creator.
+		const links = [...main.matchAll(/<a href="([^"]+)"[^>]*>\s*<code[^>]*>0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4}<\/code>/g)].map((m) => m[1]);
+		assert.ok(links.length > 0, slug);
+		for (const href of links) {
+			const member = href.match(/^\/members\/([^/]+)\/$/)?.[1];
+			if (member) assert.ok(members.has(member.toLowerCase()), `${slug}: ${href} is not a member page that exists`);
+			else assert.match(href, /^https:\/\/etherscan\.io\/address\/0x[0-9a-fA-F]{40}$/, slug);
+		}
+		// Every member page linked from the proposal answers 200.
+		for (const href of new Set(links.filter((h) => h.startsWith('/members/')))) {
+			assert.equal((await fetch(`${origin}${href}`)).status, 200, `${slug}: ${href}`);
+		}
+		if (slug === '4-L' || slug === 'GCP-3') {
+			assert.ok(links.includes(`https://etherscan.io/address/${former}`), slug);
+			assert.ok(!main.includes(`/members/${former}/`), slug);
+		}
+	}
+	// GCP-3's creator (a removed signer) links to Etherscan, in the evidence list.
+	const evidence = (await (await fetch(`${origin}/proposals/GCP-3/`)).text()).match(/<ul class="proposal-evidence"[\s\S]*?<\/ul>/)?.[0] ?? '';
+	assert.ok(evidence.includes(`href="https://etherscan.io/address/${former}"`), evidence);
 });
 
 test('/proposals/NOPE-999 returns 404 and is not cached', async () => {

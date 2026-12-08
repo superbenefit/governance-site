@@ -64,6 +64,35 @@ export function memberPath(id: string): string {
 	return `/members/${encodeURIComponent(addressOf(id))}/`;
 }
 
+/**
+ * The lowercase addresses of current members, from the members collection's
+ * addresses, or `undefined` when that collection could not be read.
+ */
+export function memberAddressSet(addresses: Iterable<string> | undefined): ReadonlySet<string> | undefined {
+	if (!addresses) return undefined;
+	return new Set([...addresses].map((a) => addressOf(a).toLowerCase()));
+}
+
+/** Where an account's address links to, and whether that is another site. */
+export interface AccountLink {
+	href: string;
+	external: boolean;
+}
+
+/**
+ * The link for an account named in a proposal (a voter or a proposal's
+ * creator): its member page when it is a current member, otherwise its
+ * Etherscan page. Only current members have a member page; anyone else, such
+ * as a removed signer, a former token holder or a legacy Snapshot voter,
+ * would get a 404 there. With no member list (`undefined`, the collection
+ * could not be read), every account links to Etherscan.
+ */
+export function accountLink(id: string, members: ReadonlySet<string> | undefined): AccountLink {
+	return members?.has(addressOf(id).toLowerCase())
+		? { href: memberPath(id), external: false }
+		: { href: etherscanAddress(id), external: true };
+}
+
 /** The site's page of a body (`/governance/[body]`), by its entry id. */
 export function bodyPath(key: string): string {
 	return `/governance/${encodeURIComponent(key)}/`;

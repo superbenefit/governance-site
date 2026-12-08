@@ -15,7 +15,7 @@ registerHooks({ resolve });
 const { countLine, isTokenHolding, memberLabel, membershipViews, memberVotes, roleCounts, roleLabel, sortMembers } = await import(
 	'../src/governance/members.ts'
 );
-const { evidenceLinks, memberPath } = await import('../src/governance/links.ts');
+const { accountLink, evidenceLinks, memberAddressSet, memberPath } = await import('../src/governance/links.ts');
 const { isNotFound } = await import('../src/governance/describe.ts');
 const { env } = await import('./support/cloudflare-workers.mjs');
 const { collections } = await import('../src/live.config.ts');
@@ -101,6 +101,26 @@ describe('the member list', () => {
 
 	test('each member links to /members/<checksummed address>/', async () => {
 		for (const m of await allMembers()) assert.equal(memberPath(m.id), `/members/${m.address}/`);
+	});
+
+	test('a voter or creator links to a member page only when a current member, otherwise to Etherscan', async () => {
+		const members = memberAddressSet((await allMembers()).map((m) => m.address));
+		// A legacy voter on 4-L and 8-L who is not in the members document.
+		const former = 'eip155:1:0x94EF4078c207e60560cC8583aDB62884a125555b';
+		assert.ok(ACTIVITIES.some((a) => a.member.id === former && a.proposal.slug === '4-L'));
+		assert.deepEqual(accountLink(former, members), {
+			href: 'https://etherscan.io/address/0x94EF4078c207e60560cC8583aDB62884a125555b',
+			external: true,
+		});
+		assert.deepEqual(accountLink(`eip155:1:${THREE_BODIES.toLowerCase()}`, members), { href: `/members/${THREE_BODIES.toLowerCase()}/`, external: false });
+		assert.deepEqual(accountLink(`eip155:1:${THREE_BODIES}`, members), { href: `/members/${THREE_BODIES}/`, external: false });
+		// Every voter or creator in the activity log that gets a member page is in the members document.
+		for (const a of ACTIVITIES) {
+			const link = accountLink(a.member.id, members);
+			assert.equal(link.external, !members.has(a.member.id.split(':').pop().toLowerCase()), a.member.id);
+		}
+		// Without a member list, nobody links to a member page.
+		assert.equal(accountLink(`eip155:1:${THREE_BODIES}`, undefined).external, true);
 	});
 });
 

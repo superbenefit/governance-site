@@ -7,6 +7,9 @@
  * log, and "Open in Aragon" for Aragon proposals. Legacy Snapshot proposals
  * are labelled "Legacy (off-chain)" and link to Snapshot.
  *
+ * Voters and creators link to their member page only when they are current
+ * members (in the `members` collection); anyone else links to Etherscan.
+ *
  * `[slug]` is the proposal's slug (`GCP-1`, `1-L`). An unknown slug is a 404.
  * A settled proposal is cached for a day (cachePage in src/cache.ts).
  */
@@ -17,7 +20,7 @@ import DataUnavailable from '../../components/DataUnavailable.astro';
 import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import { cachePage } from '../../cache.ts';
 import { isNotFound } from '../../governance/describe.ts';
-import { bodyPath, etherscanAddress, memberPath, shortAddress } from '../../governance/links.ts';
+import { accountLink, bodyPath, etherscanAddress, memberAddressSet, shortAddress } from '../../governance/links.ts';
 import {
 	actionViews,
 	cannotExecute,
@@ -34,13 +37,14 @@ import { STATUS_ID, bodyKey } from '../../loaders/governance.ts';
 export const prerender = false;
 
 const slug = Astro.params.slug ?? '';
-const [result, bodies, status] = await Promise.all([
+const [result, bodies, members, status] = await Promise.all([
 	getLiveEntry('proposals', slug),
 	getLiveCollection('bodies'),
+	getLiveCollection('members'),
 	getLiveEntry('status', STATUS_ID),
 ]);
 const proposal = result.entry?.data;
-cachePage(Astro.cache, [result, bodies, status], proposal);
+cachePage(Astro.cache, [result, bodies, members, status], proposal);
 
 const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;
@@ -48,6 +52,9 @@ if (notFound) Astro.response.status = 404;
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const body = proposal?.body ? bodyList.find((b) => b.id.toLowerCase() === proposal.body?.toLowerCase()) : undefined;
 const legacy = proposal?.source === 'snapshot';
+// Only current members have a member page; anyone else links to Etherscan.
+const memberSet = memberAddressSet(members.entries?.map((e) => e.data.address));
+const account = (id: string) => accountLink(id, memberSet);
 const tally = proposal ? tallyRows(proposal) : [];
 const votes = proposal ? voteRows(proposal) : [];
 const counting = votes.filter((v) => v.counts).length;
@@ -188,7 +195,11 @@ const HEADINGS = [
 								{votes.map((vote) => (
 									<tr data-counts={String(vote.counts)}>
 										<td>
-											<a href={memberPath(vote.member)}>
+											<a
+												href={account(vote.member).href}
+												class="account"
+												rel={account(vote.member).external ? 'external noopener' : undefined}
+											>
 												<code>{shortAddress(vote.member)}</code>
 											</a>
 										</td>
@@ -267,7 +278,11 @@ const HEADINGS = [
 								{record.member && (
 									<>
 										{' by '}
-										<a href={memberPath(record.member)}>
+										<a
+											href={account(record.member).href}
+											class="account"
+											rel={account(record.member).external ? 'external noopener' : undefined}
+										>
 											<code>{shortAddress(record.member)}</code>
 										</a>
 									</>

@@ -105,12 +105,24 @@ export function voteRows(proposal: Pick<Proposal, 'activities' | 'source'>): Vot
 		.filter((a) => a.kind === 'vote' || a.kind === 'approval')
 		.map((a) => ({
 			member: a.member.id,
-			choice: a.kind === 'approval' ? 'Approved' : legacy ? (a.option ?? '') : (VOTE_OPTIONS[a.option ?? ''] ?? a.option ?? ''),
-			weight: a.weight === undefined ? '' : legacy ? formatDecimal(a.weight) : formatToken(a.weight),
+			choice: voteChoice(a, legacy),
+			weight: voteWeight(a, legacy),
 			counts: a.current === true,
 			time: a.time,
 			evidence: evidenceOf(a),
 		}));
+}
+
+/** A vote's choice (`Yes`, `No`, `Abstain`, or a legacy vote's Snapshot choice), or `Approved` for an approval. */
+export function voteChoice(activity: Pick<Activity, 'kind' | 'option'>, legacy: boolean): string {
+	if (activity.kind === 'approval') return 'Approved';
+	return legacy ? (activity.option ?? '') : (VOTE_OPTIONS[activity.option ?? ''] ?? activity.option ?? '');
+}
+
+/** A vote's voting power, formatted: tokens on-chain, Snapshot's decimal for a legacy vote; empty for an approval. */
+export function voteWeight(activity: Pick<Activity, 'weight'>, legacy: boolean): string {
+	if (activity.weight === undefined) return '';
+	return legacy ? formatDecimal(activity.weight) : formatToken(activity.weight);
 }
 
 /** An activity's log, when it has one. */

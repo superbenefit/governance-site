@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import cloudflare from '@astrojs/cloudflare';
+import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 import { sidebar } from './src/sidebar.mjs';
 
 // Static output (Astro's default): agreements and policies are prerendered,
@@ -13,6 +14,23 @@ export default defineConfig({
 	adapter: cloudflare({ imageService: 'passthrough' }),
 	// No sessions: the adapter then provisions no KV namespace.
 	session: false,
+	// Route caching in Workers Cache (docs/PLAN.md §7 Caching). The Cloudflare
+	// provider also turns on `"cache": { "enabled": true }` in the generated
+	// dist/server/wrangler.json. It is still experimental, so astro and
+	// @astrojs/cloudflare are pinned to exact versions; .docs/ARCHITECTURE.md
+	// describes the manual fallback.
+	cache: { provider: cacheCloudflare() },
+	// Every governance route: 5 minutes fresh, then 10 minutes
+	// stale-while-revalidate. Pages pass the loader's cacheHint through
+	// cachePage() in src/cache.ts, which gives settled proposals a day.
+	routeRules: {
+		'/governance': { maxAge: 300, swr: 600 },
+		'/governance/[body]': { maxAge: 300, swr: 600 },
+		'/proposals': { maxAge: 300, swr: 600 },
+		'/proposals/[slug]': { maxAge: 300, swr: 600 },
+		'/members': { maxAge: 300, swr: 600 },
+		'/members/[address]': { maxAge: 300, swr: 600 },
+	},
 	integrations: [
 		starlight({
 			title: 'SuperBenefit Governance',

@@ -42,6 +42,12 @@ test('the generated Wrangler config has no KV namespace and no Images binding', 
 	assert.equal(config.images, undefined);
 });
 
+test('the Cloudflare cache provider turns on Workers Cache in the generated Wrangler config', () => {
+	// docs/PLAN.md §7: cacheCloudflare() turns on Workers Cache for the site.
+	const config = JSON.parse(readFileSync(join(server, 'wrangler.json'), 'utf8'));
+	assert.deepEqual(config.cache, { enabled: true });
+});
+
 test('the Wrangler config binds the governance server as a fetch service binding', () => {
 	// docs/PLAN.md §2: fetch, not RPC methods, because Workers Cache only
 	// covers fetch. No `entrypoint` means the server's default fetch handler.

@@ -1,0 +1,27 @@
+---
+/**
+ * One Etherscan and one Blockscout link to an on-chain record's transaction
+ * and log (docs/PLAN.md R4).
+ */
+import { evidenceLinks, type Evidence } from '../governance/links.ts';
+
+interface Props {
+	evidence: Evidence;
+}
+
+const links = evidenceLinks(Astro.props.evidence);
+---
+
+<span class="evidence">
+	Evidence:
+	{
+		links.map((link, i) => (
+			<>
+				{i > 0 && ' · '}
+				<a href={link.href} data-explorer={link.explorer} rel="external noopener">
+					{link.text}
+				</a>
+			</>
+		))
+	}
+</span>

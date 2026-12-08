@@ -1,51 +1,36 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import cloudflare from '@astrojs/cloudflare';
+import { sidebar } from './src/sidebar.mjs';
 
-// https://astro.build/config
+// Static output (Astro's default): agreements and policies are prerendered,
+// and routes that set `export const prerender = false` render on request in
+// the Worker built by the Cloudflare adapter.
 export default defineConfig({
 	site: 'https://governance.superbenefit.dev',
-	vite: {
-		ssr: {
-			// Allow marked to be processed by Vite for SSR
-			noExternal: ['marked'],
-		},
-		optimizeDeps: {
-			include: ['marked']
-		},
-	},
+	// The site has no images to transform, so no Cloudflare Images binding.
+	adapter: cloudflare({ imageService: 'passthrough' }),
+	// No sessions: the adapter then provisions no KV namespace.
+	session: false,
 	integrations: [
 		starlight({
 			title: 'SuperBenefit Governance',
-			description: 'Governance documentation for SuperBenefit DAO - agreements, policies, and proposals that define how we work together.',
+			description:
+				'Governance documentation for SuperBenefit DAO: agreements, policies, proposals and members.',
 			social: [
 				{
 					icon: 'github',
 					label: 'GitHub',
-					href: 'https://github.com/superbenefit/governance'
+					href: 'https://github.com/superbenefit/governance',
 				},
 			],
-			// Enable Starlight features
 			tableOfContents: {
 				minHeadingLevel: 2,
 				maxHeadingLevel: 4,
 			},
-			editLink: {
-				baseUrl: 'https://github.com/superbenefit/governance-site/edit/main/',
-			},
-			lastUpdated: true,
-			// Custom CSS - design tokens + custom styles
-			customCss: [
-				'./src/styles/design-tokens.css',
-				'./src/styles/custom.css',
-			],
-			// Override Sidebar component with custom implementation
-			// The custom sidebar dynamically generates navigation from governance collections
-			// Override PageFrame to show mobile menu button on splash pages
-			components: {
-				Sidebar: './src/components/starlight/Sidebar.astro',
-				PageFrame: './src/components/starlight/PageFrame.astro',
-			},
+			sidebar,
+			customCss: ['./src/styles/design-tokens.css', './src/styles/custom.css'],
 		}),
 	],
 });

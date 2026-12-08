@@ -1,0 +1,29 @@
+---
+/**
+ * Governance overview, rendered on request in the Worker.
+ *
+ * This route proves the site's rendering mode: it is not prerendered, yet it
+ * renders inside Starlight's layout with the site sidebar. The governance
+ * pages replace its content once the live collections exist.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+export const prerender = false;
+
+const renderedAt = new Date().toISOString();
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Governance',
+		description: "SuperBenefit DAO's governance bodies, their settings and who can do what.",
+	}}
+>
+	<p>
+		The structure of SuperBenefit DAO on Ethereum will appear here: its governance bodies, their
+		settings and members, and who can do what.
+	</p>
+	<p>
+		This page is rendered on request. Rendered at <time datetime={renderedAt}>{renderedAt}</time>.
+	</p>
+</StarlightPage>

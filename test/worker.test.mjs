@@ -123,31 +123,21 @@ const DOCUMENTS = /** @type {Record<string, string>} */ ({
 	'/v1/bodies': fixture('bodies'),
 	'/v1/members': membersWithVariants(),
 	'/v1/activity': fixture('activity'),
-	'/v1/status': fixture('status'),
 	'/v1/proposals': proposalsWithVariants(),
 	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
 	'/v1/proposals/1-L': fixture('proposals_1-L'),
 	...detailVariants(),
 });
-const status = JSON.parse(DOCUMENTS['/v1/status']).status;
-const SYNCED_AT = new Date(status.synced_at * 1000);
-const DAO_URI = status.registration.expected;
+/** The server's daoURI, which /governance links to. */
+const DAO_URI = 'https://governance-server.superbenefit.dev/v1/dao';
 const BODIES = JSON.parse(DOCUMENTS['/v1/bodies']).bodies;
 const PROPOSALS = JSON.parse(DOCUMENTS['/v1/proposals']).proposals;
 let serverUp = true;
 let serverRequests = 0;
-/** When set, /v1/status answers with these fields over the fixture's status. */
-let statusOverride = /** @type {Record<string, unknown> | undefined} */ (undefined);
-function statusDocument() {
-	if (!statusOverride) return DOCUMENTS['/v1/status'];
-	const doc = JSON.parse(DOCUMENTS['/v1/status']);
-	doc.status = { ...doc.status, ...statusOverride };
-	return JSON.stringify(doc);
-}
 const governance = createHttpServer((req, res) => {
 	serverRequests++;
 	if (!serverUp) return res.writeHead(503, { 'Content-Type': 'application/json' }).end('{"error":"down"}');
-	const doc = req.url === '/v1/status' ? statusDocument() : DOCUMENTS[req.url ?? ''];
+	const doc = DOCUMENTS[req.url ?? ''];
 	if (!doc) return res.writeHead(404, { 'Content-Type': 'application/json' }).end(fixture('error-404'));
 	res.writeHead(200, { 'Content-Type': 'application/json' }).end(doc);
 });
@@ -251,10 +241,10 @@ test('/governance renders inside Starlight on request', async () => {
 	assert.match(html, /<h1[^>]*>Governance<\/h1>/);
 	assert.deepEqual(topLevelSidebarLabels(html), SIDEBAR);
 	assert.ok(html.includes('aria-current="page"'), 'Governance is marked as the current page');
-	// Rendered per request from the server (bodies and status), not served from a static file.
-	assert.equal(serverRequests, before + 2);
+	// Rendered per request from the server (bodies), not served from a static file.
+	assert.equal(serverRequests, before + 1);
 	await (await fetch(`${origin}/governance/`)).text();
-	assert.equal(serverRequests, before + 4);
+	assert.equal(serverRequests, before + 2);
 });
 
 test('/governance lists every body and links to the server daoURI', async () => {
@@ -717,86 +707,9 @@ test('an agreement page is served with its content in the HTML', async () => {
 	assert.deepEqual(topLevelSidebarLabels(html), SIDEBAR);
 });
 
-// Data age (§7 Data age, R6): the line on every governance page, and the
-// warning when the sync is over 2 hours old or reported a problem.
-const GOVERNANCE_ROUTES = ['/governance/', '/governance/gcp/', '/proposals/', '/proposals/GCP-1/', '/members/', `/members/${MEMBER}/`];
-const BLOCK = status.cursor_block;
-const LAST_ERROR = 'checks failed: addresslistLength() on 0x05e7…6020 returned 5, derived 6';
-
-/** The data-age line's text, and whether the warning is shown. */
-async function dataAgeOf(/** @type {string} */ path) {
-	const res = await fetch(`${origin}${path}`);
-	assert.equal(res.status, 200, path);
-	const html = await res.text();
-	const line = html.match(/<p class="data-age"[^>]*>([^<]*)<\/p>/)?.[1];
-	const warning = html.match(/<aside aria-label="Data may be out of date"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
-	return { line, warning: warning === undefined ? undefined : warning.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() };
-}
-
-/** Runs `fn` with the server's status changed. */
-async function withStatus(/** @type {Record<string, unknown>} */ fields, /** @type {() => Promise<void>} */ fn) {
-	statusOverride = fields;
-	try {
-		await fn();
-	} finally {
-		statusOverride = undefined;
-	}
-}
-
-test('every governance route shows "as of block" with the fixture block', async () => {
-	assert.equal(BLOCK, 26580818);
-	for (const path of GOVERNANCE_ROUTES) {
-		const { line } = await dataAgeOf(path);
-		assert.equal(line, `Data as of block ${BLOCK}, 2025-12-06 05:46 UTC.`, path);
-	}
-});
-
-test('the warning shows when synced_at is 2 h 1 min old, and not at 1 h 59 min', async () => {
-	const now = Math.floor(Date.now() / 1000);
-	await withStatus({ synced_at: now - (2 * 3600 + 60) }, async () => {
-		for (const path of GOVERNANCE_ROUTES) {
-			const { warning } = await dataAgeOf(path);
-			assert.ok(warning?.includes('The last successful sync was 2 hours 1 minute ago'), `${path}: ${warning}`);
-		}
-	});
-	await withStatus({ synced_at: now - (3600 + 59 * 60) }, async () => {
-		for (const path of GOVERNANCE_ROUTES) {
-			const { line, warning } = await dataAgeOf(path);
-			assert.match(line ?? '', new RegExp(`^Data as of block ${BLOCK}, `), path);
-			assert.equal(warning, undefined, path);
-		}
-	});
-});
-
-test('with last_error set the warning shows regardless of age', async () => {
-	await withStatus({ synced_at: Math.floor(Date.now() / 1000) - 60, last_error: LAST_ERROR }, async () => {
-		for (const path of GOVERNANCE_ROUTES) {
-			const { warning } = await dataAgeOf(path);
-			assert.equal(warning, `Data may be out of date The last sync reported a problem: ${LAST_ERROR}`, path);
-		}
-	});
-});
-
-test('agreement and policy pages do not show the data-age line', async () => {
-	for (const path of ['/agreements/dao/operating-agreement/', '/policies/operations/contributor-eligibility/', '/']) {
-		const res = await fetch(`${origin}${path}`);
-		assert.equal(res.status, 200, path);
-		const html = await res.text();
-		assert.ok(!html.includes('data-age') && !html.includes('as of block'), path);
-	}
-});
-
-test('with the status unavailable the line says the data age is unknown and the page is not cached', async () => {
-	const doc = DOCUMENTS['/v1/status'];
-	DOCUMENTS['/v1/status'] = 'not json';
-	try {
-		const res = await fetch(`${origin}/governance/gcp/`);
-		assert.equal(res.status, 200);
-		const html = await res.text();
-		assert.ok(html.includes('<p class="data-age">Data age unknown: the sync status is unavailable right now.</p>'));
-		assert.ok(!html.includes('Data may be out of date'));
-		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
-	} finally {
-		DOCUMENTS['/v1/status'] = doc;
+test('no governance page shows a data age or a stale-sync warning', async () => {
+	for (const path of ['/governance/', '/governance/gcp/', '/proposals/', '/proposals/GCP-1/', '/members/', `/members/${MEMBER}/`]) {
+		const html = await (await fetch(`${origin}${path}`)).text();
+		assert.ok(!html.includes('Data as of block') && !html.includes('Data may be out of date'), path);
 	}
 });

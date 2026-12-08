@@ -57,12 +57,11 @@ test('the loader type-checks against the generated types', () => {
 for (const [schema, field] of [
 	['Proposal', 'slug'],
 	['Proposal', 'proposal-type'],
-	['Status', 'synced_at'],
-	['AsOf', 'time'],
+	['Proposal', 'status'],
 	['Body', 'kind'],
 	['Member', 'memberships'],
 	['Activity', 'kind'],
-	['ProposalDetail', 'asOf'],
+	['ProposalDetail', 'activities'],
 	['Proposals', 'proposals'],
 ]) {
 	test(`renaming ${schema}.${field} fails the type check in the loader`, () => {

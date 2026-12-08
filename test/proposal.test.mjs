@@ -13,14 +13,11 @@ import { resolve } from './support/hooks.mjs';
 registerHooks({ resolve });
 
 const {
-	CANNOT_EXECUTE,
 	actionViews,
 	argText,
-	cannotExecute,
 	formatDecimal,
 	formatTime,
 	recordRows,
-	statusText,
 	tallyRows,
 	typeSourceText,
 	voteRows,
@@ -29,14 +26,48 @@ const { evidenceLinks } = await import('../src/governance/links.ts');
 
 const fixture = (name) => JSON.parse(readFileSync(join(root, 'test', 'fixtures', 'governance', `${name}.json`), 'utf8'));
 const GCP1 = fixture('proposals_GCP-1');
-const LEGACY = fixture('proposals_1-L');
 const VOTER = 'eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2';
+const APPROVAL_TX = '0xd0d7553c097bdccf8dde33c606e7a2790ca73e54290600f6897d25d14e818dd5';
+/**
+ * GCP-1 as it is archived once executed: its creation, two approvals and its
+ * execution, with the multisig tally. The real GCP-1 is still open.
+ */
+function executedMultisigProposal() {
+	const p = structuredClone(GCP1);
+	const activity = (kind, member, tx, logIndex, fields = {}) => ({
+		id: `eip155:1:${tx}:${logIndex}`,
+		type: 'activity',
+		proposal: { type: 'proposal', id: p.id, slug: p.slug },
+		member: { id: member },
+		kind,
+		...fields,
+		block: 26530481 + logIndex,
+		time: p.startDate + logIndex,
+		tx,
+		logIndex,
+	});
+	const executedTx = `0x${'cd'.repeat(32)}`;
+	return {
+		...p,
+		status: 'EXECUTED',
+		tally: { approvals: '3', minApprovals: '3' },
+		evidence: { ...p.evidence, executed: { tx: executedTx, logIndex: 9 } },
+		activities: [
+			activity('created', `eip155:1:${p.proposer}`, p.evidence.created.tx, p.evidence.created.logIndex),
+			activity('approval', `eip155:1:${p.proposer}`, APPROVAL_TX, 236, { current: true }),
+			activity('approval', VOTER, APPROVAL_TX, 237, { current: true }),
+			activity('executed', p.body, executedTx, 9),
+		],
+	};
+}
+const EXECUTED = executedMultisigProposal();
+const LEGACY = fixture('proposals_1-L');
 
-/** A token-voting proposal that passed but cannot be executed, with one replaced vote. */
+/** An archived token-voting proposal that passed and was not executed, with one replaced vote. */
 function acceptedTokenProposal() {
 	const p = structuredClone(GCP1);
 	const vote = (option, weight, current, logIndex) => ({
-		...structuredClone(GCP1.activities[1]),
+		...structuredClone(EXECUTED.activities[1]),
 		id: `eip155:1:0x${'ab'.repeat(32)}:${logIndex}`,
 		member: { id: VOTER },
 		kind: 'vote',
@@ -50,26 +81,12 @@ function acceptedTokenProposal() {
 		...p,
 		slug: 'SBP-2',
 		status: 'ACCEPTED',
-		executable: false,
 		tally: { abstain: '0', yes: '12000000000000000000000', no: '500000000000000000000' },
-		activities: [p.activities[0], vote('3', '12000000000000000000000', false, 1), vote('2', '12000000000000000000000', true, 2)],
+		activities: [EXECUTED.activities[0], vote('3', '12000000000000000000000', false, 1), vote('2', '12000000000000000000000', true, 2)],
 	};
 }
 
-describe('status', () => {
-	test('an ACCEPTED proposal with executable false is "passed, cannot be executed"', () => {
-		const p = acceptedTokenProposal();
-		assert.equal(cannotExecute(p), true);
-		assert.equal(statusText(p), 'Accepted: passed, cannot be executed');
-		assert.ok(statusText(p).includes(CANNOT_EXECUTE));
-	});
-	test('other statuses are their label', () => {
-		assert.equal(statusText(GCP1), 'Active');
-		assert.equal(statusText({ status: 'ACCEPTED', executable: true }), 'Accepted');
-		assert.equal(statusText({ status: 'ACCEPTED' }), 'Accepted');
-		assert.equal(statusText(LEGACY), 'Closed');
-		assert.equal(statusText({}), '');
-	});
+describe('proposal type', () => {
 	test('the proposal type source', () => {
 		assert.equal(typeSourceText(GCP1), 'derived from its actions');
 		assert.equal(typeSourceText({ proposalTypeSource: 'declared' }), 'declared by the proposer');
@@ -79,7 +96,7 @@ describe('status', () => {
 
 describe('tally', () => {
 	test('multisig: approvals of the minimum', () => {
-		assert.deepEqual(tallyRows(GCP1), [{ label: 'Approvals', value: '1 of 3 needed' }]);
+		assert.deepEqual(tallyRows(EXECUTED), [{ label: 'Approvals', value: '3 of 3 needed' }]);
 	});
 	test('token voting: yes, no and abstain in tokens', () => {
 		assert.deepEqual(tallyRows(acceptedTokenProposal()), [
@@ -97,8 +114,9 @@ describe('tally', () => {
 		assert.equal(formatDecimal('117195.35'), '117,195.35');
 		assert.equal(formatDecimal('n/a'), 'n/a');
 	});
-	test('no tally', () => {
+	test('no tally: an open proposal has none', () => {
 		assert.deepEqual(tallyRows({ source: 'aragon' }), []);
+		assert.deepEqual(tallyRows(GCP1), []);
 	});
 });
 
@@ -116,7 +134,7 @@ describe('votes', () => {
 		assert.deepEqual(rows[1].evidence, { tx: `0x${'ab'.repeat(32)}`, logIndex: 2 });
 	});
 	test('multisig approvals', () => {
-		const rows = voteRows(GCP1);
+		const rows = voteRows(EXECUTED);
 		assert.equal(rows.length, 2);
 		for (const row of rows) {
 			assert.equal(row.choice, 'Approved');
@@ -134,9 +152,12 @@ describe('votes', () => {
 		);
 	});
 	test('a vote without current does not count', () => {
-		const p = structuredClone(GCP1);
+		const p = structuredClone(EXECUTED);
 		delete p.activities[1].current;
 		assert.deepEqual(voteRows(p).map((r) => r.counts), [false, true]);
+	});
+	test('an open proposal has no votes', () => {
+		assert.deepEqual(voteRows(GCP1), []);
 	});
 });
 
@@ -160,14 +181,11 @@ describe('actions and evidence', () => {
 		assert.equal(argText({ x: 1 }), '{"x":1}');
 		assert.equal(argText(true), 'true');
 	});
-	test('the creation record, with its time and creator, and the execution once executed', () => {
-		assert.deepEqual(recordRows(GCP1), [
-			{ label: 'Created', evidence: GCP1.evidence.created, time: GCP1.activities[0].time, member: GCP1.activities[0].member.id },
-		]);
-		const executed = { ...GCP1, evidence: { ...GCP1.evidence, executed: { tx: `0x${'cd'.repeat(32)}`, logIndex: 9 } } };
-		assert.deepEqual(recordRows(executed).map((r) => [r.label, r.evidence.logIndex]), [
-			['Created', 270],
-			['Executed', 9],
+	test('the creation record by its proposer, and the execution once archived as executed', () => {
+		assert.deepEqual(recordRows(GCP1), [{ label: 'Created', evidence: GCP1.evidence.created, time: undefined, member: GCP1.proposer }]);
+		assert.deepEqual(recordRows(EXECUTED), [
+			{ label: 'Created', evidence: EXECUTED.evidence.created, time: EXECUTED.activities[0].time, member: GCP1.proposer },
+			{ label: 'Executed', evidence: EXECUTED.evidence.executed, time: EXECUTED.activities[3].time },
 		]);
 		assert.deepEqual(recordRows(LEGACY), []);
 	});

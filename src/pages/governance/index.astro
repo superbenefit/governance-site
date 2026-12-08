@@ -5,24 +5,20 @@
  * other tools.
  *
  * The daoURI is the server's own absolute URL of its DAOIP-2 entry document,
- * which its status document reports as `registration.expected`, so this page
- * needs no server address of its own.
+ * `DAO_URI` from the loader, the only code that knows the server.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { getLiveCollection, getLiveEntry } from 'astro:content';
-import DataAge from '../../components/DataAge.astro';
+import { getLiveCollection } from 'astro:content';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import { cachePage } from '../../cache.ts';
 import { kindName, summary } from '../../governance/describe.ts';
 import { bodyPath } from '../../governance/links.ts';
-import { STATUS_ID } from '../../loaders/governance.ts';
+import { DAO_URI } from '../../loaders/governance.ts';
 
 export const prerender = false;
 
-const [bodies, status] = await Promise.all([getLiveCollection('bodies'), getLiveEntry('status', STATUS_ID)]);
-cachePage(Astro.cache, [bodies, status]);
-
-const daoURI = status.entry?.data.registration.expected;
+const bodies = await getLiveCollection('bodies');
+cachePage(Astro.cache, [bodies]);
 ---
 
 <StarlightPage
@@ -35,7 +31,6 @@ const daoURI = status.entry?.data.registration.expected;
 		{ depth: 2, slug: 'for-other-tools', text: 'For other tools' },
 	]}
 >
-	<DataAge status={status} />
 	<p>
 		SuperBenefit DAO runs on Ethereum as an Aragon DAO. Its governance bodies below decide what the
 		DAO does; each page shows a body's settings, its members and who can do what, with links to the
@@ -58,14 +53,8 @@ const daoURI = status.entry?.data.registration.expected;
 		)
 	}
 	<h2 id="for-other-tools">For other tools</h2>
-	{
-		daoURI ? (
-			<p>
-				The same data is published as a read-only DAOIP-2 API. Its entry document, the daoURI, is{' '}
-				<a href={daoURI} class="dao-uri">{daoURI}</a>.
-			</p>
-		) : (
-			<p>The DAOIP-2 API's daoURI is unavailable right now.</p>
-		)
-	}
+	<p>
+		The same data is published as a read-only DAOIP-2 API. Its entry document, the daoURI, is{' '}
+		<a href={DAO_URI} class="dao-uri">{DAO_URI}</a>.
+	</p>
 </StarlightPage>

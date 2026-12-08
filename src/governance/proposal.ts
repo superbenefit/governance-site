@@ -13,7 +13,6 @@
 import type { Activity, Proposal } from '../loaders/governance.ts';
 import { formatToken } from './describe.ts';
 import type { Evidence } from './links.ts';
-import { statusLabel } from './proposals.ts';
 
 type Action = NonNullable<Proposal['actions']>[number];
 
@@ -22,9 +21,6 @@ export interface Row {
 	label: string;
 	value: string;
 }
-
-/** How a passed proposal that cannot be executed is described (§4 Proposal status). */
-export const CANNOT_EXECUTE = 'passed, cannot be executed';
 
 /** TokenVoting's vote options (`option` on a vote activity). */
 const VOTE_OPTIONS: Record<string, string> = { '1': 'Abstain', '2': 'Yes', '3': 'No' };
@@ -40,17 +36,6 @@ export function formatDecimal(value: string): string {
 /** Unix seconds as `2026-12-01 14:07 UTC`. */
 export function formatTime(seconds: number): string {
 	return `${new Date(seconds * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
-}
-
-/** Whether the proposal passed but its execution would revert. */
-export function cannotExecute(proposal: Pick<Proposal, 'status' | 'executable'>): boolean {
-	return (proposal.status ?? '').toUpperCase() === 'ACCEPTED' && proposal.executable === false;
-}
-
-/** `Executed`, `Active`, `Closed`, or `Accepted: passed, cannot be executed`; empty before the first read. */
-export function statusText(proposal: Pick<Proposal, 'status' | 'executable'>): string {
-	if (cannotExecute(proposal)) return `Accepted: ${CANNOT_EXECUTE}`;
-	return statusLabel({ status: proposal.status });
 }
 
 const text = (value: unknown): string | undefined =>
@@ -130,15 +115,19 @@ export function evidenceOf(activity: Pick<Activity, 'tx' | 'logIndex'>): Evidenc
 	return activity.tx ? { tx: activity.tx, logIndex: activity.logIndex } : undefined;
 }
 
-/** The proposal's own on-chain records: its creation and, once executed, its execution. */
-export function recordRows(proposal: Pick<Proposal, 'evidence' | 'activities'>): { label: string; evidence: Evidence; time?: number; member?: string }[] {
+/**
+ * The proposal's own on-chain records: its creation, by its proposer, and,
+ * once archived as executed, its execution. Times come from the activities,
+ * which only an archived proposal has.
+ */
+export function recordRows(proposal: Pick<Proposal, 'evidence' | 'activities' | 'proposer'>): { label: string; evidence: Evidence; time?: number; member?: string }[] {
 	const rows: { label: string; evidence: Evidence; time?: number; member?: string }[] = [];
 	const find = (kind: string, e: Evidence) =>
 		(proposal.activities ?? []).find((a) => a.kind === kind && a.tx === e.tx && (e.logIndex === undefined || a.logIndex === e.logIndex));
 	const { created, executed } = proposal.evidence ?? {};
 	if (created) {
 		const a = find('created', created);
-		rows.push({ label: 'Created', evidence: created, time: a?.time, member: a?.member.id });
+		rows.push({ label: 'Created', evidence: created, time: a?.time, member: proposal.proposer ?? a?.member.id });
 	}
 	if (executed) {
 		const a = find('executed', executed);

@@ -148,7 +148,8 @@ describe('labels', () => {
 	test('statuses read as words', () => {
 		assert.equal(statusLabel({ status: 'EXECUTED' }), 'Executed');
 		assert.equal(statusLabel({ status: 'closed' }), 'Closed');
-		assert.equal(statusLabel({ status: 'ACCEPTED', executable: false }), 'Accepted, cannot be executed');
+		assert.equal(statusLabel({ status: 'OPEN' }), 'Open');
+		assert.equal(statusLabel({}), '');
 	});
 
 	test('each row links to /proposals/<slug>/', () => {

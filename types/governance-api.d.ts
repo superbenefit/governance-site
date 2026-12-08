@@ -157,7 +157,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Extension: one proposal with its description, decoded actions and activities. */
+                /** @description Extension: one proposal with its description, decoded actions and, once archived, its activities. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -211,7 +211,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The DAOIP-2 activity log: every proposal creation, vote, approval and execution. */
+                /** @description The DAOIP-2 activity log: every creation, vote, approval and execution of the archived and legacy proposals. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -493,14 +493,6 @@ export interface components {
              * @description Extension: the governance site.
              */
             homepage: string;
-            asOf: components["schemas"]["AsOf"];
-        };
-        /** @description Both fields are omitted before the first sync. */
-        AsOf: {
-            /** @description The finalized block the data has been synced to. */
-            block?: number;
-            /** @description When the last successful sync finished, Unix seconds. */
-            time?: number;
         };
         Error: {
             error: {
@@ -519,7 +511,6 @@ export interface components {
             type: "DAO";
             name?: string;
             members: components["schemas"]["Member"][];
-            asOf: components["schemas"]["AsOf"];
         };
         Member: {
             /**
@@ -563,7 +554,6 @@ export interface components {
             type: "DAO";
             name?: string;
             proposals: components["schemas"]["Proposal"][];
-            asOf: components["schemas"]["AsOf"];
         };
         Proposal: {
             /** @enum {string} */
@@ -575,7 +565,7 @@ export interface components {
             /** @description ipfs://<metadata CID>; for a legacy proposal its Snapshot page. */
             contentURI?: string;
             /**
-             * @description PENDING, ACTIVE, EXECUTABLE, ACCEPTED, REJECTED, EXPIRED or EXECUTED, omitted before the first read; for a legacy proposal Snapshot's final state (closed).
+             * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED or REJECTED; for a legacy proposal Snapshot's final state (closed).
              * @example EXECUTED
              */
             status?: string;
@@ -599,10 +589,10 @@ export interface components {
             source: "aragon" | "snapshot";
             /** @enum {string} */
             proposalTypeSource?: "declared" | "derived";
-            /** @description ACCEPTED only: whether the simulated execute succeeds. */
-            executable?: boolean;
             summary?: string;
-            /** @description The latest getter tally, decimal strings: {approvals, minApprovals} or {abstain, yes, no}; for a legacy proposal each choice's final Snapshot score. */
+            /** @description The checksummed 0x address that created the proposal; omitted for a legacy proposal. */
+            proposer?: string;
+            /** @description Archived proposals only: the final tally, decimal strings; for a legacy proposal each choice's final Snapshot score. */
             tally?: {
                 [key: string]: unknown;
             };
@@ -610,7 +600,7 @@ export interface components {
             startDate?: number;
             /** @description Unix seconds. */
             endDate?: number;
-            /** @description The ProposalCreated log, and the ProposalExecuted log once executed; omitted for a legacy proposal. */
+            /** @description The ProposalCreated log, and the ProposalExecuted log once archived as executed; omitted for a legacy proposal. */
             evidence?: {
                 created: components["schemas"]["LogRef"];
                 executed?: components["schemas"]["LogRef"];
@@ -654,7 +644,7 @@ export interface components {
             /** @description ipfs://<metadata CID>; for a legacy proposal its Snapshot page. */
             contentURI?: string;
             /**
-             * @description PENDING, ACTIVE, EXECUTABLE, ACCEPTED, REJECTED, EXPIRED or EXECUTED, omitted before the first read; for a legacy proposal Snapshot's final state (closed).
+             * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED or REJECTED; for a legacy proposal Snapshot's final state (closed).
              * @example EXECUTED
              */
             status?: string;
@@ -678,10 +668,10 @@ export interface components {
             source: "aragon" | "snapshot";
             /** @enum {string} */
             proposalTypeSource?: "declared" | "derived";
-            /** @description ACCEPTED only: whether the simulated execute succeeds. */
-            executable?: boolean;
             summary?: string;
-            /** @description The latest getter tally, decimal strings: {approvals, minApprovals} or {abstain, yes, no}; for a legacy proposal each choice's final Snapshot score. */
+            /** @description The checksummed 0x address that created the proposal; omitted for a legacy proposal. */
+            proposer?: string;
+            /** @description Archived proposals only: the final tally, decimal strings; for a legacy proposal each choice's final Snapshot score. */
             tally?: {
                 [key: string]: unknown;
             };
@@ -689,7 +679,7 @@ export interface components {
             startDate?: number;
             /** @description Unix seconds. */
             endDate?: number;
-            /** @description The ProposalCreated log, and the ProposalExecuted log once executed; omitted for a legacy proposal. */
+            /** @description The ProposalCreated log, and the ProposalExecuted log once archived as executed; omitted for a legacy proposal. */
             evidence?: {
                 created: components["schemas"]["LogRef"];
                 executed?: components["schemas"]["LogRef"];
@@ -703,8 +693,8 @@ export interface components {
             /** @description Sanitized HTML; omitted when there is none. */
             description?: string;
             actions: components["schemas"]["Action"][];
-            activities: components["schemas"]["Activity"][];
-            asOf: components["schemas"]["AsOf"];
+            /** @description Archived proposals only: every creation, vote or approval, and execution, in block and log order. */
+            activities?: components["schemas"]["Activity"][];
         };
         Action: {
             /** @description The target's checksummed 0x address. */
@@ -777,13 +767,11 @@ export interface components {
             type: "DAO";
             name?: string;
             activities: components["schemas"]["Activity"][];
-            asOf: components["schemas"]["AsOf"];
         };
         Contracts: {
             /** @enum {string} */
             "@context": "https://www.daostar.org/schemas";
             contracts: components["schemas"]["Contract"][];
-            asOf: components["schemas"]["AsOf"];
         };
         Contract: {
             /**
@@ -798,7 +786,6 @@ export interface components {
             /** @enum {string} */
             "@context": "https://www.daostar.org/schemas";
             bodies: components["schemas"]["Body"][];
-            asOf: components["schemas"]["AsOf"];
         };
         Body: {
             /** @description CAIP-10 id of the plugin, checksummed. */
@@ -867,16 +854,13 @@ export interface components {
             /** @enum {string} */
             "@context": "https://www.daostar.org/schemas";
             status: components["schemas"]["Status"];
-            asOf: components["schemas"]["AsOf"];
         };
         Status: {
-            /** @description The last finalized block whose logs are stored. */
-            cursor_block?: number;
-            /** @description When the last run without an error finished, Unix seconds. */
-            synced_at?: number;
-            /** @description The last run's error, or the failed on-chain checks; omitted when there is none. */
+            /** @description When the last sync run started, Unix seconds; omitted before the first run. */
+            last_run_at?: number;
+            /** @description The last run's error; omitted when there is none. */
             last_error?: string;
-            /** @description Plugins whose build the server cannot read: their proposals have no status and their actions decode raw. */
+            /** @description Plugins whose build the server cannot read: their settings and members are not tracked and their actions decode raw. */
             unsupported_plugins: {
                 /** @description CAIP-10 id of the plugin. */
                 id: string;

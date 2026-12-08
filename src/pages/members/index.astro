@@ -9,22 +9,16 @@
  * page, `/members/<checksummed address>/`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { getLiveCollection, getLiveEntry } from 'astro:content';
-import DataAge from '../../components/DataAge.astro';
+import { getLiveCollection } from 'astro:content';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import { cachePage } from '../../cache.ts';
 import { memberPath } from '../../governance/links.ts';
-import { STATUS_ID } from '../../loaders/governance.ts';
 import { countLine, memberLabel, membershipViews, sortMembers } from '../../governance/members.ts';
 
 export const prerender = false;
 
-const [members, bodies, status] = await Promise.all([
-	getLiveCollection('members'),
-	getLiveCollection('bodies'),
-	getLiveEntry('status', STATUS_ID),
-]);
-cachePage(Astro.cache, [members, bodies, status]);
+const [members, bodies] = await Promise.all([getLiveCollection('members'), getLiveCollection('bodies')]);
+cachePage(Astro.cache, [members, bodies]);
 
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const rows = members.entries ? sortMembers(members.entries.map((e) => e.data)) : undefined;
@@ -37,7 +31,6 @@ const rows = members.entries ? sortMembers(members.entries.map((e) => e.data)) :
 	}}
 	headings={[]}
 >
-	<DataAge status={status} />
 	<p>
 		Everyone who belongs to a governance body of SuperBenefit DAO: its admins, the signers of its multisig
 		circles and the holders of its governance token. Each member’s page shows the evidence for each

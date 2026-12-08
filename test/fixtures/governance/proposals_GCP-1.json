@@ -4,7 +4,7 @@
   "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
   "name": "Switch rather's GC signer addresses",
   "contentURI": "ipfs://QmfT22eQJHTukxjrsK4cKmwhXiMsy1ijXKcbG1oLBpd8g3",
-  "status": "ACTIVE",
+  "status": "OPEN",
   "proposal-type": "metagov/small-change",
   "calls": [
     {
@@ -29,10 +29,7 @@
   "source": "aragon",
   "proposalTypeSource": "derived",
   "summary": "Swap signer.agoraea.eth for rathermercurial.eth",
-  "tally": {
-    "approvals": "1",
-    "minApprovals": "3"
-  },
+  "proposer": "0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
   "startDate": 1796070443,
   "endDate": 1796848004,
   "evidence": {
@@ -70,64 +67,5 @@
         ]
       }
     }
-  ],
-  "activities": [
-    {
-      "id": "eip155:1:0x51cfb993d905cd1ba95a57179a8bce673ab0d8bf723cbc6bd9eb9718e83a774a:270",
-      "type": "activity",
-      "proposal": {
-        "type": "proposal",
-        "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
-        "slug": "GCP-1"
-      },
-      "member": {
-        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
-      },
-      "kind": "created",
-      "block": 26530481,
-      "time": 1796070443,
-      "tx": "0x51cfb993d905cd1ba95a57179a8bce673ab0d8bf723cbc6bd9eb9718e83a774a",
-      "logIndex": 270
-    },
-    {
-      "id": "eip155:1:0xd0d7553c097bdccf8dde33c606e7a2790ca73e54290600f6897d25d14e818dd5:236",
-      "type": "activity",
-      "proposal": {
-        "type": "proposal",
-        "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
-        "slug": "GCP-1"
-      },
-      "member": {
-        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
-      },
-      "kind": "approval",
-      "current": true,
-      "block": 26530502,
-      "time": 1796070695,
-      "tx": "0xd0d7553c097bdccf8dde33c606e7a2790ca73e54290600f6897d25d14e818dd5",
-      "logIndex": 236
-    },
-    {
-      "id": "eip155:1:0xc33f7d50892d18e53ed89a5e1bc9f367061583355977c0b22bec57a8013875d9:1255",
-      "type": "activity",
-      "proposal": {
-        "type": "proposal",
-        "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
-        "slug": "GCP-1"
-      },
-      "member": {
-        "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e"
-      },
-      "kind": "approval",
-      "current": true,
-      "block": 26538157,
-      "time": 1796162975,
-      "tx": "0xc33f7d50892d18e53ed89a5e1bc9f367061583355977c0b22bec57a8013875d9",
-      "logIndex": 1255
-    }
-  ],
-  "asOf": {
-    "block": 26580818,
-    "time": 1765000000
-  }
+  ]
 }

@@ -31,11 +31,10 @@ const ROUTES = ['/governance', '/governance/[body]', '/proposals', '/proposals/[
 const fixture = (name) => JSON.parse(readFileSync(join(root, 'test', 'fixtures', 'governance', `${name}.json`), 'utf8'));
 const DOCUMENTS = {
 	'/v1/proposals': fixture('proposals'),
-	'/v1/status': fixture('status'),
+	'/v1/bodies': fixture('bodies'),
 	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
 	'/v1/proposals/1-L': fixture('proposals_1-L'),
 };
-const SYNCED_AT = new Date(DOCUMENTS['/v1/status'].status.synced_at * 1000);
 let serverUp = true;
 env.GOVERNANCE = {
 	async fetch(request) {

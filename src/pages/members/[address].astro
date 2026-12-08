@@ -12,26 +12,23 @@
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
-import DataAge from '../../components/DataAge.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import { cachePage } from '../../cache.ts';
 import { isNotFound } from '../../governance/describe.ts';
 import { blockscoutAddress, etherscanAddress } from '../../governance/links.ts';
-import { STATUS_ID } from '../../loaders/governance.ts';
 import { isTokenHolding, memberLabel, membershipViews, memberVotes } from '../../governance/members.ts';
 import { formatTime } from '../../governance/proposal.ts';
 
 export const prerender = false;
 
 const param = Astro.params.address ?? '';
-const [result, activities, bodies, status] = await Promise.all([
+const [result, activities, bodies] = await Promise.all([
 	getLiveEntry('members', param),
 	getLiveCollection('activities', { member: param }),
 	getLiveCollection('bodies'),
-	getLiveEntry('status', STATUS_ID),
 ]);
-cachePage(Astro.cache, [result, activities, bodies, status]);
+cachePage(Astro.cache, [result, activities, bodies]);
 
 const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;
@@ -51,14 +48,12 @@ const HEADINGS = [
 {
 	notFound ? (
 		<StarlightPage frontmatter={{ title: 'Member not found', description: 'No member has this address.' }}>
-			<DataAge status={status} />
 			<p>
 				<code>{param}</code> is not a member of any governance body. See the <a href="/members/">list of members</a>.
 			</p>
 		</StarlightPage>
 	) : !member ? (
 		<StarlightPage frontmatter={{ title: 'Member', description: 'A member of SuperBenefit DAO.' }}>
-			<DataAge status={status} />
 			<DataUnavailable />
 		</StarlightPage>
 	) : (
@@ -69,7 +64,6 @@ const HEADINGS = [
 			}}
 			headings={HEADINGS}
 		>
-			<DataAge status={status} />
 			<p class="governance-member" data-address={member.address}>
 				{member.ensName && <>ENS name <strong>{member.ensName}</strong>. </>}
 				Address <code>{member.address}</code> (

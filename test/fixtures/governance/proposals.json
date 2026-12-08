@@ -25,6 +25,7 @@
       "source": "aragon",
       "proposalTypeSource": "derived",
       "summary": "One or more changes have been made to who has permission to execute proposals via the admin plugin.",
+      "proposer": "0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
       "startDate": 1793654723,
       "endDate": 1793654723,
       "evidence": {
@@ -79,6 +80,7 @@
       "source": "aragon",
       "proposalTypeSource": "derived",
       "summary": "This proposal applies the plugin installation to create the new process",
+      "proposer": "0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
       "startDate": 1793658287,
       "endDate": 1793658287,
       "evidence": {
@@ -133,6 +135,7 @@
       "source": "aragon",
       "proposalTypeSource": "derived",
       "summary": "This proposal applies the plugin installation to create the new process",
+      "proposer": "0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
       "startDate": 1794957587,
       "endDate": 1794957587,
       "evidence": {
@@ -154,7 +157,7 @@
       "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
       "name": "Switch rather's GC signer addresses",
       "contentURI": "ipfs://QmfT22eQJHTukxjrsK4cKmwhXiMsy1ijXKcbG1oLBpd8g3",
-      "status": "ACTIVE",
+      "status": "OPEN",
       "proposal-type": "metagov/small-change",
       "calls": [
         {
@@ -179,10 +182,7 @@
       "source": "aragon",
       "proposalTypeSource": "derived",
       "summary": "Swap signer.agoraea.eth for rathermercurial.eth",
-      "tally": {
-        "approvals": "1",
-        "minApprovals": "3"
-      },
+      "proposer": "0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
       "startDate": 1796070443,
       "endDate": 1796848004,
       "evidence": {
@@ -257,6 +257,7 @@
       "source": "aragon",
       "proposalTypeSource": "derived",
       "summary": "This proposal applies the plugin installation to create the new process",
+      "proposer": "0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
       "startDate": 1796074199,
       "endDate": 1796074199,
       "evidence": {
@@ -590,9 +591,5 @@
         "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91"
       }
     }
-  ],
-  "asOf": {
-    "block": 26580818,
-    "time": 1765000000
-  }
+  ]
 }

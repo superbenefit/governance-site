@@ -12,9 +12,8 @@
  *   filters it here.
  * - `loadEntry` fetches `/v1/proposals/{slug}` for a proposal and picks a
  *   body, member or activity from its document.
- * - Every entry carries a `cacheHint`: tags such as `proposals` and
- *   `proposal:GCP-1`, and `lastModified`, the server's `synced_at` (the
- *   documents' `asOf.time`).
+ * - Every entry carries a `cacheHint` with tags such as `proposals` and
+ *   `proposal:GCP-1`.
  * - Nothing here throws. A server that is down, answers 5xx or sends an
  *   unexpected body comes back as `{ error: GovernanceError }`; an unknown
  *   entry comes back as `undefined`, which Astro turns into a
@@ -23,17 +22,15 @@
  * Types come from the server's OpenAPI document (`npm run api:types`), so the
  * site has no second schema of the API.
  */
-import type { CacheHint, LiveDataCollection, LiveDataEntry } from 'astro';
+import type { LiveDataCollection, LiveDataEntry } from 'astro';
 import type { LiveLoader } from 'astro/loaders';
 import type { components } from '../../types/governance-api';
 
 type Schemas = components['schemas'];
 
-export type AsOf = Schemas['AsOf'];
 export type Body = Schemas['Body'];
 export type Member = Schemas['Member'];
 export type Activity = Schemas['Activity'];
-export type Status = Schemas['Status'];
 export type ProposalSummary = Schemas['Proposal'];
 export type ProposalDetail = Schemas['ProposalDetail'];
 /**
@@ -55,7 +52,7 @@ export interface ProposalFilter {
 	 * or its address, case-insensitive. Legacy Snapshot proposals have no body.
 	 */
 	body?: string;
-	/** The status, e.g. `ACTIVE`, case-insensitive. */
+	/** The status: `OPEN` or an archived outcome such as `EXECUTED`, case-insensitive. */
 	status?: string;
 	/** The DAOIP-4 proposal type, e.g. `treasury/grant`. */
 	type?: string;
@@ -84,7 +81,6 @@ export interface GovernanceCollections {
 	proposals: { data: Proposal; filter: ProposalFilter };
 	members: { data: Member; filter: MemberFilter };
 	activities: { data: Activity; filter: ActivityFilter };
-	status: { data: Status; filter: Record<string, never> };
 }
 
 export type GovernanceCollection = keyof GovernanceCollections;
@@ -117,8 +113,12 @@ export class GovernanceError extends Error {
 	}
 }
 
-/** The id of the single `status` entry. */
-export const STATUS_ID = 'status';
+/**
+ * The server's daoURI, its DAOIP-2 entry document, for other tools: the
+ * server's public origin (its `PUBLIC_URL`) and `/v1/dao`. /governance links
+ * to it. A link, not a request: the site reads the server through the binding.
+ */
+export const DAO_URI = 'https://governance-server.superbenefit.dev/v1/dao';
 
 /**
  * Host of requests through the service binding. A service binding ignores
@@ -193,15 +193,6 @@ function list<T>(value: T[] | undefined, what: string): T[] {
 	return value;
 }
 
-/** `synced_at` (Unix seconds) as a Date. */
-function syncedAt(seconds: number | undefined): Date | undefined {
-	return seconds === undefined ? undefined : new Date(seconds * 1000);
-}
-
-function cacheHint(tags: string[], seconds: number | undefined): CacheHint {
-	const lastModified = syncedAt(seconds);
-	return lastModified ? { tags, lastModified } : { tags };
-}
 
 const lower = (value: string) => value.toLowerCase();
 
@@ -256,39 +247,26 @@ type BodiesDocument = Schemas['Bodies'];
 type ProposalsDocument = Schemas['Proposals'];
 type MembersDocument = Schemas['Members'];
 type ActivityDocument = Schemas['ActivityLog'];
-type StatusDocument = Schemas['StatusDocument'];
 
-function bodyEntry(body: Body, asOf: AsOf): LiveDataEntry<Body> {
+function bodyEntry(body: Body): LiveDataEntry<Body> {
 	const id = bodyKey(body);
-	return { id, data: body, cacheHint: cacheHint(['bodies', `body:${id}`], asOf.time) };
+	return { id, data: body, cacheHint: { tags: ['bodies', `body:${id}`] } };
 }
 
-function proposalEntry(proposal: Proposal, asOf: AsOf): LiveDataEntry<Proposal> {
-	return { id: proposal.slug, data: proposal, cacheHint: cacheHint(['proposals', `proposal:${proposal.slug}`], asOf.time) };
+function proposalEntry(proposal: Proposal): LiveDataEntry<Proposal> {
+	return { id: proposal.slug, data: proposal, cacheHint: { tags: ['proposals', `proposal:${proposal.slug}`] } };
 }
 
-function memberEntry(member: Member, asOf: AsOf): LiveDataEntry<Member> {
-	return { id: member.address, data: member, cacheHint: cacheHint(['members', `member:${lower(member.address)}`], asOf.time) };
+function memberEntry(member: Member): LiveDataEntry<Member> {
+	return { id: member.address, data: member, cacheHint: { tags: ['members', `member:${lower(member.address)}`] } };
 }
 
-function activityEntry(activity: Activity, asOf: AsOf): LiveDataEntry<Activity> {
-	return {
-		id: activity.id,
-		data: activity,
-		cacheHint: cacheHint(['activities', `proposal:${activity.proposal.slug}`], asOf.time),
-	};
+function activityEntry(activity: Activity): LiveDataEntry<Activity> {
+	return { id: activity.id, data: activity, cacheHint: { tags: ['activities', `proposal:${activity.proposal.slug}`] } };
 }
 
-function statusEntry(doc: StatusDocument): LiveDataEntry<Status> {
-	return { id: STATUS_ID, data: doc.status, cacheHint: cacheHint(['status'], doc.status.synced_at ?? doc.asOf.time) };
-}
-
-function collectionOf<T extends Record<string, unknown>>(
-	tag: GovernanceCollection,
-	entries: LiveDataEntry<T>[],
-	asOf: AsOf,
-): LiveDataCollection<T> {
-	return { entries, cacheHint: cacheHint([tag], asOf.time) };
+function collectionOf<T extends Record<string, unknown>>(tag: GovernanceCollection, entries: LiveDataEntry<T>[]): LiveDataCollection<T> {
+	return { entries, cacheHint: { tags: [tag] } };
 }
 
 /** The API path of a proposal's detail document. */
@@ -302,7 +280,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await document<BodiesDocument>('/v1/bodies');
 				const bodies = list(doc.bodies, 'bodies').filter((b) => !filter?.kind || b.kind === filter.kind);
-				return collectionOf('bodies', bodies.map((b) => bodyEntry(b, doc.asOf)), doc.asOf);
+				return collectionOf('bodies', bodies.map(bodyEntry));
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -311,7 +289,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await document<BodiesDocument>('/v1/bodies');
 				const body = list(doc.bodies, 'bodies').find((b) => matchesBody(b, filter.id));
-				return body && bodyEntry(body, doc.asOf);
+				return body && bodyEntry(body);
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -322,7 +300,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await document<ProposalsDocument>('/v1/proposals');
 				const proposals = list(doc.proposals, 'proposals').filter((p) => !filter || matchesProposal(p, filter));
-				return collectionOf('proposals', proposals.map((p) => proposalEntry(p, doc.asOf)), doc.asOf);
+				return collectionOf('proposals', proposals.map(proposalEntry));
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -331,8 +309,8 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await read<ProposalDetail>(proposalPath(filter.id));
 				if (doc === null) return undefined;
-				const { '@context': _context, asOf, ...proposal } = doc;
-				return proposalEntry(proposal, asOf);
+				const { '@context': _context, ...proposal } = doc;
+				return proposalEntry(proposal);
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -343,7 +321,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await document<MembersDocument>('/v1/members');
 				const members = list(doc.members, 'members').filter((m) => !filter || matchesMember(m, filter));
-				return collectionOf('members', members.map((m) => memberEntry(m, doc.asOf)), doc.asOf);
+				return collectionOf('members', members.map(memberEntry));
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -352,7 +330,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await document<MembersDocument>('/v1/members');
 				const member = list(doc.members, 'members').find((m) => sameAccount(m.id, filter.id));
-				return member && memberEntry(member, doc.asOf);
+				return member && memberEntry(member);
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -363,7 +341,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await document<ActivityDocument>('/v1/activity');
 				const activities = list(doc.activities, 'activities').filter((a) => !filter || matchesActivity(a, filter));
-				return collectionOf('activities', activities.map((a) => activityEntry(a, doc.asOf)), doc.asOf);
+				return collectionOf('activities', activities.map(activityEntry));
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -372,26 +350,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await document<ActivityDocument>('/v1/activity');
 				const activity = list(doc.activities, 'activities').find((a) => a.id === filter.id);
-				return activity && activityEntry(activity, doc.asOf);
-			} catch (cause) {
-				return failure(cause);
-			}
-		},
-	},
-	status: {
-		async loadCollection() {
-			try {
-				const doc = await document<StatusDocument>('/v1/status');
-				const entry = statusEntry(doc);
-				return { entries: [entry], cacheHint: entry.cacheHint };
-			} catch (cause) {
-				return failure(cause);
-			}
-		},
-		async loadEntry({ filter }) {
-			if (filter.id !== STATUS_ID) return undefined;
-			try {
-				return statusEntry(await document<StatusDocument>('/v1/status'));
+				return activity && activityEntry(activity);
 			} catch (cause) {
 				return failure(cause);
 			}

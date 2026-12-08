@@ -100,12 +100,10 @@ export function sortProposals<T extends Pick<Proposal, 'slug' | 'startDate'>>(pr
 	);
 }
 
-/** `Executed`, `Closed`, … ; an empty string while the status has not been read. */
-export function statusLabel(proposal: Pick<Proposal, 'status' | 'executable'>): string {
+/** `Open`, `Executed`, `Closed`, … ; an empty string when the server sends no status. */
+export function statusLabel(proposal: Pick<Proposal, 'status'>): string {
 	const status = proposal.status ?? '';
-	if (!status) return '';
-	const label = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
-	return status.toUpperCase() === 'ACCEPTED' && proposal.executable === false ? `${label}, cannot be executed` : label;
+	return status && status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
 }
 
 /** The proposal's title, or a note while its metadata is pending. */

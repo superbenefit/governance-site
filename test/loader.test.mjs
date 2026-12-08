@@ -5,10 +5,11 @@
 // documents in test/fixtures/governance/. Those were captured from the
 // governance server's own handlers: its test setup (test/compliance.test.ts in
 // superbenefit/governance-server) rebuilds D1 from the real chain history and
-// IPFS fixtures, with one proposal read added so GCP-1 is ACTIVE with a tally,
-// and the responses of /v1/bodies, /v1/proposals, /v1/members, /v1/activity,
-// /v1/status, /v1/proposals/GCP-1, /v1/proposals/1-L and an unknown slug
-// (error-404.json) were saved as served.
+// IPFS fixtures, and the responses of /v1/bodies, /v1/proposals, /v1/members,
+// /v1/activity, /v1/proposals/GCP-1, /v1/proposals/1-L and an unknown slug
+// (error-404.json) were saved as served. The four Admin proposals are archived
+// (EXECUTED, with their activities); GCP-1 is OPEN, so it has no tally and no
+// activities.
 import assert from 'node:assert/strict';
 import { lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -33,12 +34,10 @@ const DOCUMENTS = {
 	'/v1/proposals': fixture('proposals'),
 	'/v1/members': fixture('members'),
 	'/v1/activity': fixture('activity'),
-	'/v1/status': fixture('status'),
 	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
 	'/v1/proposals/1-L': fixture('proposals_1-L'),
 };
 const NOT_FOUND = fixture('error-404');
-const SYNCED_AT = DOCUMENTS['/v1/status'].status.synced_at;
 const GCP_ID = DOCUMENTS['/v1/bodies'].bodies.find((b) => b.slug === 'GCP').id;
 const SBP_ID = DOCUMENTS['/v1/bodies'].bodies.find((b) => b.slug === 'SBP').id;
 
@@ -74,29 +73,29 @@ function variants() {
 	const gcp1 = doc.proposals.find((p) => p.slug === 'GCP-1');
 	const variant = (slug, fields) => ({ ...structuredClone(gcp1), slug, ...fields });
 	doc.proposals.push(
-		variant('GCP-2', { status: 'ACTIVE', 'proposal-type': 'treasury/grant' }),
+		variant('GCP-2', { status: 'OPEN', 'proposal-type': 'treasury/grant' }),
 		variant('GCP-3', { status: 'EXECUTED', 'proposal-type': 'treasury/grant' }),
-		variant('GCP-4', { status: 'ACTIVE', 'proposal-type': 'metagov/small-change' }),
-		variant('GCP-5', { status: 'ACTIVE', 'proposal-type': undefined }),
-		variant('GCP-6', { status: 'active', 'proposal-type': 'treasury/grant' }),
-		variant('SBP-1', { body: SBP_ID, status: 'ACTIVE', 'proposal-type': 'treasury/grant' }),
+		variant('GCP-4', { status: 'OPEN', 'proposal-type': 'metagov/small-change' }),
+		variant('GCP-5', { status: 'OPEN', 'proposal-type': undefined }),
+		variant('GCP-6', { status: 'open', 'proposal-type': 'treasury/grant' }),
+		variant('SBP-1', { body: SBP_ID, status: 'OPEN', 'proposal-type': 'treasury/grant' }),
 	);
 	return { ...DOCUMENTS, '/v1/proposals': JSON.parse(JSON.stringify(doc)) };
 }
 
 describe('getLiveCollection', () => {
-	test("('proposals', { body: 'gcp', status: 'ACTIVE', type: 'treasury/grant' }) returns only matching entries", async () => {
+	test("('proposals', { body: 'gcp', status: 'OPEN', type: 'treasury/grant' }) returns only matching entries", async () => {
 		env.GOVERNANCE = binding(variants());
 		const all = await getLiveCollection('proposals');
 		assert.equal(all.error, undefined);
 		assert.equal(all.entries.length, DOCUMENTS['/v1/proposals'].proposals.length + 6);
 
-		const result = await getLiveCollection('proposals', { body: 'gcp', status: 'ACTIVE', type: 'treasury/grant' });
+		const result = await getLiveCollection('proposals', { body: 'gcp', status: 'OPEN', type: 'treasury/grant' });
 		assert.equal(result.error, undefined);
 		assert.deepEqual(result.entries.map((e) => e.id), ['GCP-2', 'GCP-6']);
 		for (const entry of result.entries) {
 			assert.equal(entry.data.body, GCP_ID);
-			assert.equal(entry.data.status.toUpperCase(), 'ACTIVE');
+			assert.equal(entry.data.status.toUpperCase(), 'OPEN');
 			assert.equal(entry.data['proposal-type'], 'treasury/grant');
 		}
 		// The whole document is fetched once per call and filtered in the loader.
@@ -109,28 +108,27 @@ describe('getLiveCollection', () => {
 		assert.deepEqual(await ids({ body: GCP_ID }), ['GCP-1']);
 		assert.deepEqual(await ids({ body: GCP_ID.split(':')[2].toLowerCase() }), ['GCP-1']);
 		assert.deepEqual(await ids({ body: 'admin' }), ['ADMIN-1', 'ADMIN-2', 'ADMIN-3', 'ADMIN-4']);
-		assert.deepEqual(await ids({ status: 'ACTIVE' }), ['GCP-1']);
+		assert.deepEqual(await ids({ status: 'OPEN' }), ['GCP-1']);
+		assert.deepEqual(await ids({ status: 'executed' }), ['ADMIN-1', 'ADMIN-2', 'ADMIN-3', 'ADMIN-4']);
 		assert.deepEqual(await ids({ body: 'gcp', status: 'EXECUTED' }), []);
 		assert.equal((await ids({ source: 'snapshot' })).length, 16);
 		// A legacy slug's number is not a body.
 		assert.deepEqual(await ids({ body: '1' }), []);
 	});
 
-	test('gives each collection a cacheHint with its tag and the server synced_at', async () => {
-		const lastModified = new Date(SYNCED_AT * 1000);
-		for (const [collection, tag] of [
-			['bodies', 'bodies'],
-			['proposals', 'proposals'],
-			['members', 'members'],
-			['activities', 'activities'],
-			['status', 'status'],
-		]) {
+	test('gives each collection a cacheHint with its tag', async () => {
+		for (const collection of ['bodies', 'proposals', 'members', 'activities']) {
 			const result = await getLiveCollection(collection);
 			assert.equal(result.error, undefined, collection);
 			assert.ok(result.entries.length > 0, collection);
-			assert.ok(result.cacheHint.tags.includes(tag), collection);
-			assert.deepEqual(result.cacheHint.lastModified, lastModified, collection);
+			assert.ok(result.cacheHint.tags.includes(collection), collection);
 		}
+	});
+
+	test('the activity log holds only archived and legacy proposals', async () => {
+		const slugs = new Set((await getLiveCollection('activities')).entries.map((e) => e.data.proposal.slug));
+		assert.ok(slugs.has('ADMIN-1') && slugs.has('1-L'));
+		assert.equal(slugs.has('GCP-1'), false);
 	});
 
 	test('filters members by body and activities by proposal, member and kind', async () => {
@@ -192,19 +190,16 @@ describe('getLiveEntry', () => {
 		const detail = DOCUMENTS['/v1/proposals/GCP-1'];
 		assert.equal(result.entry.data.description, detail.description);
 		assert.deepEqual(result.entry.data.actions, detail.actions);
-		assert.deepEqual(result.entry.data.activities, detail.activities);
+		assert.equal(result.entry.data.status, 'OPEN');
+		assert.equal(result.entry.data.proposer, detail.proposer);
+		assert.equal(result.entry.data.activities, undefined, 'an open proposal has no activities');
+		assert.equal(result.entry.data.tally, undefined, 'an open proposal has no tally');
 		assert.equal(result.entry.data['@context'], undefined);
 	});
 
-	test("the entry's cacheHint has the proposals and proposal:GCP-1 tags and lastModified = synced_at", async () => {
+	test("the entry's cacheHint has the proposals and proposal:GCP-1 tags", async () => {
 		const { entry, cacheHint } = await getLiveEntry('proposals', 'GCP-1');
-		for (const hint of [entry.cacheHint, cacheHint]) {
-			assert.ok(hint.tags.includes('proposals'));
-			assert.ok(hint.tags.includes('proposal:GCP-1'));
-			assert.ok(hint.lastModified instanceof Date);
-			assert.equal(hint.lastModified.getTime(), SYNCED_AT * 1000);
-		}
-		assert.equal(DOCUMENTS['/v1/proposals/GCP-1'].asOf.time, SYNCED_AT);
+		for (const hint of [entry.cacheHint, cacheHint]) assert.deepEqual(hint, { tags: ['proposals', 'proposal:GCP-1'] });
 	});
 
 	test('a legacy proposal is read from its own detail route', async () => {
@@ -232,7 +227,7 @@ describe('getLiveEntry', () => {
 		assert.ok(GovernanceError.is(down.error));
 	});
 
-	test('picks a body, member, activity or the status from its document', async () => {
+	test('picks a body, member or activity from its document', async () => {
 		const body = await getLiveEntry('bodies', 'gcp');
 		assert.equal(body.entry.data.id, GCP_ID);
 		assert.equal(body.entry.id, 'gcp');
@@ -250,11 +245,10 @@ describe('getLiveEntry', () => {
 
 		const activity = DOCUMENTS['/v1/activity'].activities[0];
 		assert.deepEqual((await getLiveEntry('activities', activity.id)).entry.data, activity);
+	});
 
-		const status = await getLiveEntry('status', 'status');
-		assert.equal(status.entry.data.synced_at, SYNCED_AT);
-		assert.equal(status.cacheHint.lastModified.getTime(), SYNCED_AT * 1000);
-		assert.ok(status.cacheHint.tags.includes('status'));
+	test('there is no status collection', () => {
+		assert.deepEqual(Object.keys(collections), ['bodies', 'proposals', 'members', 'activities']);
 	});
 });
 
@@ -265,13 +259,13 @@ describe('server access', () => {
 		const urls = [];
 		globalThis.fetch = async (input) => {
 			urls.push(input instanceof Request ? input.url : String(input));
-			return json(DOCUMENTS['/v1/status']);
+			return json(DOCUMENTS['/v1/bodies']);
 		};
 		try {
 			env.GOVERNANCE_URL = 'http://127.0.0.1:8787';
-			const result = await getLiveEntry('status', 'status');
+			const result = await getLiveEntry('bodies', 'gcp');
 			assert.equal(result.error, undefined);
-			assert.deepEqual(urls, ['http://127.0.0.1:8787/v1/status']);
+			assert.deepEqual(urls, ['http://127.0.0.1:8787/v1/bodies']);
 			assert.deepEqual(requests, [], 'the binding is not used');
 		} finally {
 			globalThis.fetch = original;

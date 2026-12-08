@@ -9,10 +9,12 @@
  * src/governance/proposals.ts.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { getLiveCollection } from 'astro:content';
+import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataAge from '../../components/DataAge.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import { cachePage } from '../../cache.ts';
 import { proposalPath } from '../../governance/links.ts';
+import { STATUS_ID } from '../../loaders/governance.ts';
 import {
 	bodyLabel,
 	bodyNames,
@@ -32,11 +34,12 @@ import {
 export const prerender = false;
 
 const query = parseProposalQuery(Astro.url.searchParams);
-const [proposals, bodies] = await Promise.all([
+const [proposals, bodies, status] = await Promise.all([
 	getLiveCollection('proposals', proposalFilter(query)),
 	getLiveCollection('bodies'),
+	getLiveEntry('status', STATUS_ID),
 ]);
-cachePage(Astro.cache, [proposals, bodies]);
+cachePage(Astro.cache, [proposals, bodies, status]);
 
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const names = bodyNames(bodyList);
@@ -51,6 +54,7 @@ const filtered = isFiltered(query);
 	}}
 	headings={[]}
 >
+	<DataAge status={status} />
 	<p>
 		Every proposal of SuperBenefit DAO: those made on chain through its Aragon governance bodies, and the
 		earlier off-chain proposals from its retired Snapshot space, marked “Legacy (off-chain)”.

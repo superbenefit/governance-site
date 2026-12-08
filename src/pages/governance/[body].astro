@@ -11,6 +11,7 @@
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataAge from '../../components/DataAge.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import { cachePage } from '../../cache.ts';
@@ -25,13 +26,14 @@ import {
 	settingRows,
 } from '../../governance/describe.ts';
 import { addressOf, etherscanAddress, memberPath } from '../../governance/links.ts';
+import { STATUS_ID } from '../../loaders/governance.ts';
 
 export const prerender = false;
 
 const param = Astro.params.body ?? '';
-const body = await getLiveEntry('bodies', param);
+const [body, status] = await Promise.all([getLiveEntry('bodies', param), getLiveEntry('status', STATUS_ID)]);
 const members = body.entry ? await getLiveCollection('members', { body: body.entry.data.id }) : undefined;
-cachePage(Astro.cache, members ? [body, members] : [body]);
+cachePage(Astro.cache, members ? [body, members, status] : [body, status]);
 
 const notFound = isNotFound(body.error);
 if (notFound) Astro.response.status = 404;
@@ -52,12 +54,14 @@ const HEADINGS = [
 {
 	notFound ? (
 		<StarlightPage frontmatter={{ title: 'Body not found', description: 'No governance body has this address.' }}>
+			<DataAge status={status} />
 			<p>
 				There is no governance body called <code>{param}</code>. See the <a href="/governance/">list of bodies</a>.
 			</p>
 		</StarlightPage>
 	) : !data || !directory ? (
 		<StarlightPage frontmatter={{ title: 'Governance body', description: 'A governance body of SuperBenefit DAO.' }}>
+			<DataAge status={status} />
 			<DataUnavailable />
 		</StarlightPage>
 	) : (
@@ -68,6 +72,7 @@ const HEADINGS = [
 			}}
 			headings={HEADINGS}
 		>
+			<DataAge status={status} />
 			<p>
 				{kindName(data)} body, {data.description} Contract{' '}
 				<a href={etherscanAddress(data.id)} rel="external noopener">

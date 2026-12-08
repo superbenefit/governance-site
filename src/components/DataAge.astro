@@ -1,0 +1,31 @@
+---
+/**
+ * The data-age line and, when the sync has stalled or reported a problem,
+ * a warning (docs/PLAN.md §7 Data age, R6). Shown at the top of every
+ * governance page and nowhere else; rendered on the server, no JavaScript.
+ *
+ * `status` is the page's `getLiveEntry('status', STATUS_ID)` result; the page
+ * passes it to cachePage() with its other results. The wording is in
+ * src/governance/age.ts.
+ */
+import type { Status } from '../loaders/governance.ts';
+import { dataAge } from '../governance/age.ts';
+
+interface Props {
+	status: { entry?: { data: Status } };
+}
+
+const age = dataAge(Astro.props.status.entry?.data, Math.floor(Date.now() / 1000));
+---
+
+<p class="data-age" data-block={age.block} data-synced-at={age.time}>{age.line}</p>
+{
+	age.warnings.length > 0 && (
+		<aside aria-label="Data may be out of date" class="starlight-aside starlight-aside--caution data-age-warning" role="alert">
+			<p class="starlight-aside__title">Data may be out of date</p>
+			<div class="starlight-aside__content">
+				{age.warnings.map((warning) => <p>{warning}</p>)}
+			</div>
+		</aside>
+	)
+}

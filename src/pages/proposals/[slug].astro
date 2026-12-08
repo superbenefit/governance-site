@@ -12,6 +12,7 @@
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataAge from '../../components/DataAge.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import { cachePage } from '../../cache.ts';
@@ -28,14 +29,18 @@ import {
 	voteRows,
 } from '../../governance/proposal.ts';
 import { LEGACY_LABEL, bodyLabel, bodyNames, titleOf, typeOf } from '../../governance/proposals.ts';
-import { bodyKey } from '../../loaders/governance.ts';
+import { STATUS_ID, bodyKey } from '../../loaders/governance.ts';
 
 export const prerender = false;
 
 const slug = Astro.params.slug ?? '';
-const [result, bodies] = await Promise.all([getLiveEntry('proposals', slug), getLiveCollection('bodies')]);
+const [result, bodies, status] = await Promise.all([
+	getLiveEntry('proposals', slug),
+	getLiveCollection('bodies'),
+	getLiveEntry('status', STATUS_ID),
+]);
 const proposal = result.entry?.data;
-cachePage(Astro.cache, [result, bodies], proposal);
+cachePage(Astro.cache, [result, bodies, status], proposal);
 
 const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;
@@ -61,12 +66,14 @@ const HEADINGS = [
 {
 	notFound ? (
 		<StarlightPage frontmatter={{ title: 'Proposal not found', description: 'No proposal has this slug.' }}>
+			<DataAge status={status} />
 			<p>
 				There is no proposal <code>{slug}</code>. See the <a href="/proposals/">list of proposals</a>.
 			</p>
 		</StarlightPage>
 	) : !proposal ? (
 		<StarlightPage frontmatter={{ title: 'Proposal', description: 'A proposal of SuperBenefit DAO.' }}>
+			<DataAge status={status} />
 			<DataUnavailable />
 		</StarlightPage>
 	) : (
@@ -77,6 +84,7 @@ const HEADINGS = [
 			}}
 			headings={HEADINGS}
 		>
+			<DataAge status={status} />
 			<dl class="governance-proposal" data-slug={proposal.slug} data-source={proposal.source}>
 				<dt>Body</dt>
 				<dd>

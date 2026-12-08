@@ -10,6 +10,7 @@
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataAge from '../../components/DataAge.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import { cachePage } from '../../cache.ts';
 import { kindName, summary } from '../../governance/describe.ts';
@@ -34,6 +35,7 @@ const daoURI = status.entry?.data.registration.expected;
 		{ depth: 2, slug: 'for-other-tools', text: 'For other tools' },
 	]}
 >
+	<DataAge status={status} />
 	<p>
 		SuperBenefit DAO runs on Ethereum as an Aragon DAO. Its governance bodies below decide what the
 		DAO does; each page shows a body's settings, its members and who can do what, with links to the

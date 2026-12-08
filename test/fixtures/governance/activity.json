@@ -1,0 +1,1917 @@
+{
+  "@context": "https://www.daostar.org/schemas",
+  "type": "DAO",
+  "name": "SuperBenefit",
+  "activities": [
+    {
+      "id": "eip155:1:0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970:730",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=52431532506914813404017441398480219233745584163573552168087418299770505476222",
+        "slug": "ADMIN-1"
+      },
+      "member": {
+        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
+      },
+      "kind": "created",
+      "block": 26329768,
+      "time": 1793654723,
+      "tx": "0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970",
+      "logIndex": 730
+    },
+    {
+      "id": "eip155:1:0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970:731",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=52431532506914813404017441398480219233745584163573552168087418299770505476222",
+        "slug": "ADMIN-1"
+      },
+      "member": {
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2"
+      },
+      "kind": "executed",
+      "block": 26329768,
+      "time": 1793654723,
+      "tx": "0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970",
+      "logIndex": 731
+    },
+    {
+      "id": "eip155:1:0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef:654",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=84811028922621851577115734841141715651352041219419620083161877616046077315485",
+        "slug": "ADMIN-2"
+      },
+      "member": {
+        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
+      },
+      "kind": "created",
+      "block": 26330065,
+      "time": 1793658287,
+      "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+      "logIndex": 654
+    },
+    {
+      "id": "eip155:1:0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef:655",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=84811028922621851577115734841141715651352041219419620083161877616046077315485",
+        "slug": "ADMIN-2"
+      },
+      "member": {
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2"
+      },
+      "kind": "executed",
+      "block": 26330065,
+      "time": 1793658287,
+      "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+      "logIndex": 655
+    },
+    {
+      "id": "eip155:1:0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2:180",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=82926977648477999001196001886798852021885032933719845249530486350863713092086",
+        "slug": "ADMIN-3"
+      },
+      "member": {
+        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
+      },
+      "kind": "created",
+      "block": 26438012,
+      "time": 1794957587,
+      "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+      "logIndex": 180
+    },
+    {
+      "id": "eip155:1:0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2:181",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=82926977648477999001196001886798852021885032933719845249530486350863713092086",
+        "slug": "ADMIN-3"
+      },
+      "member": {
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2"
+      },
+      "kind": "executed",
+      "block": 26438012,
+      "time": 1794957587,
+      "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+      "logIndex": 181
+    },
+    {
+      "id": "eip155:1:0x51cfb993d905cd1ba95a57179a8bce673ab0d8bf723cbc6bd9eb9718e83a774a:270",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
+        "slug": "GCP-1"
+      },
+      "member": {
+        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
+      },
+      "kind": "created",
+      "block": 26530481,
+      "time": 1796070443,
+      "tx": "0x51cfb993d905cd1ba95a57179a8bce673ab0d8bf723cbc6bd9eb9718e83a774a",
+      "logIndex": 270
+    },
+    {
+      "id": "eip155:1:0xd0d7553c097bdccf8dde33c606e7a2790ca73e54290600f6897d25d14e818dd5:236",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
+        "slug": "GCP-1"
+      },
+      "member": {
+        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
+      },
+      "kind": "approval",
+      "current": true,
+      "block": 26530502,
+      "time": 1796070695,
+      "tx": "0xd0d7553c097bdccf8dde33c606e7a2790ca73e54290600f6897d25d14e818dd5",
+      "logIndex": 236
+    },
+    {
+      "id": "eip155:1:0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7:540",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=3656584516969066688741903460926059690476026283516469220957350894199951221236",
+        "slug": "ADMIN-4"
+      },
+      "member": {
+        "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7"
+      },
+      "kind": "created",
+      "block": 26530794,
+      "time": 1796074199,
+      "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+      "logIndex": 540
+    },
+    {
+      "id": "eip155:1:0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7:541",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=3656584516969066688741903460926059690476026283516469220957350894199951221236",
+        "slug": "ADMIN-4"
+      },
+      "member": {
+        "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2"
+      },
+      "kind": "executed",
+      "block": 26530794,
+      "time": 1796074199,
+      "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+      "logIndex": 541
+    },
+    {
+      "id": "eip155:1:0xc33f7d50892d18e53ed89a5e1bc9f367061583355977c0b22bec57a8013875d9:1255",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
+        "slug": "GCP-1"
+      },
+      "member": {
+        "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e"
+      },
+      "kind": "approval",
+      "current": true,
+      "block": 26538157,
+      "time": 1796162975,
+      "tx": "0xc33f7d50892d18e53ed89a5e1bc9f367061583355977c0b22bec57a8013875d9",
+      "logIndex": 1255
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmX3hyLk9ze4q57PmvCYV7pX9Sw3FXcUiPtYS4sLs95K7M",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "Abstain",
+      "weight": "25000",
+      "current": true,
+      "time": 1646322555
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=Qma3JncJtH4fJXLG51MX39BSiC3QtUExsT73LVxEXvoPAJ",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu",
+        "slug": "2-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "Abstain",
+      "weight": "25000",
+      "current": true,
+      "time": 1646323263
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x14bd90d08009fbd8b37d155b45ae895058ba5dbe6ab3a56c54fa4af5325e00a3",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646334063
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x79495c1756ee3acf1107df9ebd262c5384309d5c8b848263cbb39ba7de048289",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu",
+        "slug": "2-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646334145
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x433df5f1a5342b1ee20d9d73865ba705f26ebe43142fb7ff53af5b99daf51cd5",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646337438
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x2ae3aad588999c83b4c6f1a9433b50ad47207ca8b6e65f210750555e85ee4486",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu",
+        "slug": "2-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646337469
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf73981195cc0b96d8ff3a11c96c26c0ba8e4600819f9f41990cca18574ae32bf",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646340754
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xc2e9e250b9649f955c28cc569563b4979691491277ed234d310b845836ab2e79",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu",
+        "slug": "2-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646340805
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xfaace9845d5a344656f6c044bbb039c33f63a03a5949008c7950199a388ecbe5",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0xB69c4BFDDeE37EC3f4043804a06C3c393443483f"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646341393
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xd4298b44797b6f8cdccbb911b9337ac7a3c7591d14d59b34ff510c1bce63d8ab",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu",
+        "slug": "2-L"
+      },
+      "member": {
+        "id": "eip155:1:0xB69c4BFDDeE37EC3f4043804a06C3c393443483f"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646341410
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmYDS5mZQKKeVwkrstyaq7qDxy6aFHyzbr5fE7i4LM3Rst",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf",
+        "slug": "3-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1648770829
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x6b48a098cbff8b8656d42ef18b237f9dcd787e83661e0d1baad94e566588201c",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf",
+        "slug": "3-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1648792009
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x04a866b4259e3c02b02e1fcd52a014569d168290361cb5cec02197fdf5122178",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf",
+        "slug": "3-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1648848190
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xfc27274ed23d3dae7abf57173bd4e0a85e795cfa6515533a2e991bde1c3815cf",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf",
+        "slug": "3-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1648907890
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x0fd79bb2742dfa95ab40c6c823a16b3e8afe578d93c30a93590ca726025b3c31",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf",
+        "slug": "3-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1648962249
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmPWtGToQwxGh2Gds4bUCC2jhUMknpQhqRKJKtpYFV5aHP",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+        "slug": "4-L"
+      },
+      "member": {
+        "id": "eip155:1:0x94EF4078c207e60560cC8583aDB62884a125555b"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649166542
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmaF6QVVV5f6NNNjD8m8jatSLtU4EtccS3EEdSA8MNh33f",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+        "slug": "4-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649166795
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x8e107ba41ef9065ea164a8c2010b7bc6d1f0f9f1a5942be0fded80cc53a4ca76",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+        "slug": "4-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649168898
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xb41a82eba55f6b4f0673d18f8b87ae6343ae216c643a42aae516a1f0cb31b0b9",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+        "slug": "4-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649195555
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x4f28c91d6582817f19454954453abcec32221145a797971f93bd794ab518daf0",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+        "slug": "4-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649196565
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xe687aa7f4cf864f259efa573e052a22564b916d462b765ed912bff17a4ea694a",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+        "slug": "4-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649299247
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmXLLfB7maTTJtVAfvUxLSBisU2yFSjoAAgR5FtUANHZ26",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364",
+        "slug": "5-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649594575
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x061c4800b7d28538137332c6149506854961f6d09aba9f306639f23b483c747e",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364",
+        "slug": "5-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649597036
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x67e1f175adee55d06c1912afd6a5c6b880280c9c9aed1b2d6f18a4cb4680d9e8",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364",
+        "slug": "5-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649618586
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x6b7636a32164bb45d25c10ea9ae00712ae76bcdd217fe5bef795a81a3ff12f56",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364",
+        "slug": "5-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649620392
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf1fa88e09df7911021c27448b40cc83efe992fb2da531b32876d351bb1f34c32",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364",
+        "slug": "5-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649621578
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x7c3238a44cac44bee0742c37bc48063f9074da751298c76cf38b37eacc2a20e8",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x648b9dbacdf3c99ce546d04410368caf0c577958d7e5616a257f69088a00f42e",
+        "slug": "6-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649624281
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x6eb88815bb608efb0c21488a749bab79ddc9719548618f6af26734d48379ae12",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x8e89784b520c90e43299c40fa1751b0a1ed01711259a0bdcf57bfc90bf201b01",
+        "slug": "7-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649624307
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmR1gJkLgiQPGKJgdzMrrzYsiQJniptvSjgyLxCxqYXpty",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x648b9dbacdf3c99ce546d04410368caf0c577958d7e5616a257f69088a00f42e",
+        "slug": "6-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649625309
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmX912dJXaf2TJWCTRAf1KiZP61THve2LMLkzzZvf7ZDfv",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x8e89784b520c90e43299c40fa1751b0a1ed01711259a0bdcf57bfc90bf201b01",
+        "slug": "7-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649625385
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf05cc19f893812f76f3f0bbfb269198e93a11ab9d9a35f3aa6fbec8c25018f29",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x648b9dbacdf3c99ce546d04410368caf0c577958d7e5616a257f69088a00f42e",
+        "slug": "6-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649692924
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x929c7370dadc79a57e76a774db24126213153dc92e3f5231b07399458b12c226",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x8e89784b520c90e43299c40fa1751b0a1ed01711259a0bdcf57bfc90bf201b01",
+        "slug": "7-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649692942
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x6441f58b6b7a1a2d72bc3880587d2a38f63781799a35481fe56f113bfb2f2f41",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x8e89784b520c90e43299c40fa1751b0a1ed01711259a0bdcf57bfc90bf201b01",
+        "slug": "7-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649709755
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xe05902f830a9ae72442a3b87ac81878799727a8df7b463146e8a26139e376e59",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x648b9dbacdf3c99ce546d04410368caf0c577958d7e5616a257f69088a00f42e",
+        "slug": "6-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1649709782
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xfbf69a69893dc0a36ad87926741934f0e0e299c2b642162be9de46ac00add75d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63",
+        "slug": "8-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1656924197
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=bafkreihcv2phjidjall4bdvf4gsqnpgacopmbizgget73arvr6mjb3n2hi",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63",
+        "slug": "8-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1656978931
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=bafkreickcuhjfts45donote7wazt3edzqjje4a44gu6gp5q2uf3ytau3oa",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63",
+        "slug": "8-L"
+      },
+      "member": {
+        "id": "eip155:1:0x94EF4078c207e60560cC8583aDB62884a125555b"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1657065596
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xa8c12a97d6c91abe69c62068da51c8b1376ac87b4a53daf90b4c4688e28a4b0f",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63",
+        "slug": "8-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1657065655
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x71932db7b278be224033f6a967759709cfbf0933be64bbe2ba3e3cfacca18e46",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63",
+        "slug": "8-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1657138614
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf38024ea0c0f424c9fde77f4c6c32e2a33c8d9084392929922f94d3e7f100ea2",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "Abstain",
+      "weight": "25250",
+      "current": true,
+      "time": 1663260870
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x3b2af75042e963a1693af69c102110d864f52f6fe8230aa67930b105cfff26c2",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "30000",
+      "current": true,
+      "time": 1663263497
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x7d0c23fbbebdd3ca5160c25531cf72f84d543d1b6adba2cedd096618d437834c",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "379.07",
+      "current": true,
+      "time": 1663272416
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xc2f6ff5fd8023771164378a168fda36496e74936a7b7967ec97e774806b2e968",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "27000",
+      "current": true,
+      "time": 1663274134
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x5dd90c9748b2163026cea95e774b2a9f4097e55e80dbe5514ba540753509c3e8",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25750",
+      "current": true,
+      "time": 1663278575
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x7efb38ac8aebf75c401a6955929ac65829ab7eac12e591d06717690581e018fb",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "150",
+      "current": true,
+      "time": 1663279465
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x5c3c6c9f0e26b19fa868611b3a872e396d37b11c7bca8210224ec5c910dc1405",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x9eD3650217aE2Ba6326c927E9BDdbe8841B22B6E"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1258.14",
+      "current": true,
+      "time": 1663335521
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x4bd1de3e607f4cbb7a3d9cfac1130f40cc6ece8a0ff2e1577c26f4cbe649c93c",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "29000",
+      "current": true,
+      "time": 1663336717
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x0f203780ef2d218856b4956c6107a126a71d6a18894e8f5691ee992fa9a480a2",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0x1673169Fe4E06c72f85F1fC88fCdCB34e2aD2Aed"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "500",
+      "current": true,
+      "time": 1663338961
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=bafkreiajboh5zo2qkhevpkkq66sd54pzxio62mipaa6fr3aud4qximcqbu",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0xC1aeBd6f0D37611d744B0ECD0865984fbCb4B4c4"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "650",
+      "current": true,
+      "time": 1663344309
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x55cca93726cf8698c3baa23065ec09c96a9ed4f3b1064314837ddd2559dd658f",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+        "slug": "9-L"
+      },
+      "member": {
+        "id": "eip155:1:0xb507EcE3132875277d05045Bb1C914088A506442"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "2508.14",
+      "current": true,
+      "time": 1663346630
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x506dca9b6a0d153fb99fee4de3724d46998d3d272e2ba0c31c1e07a251e81156",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25750",
+      "current": true,
+      "time": 1663539800
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x103d8397aeb4c82550416b27629f77134fc9cee10689071bf7cf1f03e93c50d5",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1150",
+      "current": true,
+      "time": 1663541420
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x4322607016202cb32031ae3f56f105af25504b1d2cff81103888507e3ff03f2d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "30000",
+      "current": true,
+      "time": 1663548984
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x5349d2ec6fe884be60196ec54acb984fc461a87c63078e3f06b689467a78af36",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "379.07",
+      "current": true,
+      "time": 1663549364
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xa86507ffa505f8b9f54af0d797b6256c3b5171e6ae0d32b0ea97d86f5e0b5ef3",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "Abstain",
+      "weight": "25250",
+      "current": true,
+      "time": 1663550477
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x31a6445e9654fa8b3881abcef0fa646d43949a8d6453d721b8db097d34964c23",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "27000",
+      "current": true,
+      "time": 1663552447
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf8fb819ba0cf76ebb8451c39d35a302458176692edd224ab3ae4b319887e9fd9",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0xb507EcE3132875277d05045Bb1C914088A506442"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "2508.14",
+      "current": true,
+      "time": 1663612200
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xdaa3847036f6d6d3d6471a76166f58d7b193f8d18eb3fad3cfc07857edcbae14",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+        "slug": "10-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "29000",
+      "current": true,
+      "time": 1663633039
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x8d2e139d0db2ddbe992b24b47dbf6c9439c9462d1a6092dd629131f34bf58ef8",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0x00F6af273885f403Dc04619274aCa30f444EDeBE"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "258.14",
+      "current": true,
+      "time": 1664462671
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xcae3cfdbfaf282d15f449bcc217aca31f7dcedcba54792d818a2da9744023b0d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0xb507EcE3132875277d05045Bb1C914088A506442"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "2508.14",
+      "current": true,
+      "time": 1664463259
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xbd0eac61a1a73e915821596cb976d19f16ad4459c6b1b8853153d924494433dd",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25250",
+      "current": true,
+      "time": 1664469222
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x1ad61b65c5d03ade40270412fe85491c0dfd7922119c2dc673e8c23cf545caac",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0x9eD3650217aE2Ba6326c927E9BDdbe8841B22B6E"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1258.14",
+      "current": true,
+      "time": 1664471359
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf142f0529769dbc764969ecad5f1b1c8d95913935e2132597bbf38420b70960e",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "29000",
+      "current": true,
+      "time": 1664473081
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xaa7395af151904ed9df00aa93d21208b586735d0e5f6bb70c7a8095d58f2fbb5",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "529.07",
+      "current": true,
+      "time": 1664475418
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x86f756d182892ebae6aa2f4d9d8b6cc495dcda0ff6fd58dd19196aa863d6e07d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25750",
+      "current": true,
+      "time": 1664480290
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=bafkreidudo6orjspmuf2aynuitef7zp5ac2fc3mgqi44opltdaxfdyjfhe",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0xC1aeBd6f0D37611d744B0ECD0865984fbCb4B4c4"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "650",
+      "current": true,
+      "time": 1664496167
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x0e4ece4d6698b0b6db80bb21297ac7a91f7576546b5e739139b53ebb55edd0f6",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "Abstain",
+      "weight": "30000",
+      "current": true,
+      "time": 1664548186
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xdaeee141050611d65deac336ca716e79a73344a887c02f49f1ca4fa7daa36e4b",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+        "slug": "11-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1000",
+      "current": true,
+      "time": 1664732872
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xb09ace676fce90366c2fd567aede6bc3f45d432f86e9570cc16cd4835c6962b2",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+        "slug": "12-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25350",
+      "current": true,
+      "time": 1675729412
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x6525b75b7c3bc53016615cdbd6b67d39fa5c0cbd05f321a08030bfd2b43bd29e",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+        "slug": "12-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "30250",
+      "current": true,
+      "time": 1675732219
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x1db8b9d2adbbba3695eb899d93e643a46812ce880ede601dbda20c2dea28f0d7",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+        "slug": "12-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25850",
+      "current": true,
+      "time": 1675804425
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xc94f1cedc255dc96d6a40aab221362944423863067eea29ffff3e192a66e3859",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+        "slug": "12-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "29250",
+      "current": true,
+      "time": 1675805704
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xe683ad5b9d2f4e1bcedcbae5ac73f7a59904604ce98f3502fc6ea35d46bf3aa2",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+        "slug": "12-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "27100",
+      "current": true,
+      "time": 1675806391
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x168b00040c5036f0ad736ed3ddff04099189dcd9fba51a2e3a082dfd0da957f6",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+        "slug": "12-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1100",
+      "current": true,
+      "time": 1675836309
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xb2b5884352d098eeb1dcfca7bbaac454714dc4328cc8e683b7d96a8b6835c48d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+        "slug": "12-L"
+      },
+      "member": {
+        "id": "eip155:1:0x44D9d8F1154359CE0a2b5125bCFFcfa1B6fA09b6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "100",
+      "current": true,
+      "time": 1675874646
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x1d22f15e6da78fc719f5bc3794d76f96926137900101ea56120bde752bc4a91e",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25850",
+      "current": true,
+      "time": 1676166665
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x1a8a5085bb4ccba49ef6b918f0834e40472a93dd5ccf999c060d9fc6039cbac1",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "29250",
+      "current": true,
+      "time": 1676170625
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x35e453c7cc1f6190552e1b8fe4a36b3588dc76c72542d49cdc5497bfa05841c2",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "30250",
+      "current": true,
+      "time": 1676210348
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x02f9a9638326c397282130a69b260f49800dee8b67dc7e6f3c111b4c1e1e9111",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0x44D9d8F1154359CE0a2b5125bCFFcfa1B6fA09b6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "100",
+      "current": true,
+      "time": 1676246061
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xa9bc36d20c22132a806f76ac0c8bdd1847a5666517d04fff274fb6a90d750be7",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1100",
+      "current": true,
+      "time": 1676276444
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x18079fb5dbbb353e54d3073e7444b0b2dd622d4167549125e5fa88cc4d2018a6",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25350",
+      "current": true,
+      "time": 1676295440
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xbfa43726e3cf61fb6b180dfa766f6ef168555a5a88144aaf65bc4db4bbf04da6",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0x1673169Fe4E06c72f85F1fC88fCdCB34e2aD2Aed"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "500",
+      "current": true,
+      "time": 1676299606
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x7b8632ebe1ef50b578efa41d263d33fdeb713ae910881f9c6126d3d10caa97a3",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+        "slug": "13-L"
+      },
+      "member": {
+        "id": "eip155:1:0xC1aeBd6f0D37611d744B0ECD0865984fbCb4B4c4"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "900",
+      "current": true,
+      "time": 1676495901
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xfbc9929dad0e627dd2639c4b87de3fd23080a035a55153759314937af927a4d5",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "32850",
+      "current": true,
+      "time": 1688532067
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x6f7cba5fde6adbd4a463870594252c51e96f9321c142b88627d84c63b5758d07",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "529.07",
+      "current": true,
+      "time": 1688533806
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x590ae47b473320ca454b2d5af8473d8ffb15fae7adc3d1e9aacce5ac9f51431d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "44250",
+      "current": true,
+      "time": 1688567723
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xa396194f7b87ec9f761f83289668ece4acf9c5c5848ce5b11d513701ed75ed1b",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "41750",
+      "current": true,
+      "time": 1688570088
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x44afe5a122b4371deb751ba20ca5414811358e736457f2a6d3a2d430c689e44d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1100",
+      "current": true,
+      "time": 1688667955
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xe3a63d045e69496078f422b54fed8ea6667812c546e421ecd8e131fe66ee9e3d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4D66897E617b2cb52795eE5699239F969a12cCc4"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "500",
+      "current": true,
+      "time": 1688675270
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x8fecae493499e604584daea60fe3cdba45ead8a3eb92ef1808d3c6892775d0b8",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0x92056c538daC29D71A8D1E6Fa9dbbEb328B723A1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "200",
+      "current": true,
+      "time": 1688679011
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x665fd32b4641a5f854221cdfbec6f9edd3a606bf94d673679c2bd53cba91c5f4",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+        "slug": "14-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25350",
+      "current": true,
+      "time": 1688750866
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xb477b721af53886e442f99881b90ba1420b684ec3b651163f6f4a1b280b78c9e",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+        "slug": "15-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "32850",
+      "current": true,
+      "time": 1692225539
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x654c2bfc3396e756ad87d193e0ddce0c2c8cdf07a8c7cfd5da34c8b5f5df3368",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+        "slug": "15-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25350",
+      "current": true,
+      "time": 1692228533
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf8bd0d6b823f1c4c7386091cd442c5669c02c3cc983917d226c394262deeeae2",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+        "slug": "15-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "44250",
+      "current": true,
+      "time": 1692233906
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x3a77e23d723e8b9f54f78bbb499d7aa936e6c47c90d9138d9a3ac63604868b1c",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+        "slug": "15-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "1100",
+      "current": true,
+      "time": 1692329923
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x595e48a64d799e5810d9e8ca389b968f60cf5fc29511a6499cb594f7d1c3c579",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+        "slug": "15-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "41750",
+      "current": true,
+      "time": 1692459812
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf936a89a4dbcd751c808b1dbd0e8e3d42ad61384f76cff0e639e512eff4bfb96",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+        "slug": "15-L"
+      },
+      "member": {
+        "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "529.07",
+      "current": true,
+      "time": 1692479846
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x3d6dd74142c2ed7a5c822104571deaac2dd3653cdbf0d112ade8bd2e8c041f2a",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91",
+        "slug": "16-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "Approve",
+      "weight": "25350",
+      "current": true,
+      "time": 1698779299
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x6b614fa381ce7ac7e49e20728c90984e74d82e79684d58427596caec3a4534bf",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91",
+        "slug": "16-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "Approve",
+      "weight": "32850",
+      "current": true,
+      "time": 1698785065
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x139a09eea1530e94eea50d708f82aeca86a3f76da3e08a2e75d7211ccca3f3a4",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91",
+        "slug": "16-L"
+      },
+      "member": {
+        "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06"
+      },
+      "kind": "vote",
+      "option": "Approve",
+      "weight": "1100",
+      "current": true,
+      "time": 1698785231
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xa2c8dca0cdbc2c1e7448b222a79232910f0059f66ab844f7f4c286ea3b04061d",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91",
+        "slug": "16-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "Approve",
+      "weight": "44250",
+      "current": true,
+      "time": 1698828649
+    }
+  ],
+  "asOf": {
+    "block": 26580818,
+    "time": 1765000000
+  }
+}

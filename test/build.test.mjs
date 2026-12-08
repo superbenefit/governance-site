@@ -42,6 +42,18 @@ test('the generated Wrangler config has no KV namespace and no Images binding', 
 	assert.equal(config.images, undefined);
 });
 
+test('the Wrangler config binds the governance server as a fetch service binding', () => {
+	// docs/PLAN.md §2: fetch, not RPC methods, because Workers Cache only
+	// covers fetch. No `entrypoint` means the server's default fetch handler.
+	const expected = [{ binding: 'GOVERNANCE', service: 'governance-server' }];
+	const config = JSON.parse(readFileSync(join(server, 'wrangler.json'), 'utf8'));
+	assert.deepEqual(config.services, expected);
+	const source = readFileSync(join(server, '..', '..', 'wrangler.jsonc'), 'utf8');
+	const services = source.match(/"services":\s*(\[[\s\S]*?\])/);
+	assert.ok(services, 'wrangler.jsonc declares services');
+	assert.deepEqual(JSON.parse(services[1]), expected);
+});
+
 test('the on-demand governance route is not prerendered', () => {
 	assert.equal(existsSync(join(client, 'governance')), false);
 	assert.equal(existsSync(join(client, 'governance.html')), false);

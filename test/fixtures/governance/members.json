@@ -1,0 +1,1084 @@
+{
+  "@context": "https://www.daostar.org/schemas",
+  "type": "DAO",
+  "name": "SuperBenefit",
+  "members": [
+    {
+      "id": "eip155:1:0x00F6af273885f403Dc04619274aCa30f444EDeBE",
+      "address": "0x00F6af273885f403Dc04619274aCa30f444EDeBE",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "258140000000000000000",
+          "balance": "258140000000000000000",
+          "delegate": "0x00F6af273885f403Dc04619274aCa30f444EDeBE",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 610
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x016643667541361fc7d3b32177DAA97dc2d673D2",
+      "address": "0x016643667541361fc7d3b32177DAA97dc2d673D2",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2000000000000000000000",
+          "balance": "2000000000000000000000",
+          "delegate": "0x016643667541361fc7d3b32177DAA97dc2d673D2",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 517
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x02d64289BBE12d96E53957fE33A9b1373Aa0dA40",
+      "address": "0x02d64289BBE12d96E53957fE33A9b1373Aa0dA40",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "100000000000000000000",
+          "balance": "100000000000000000000",
+          "delegate": "0x02d64289BBE12d96E53957fE33A9b1373Aa0dA40",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 622
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
+      "address": "0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
+      "memberships": [
+        {
+          "body": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+          "role": "admin",
+          "evidence": {
+            "tx": "0x141a4d43de3557938cb702e7bb11af628f197d85352e63ec544fbeb2def92010",
+            "logIndex": 248
+          }
+        },
+        {
+          "body": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x4d2f30f73ec865bd22573dadc46dd60f0985d409e63f92ebf201968a85da5d31",
+            "logIndex": 593
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x08EB56AC6f35236B018D0BbD2c38dD0f55C37810",
+      "address": "0x08EB56AC6f35236B018D0BbD2c38dD0f55C37810",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "750000000000000000000",
+          "balance": "750000000000000000000",
+          "delegate": "0x08EB56AC6f35236B018D0BbD2c38dD0f55C37810",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 571
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x0a4c52797a827b5C87b347D7b52D8Be99d32e992",
+      "address": "0x0a4c52797a827b5C87b347D7b52D8Be99d32e992",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2000000000000000000000",
+          "balance": "2000000000000000000000",
+          "delegate": "0x0a4c52797a827b5C87b347D7b52D8Be99d32e992",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 514
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x1673169Fe4E06c72f85F1fC88fCdCB34e2aD2Aed",
+      "address": "0x1673169Fe4E06c72f85F1fC88fCdCB34e2aD2Aed",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0x1673169Fe4E06c72f85F1fC88fCdCB34e2aD2Aed",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 580
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x241989E548751b405Ff0ad8d153e75eFd95067Ff",
+      "address": "0x241989E548751b405Ff0ad8d153e75eFd95067Ff",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "5000000000000000000000",
+          "balance": "5000000000000000000000",
+          "delegate": "0x241989E548751b405Ff0ad8d153e75eFd95067Ff",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 502
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x26E3a9c84fdB9b7fE33Dfd5E8D273D016e4e4Fb6",
+      "address": "0x26E3a9c84fdB9b7fE33Dfd5E8D273D016e4e4Fb6",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2000000000000000000000",
+          "balance": "2000000000000000000000",
+          "delegate": "0x26E3a9c84fdB9b7fE33Dfd5E8D273D016e4e4Fb6",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 526
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x29185eB8cfD22Aa719529217bFbadE61677e0Ad2",
+      "address": "0x29185eB8cfD22Aa719529217bFbadE61677e0Ad2",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0x29185eB8cfD22Aa719529217bFbadE61677e0Ad2",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 550
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x305720C9370beC194d07AE12Aa80084393aA9FfA",
+      "address": "0x305720C9370beC194d07AE12Aa80084393aA9FfA",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "379070000000000000000",
+          "balance": "379070000000000000000",
+          "delegate": "0x305720C9370beC194d07AE12Aa80084393aA9FfA",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 604
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x30Cf218b751f0204d906962798d6d6251AE67eF4",
+      "address": "0x30Cf218b751f0204d906962798d6d6251AE67eF4",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0x30Cf218b751f0204d906962798d6d6251AE67eF4",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 586
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x3C41f941098681bfDb14ed423709CC7C29c1e5e6",
+      "address": "0x3C41f941098681bfDb14ed423709CC7C29c1e5e6",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "53850000000000000000000",
+          "balance": "53850000000000000000000",
+          "delegate": "0x3C41f941098681bfDb14ed423709CC7C29c1e5e6",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 463
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06",
+      "address": "0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "15800000000000000000000",
+          "balance": "15800000000000000000000",
+          "delegate": "0x3FAD8Bcd2AEa732d02a203c156B19205253F2a06",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 487
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x44D9d8F1154359CE0a2b5125bCFFcfa1B6fA09b6",
+      "address": "0x44D9d8F1154359CE0a2b5125bCFFcfa1B6fA09b6",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "100000000000000000000",
+          "balance": "100000000000000000000",
+          "delegate": "0x44D9d8F1154359CE0a2b5125bCFFcfa1B6fA09b6",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 625
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x46059d3248AEa1e3bb4763136C067eB0DB6036CB",
+      "address": "0x46059d3248AEa1e3bb4763136C067eB0DB6036CB",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0x46059d3248AEa1e3bb4763136C067eB0DB6036CB",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 583
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x4a4958222fdD1674148e5117F0b784f7D1c06e9a",
+      "address": "0x4a4958222fdD1674148e5117F0b784f7D1c06e9a",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "129070000000000000000",
+          "balance": "129070000000000000000",
+          "delegate": "0x4a4958222fdD1674148e5117F0b784f7D1c06e9a",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 619
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x4aa8c8d0324E137B321B4831d4676C7022f6E04A",
+      "address": "0x4aa8c8d0324E137B321B4831d4676C7022f6E04A",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "10000000000000000000000",
+          "balance": "10000000000000000000000",
+          "delegate": "0x4aa8c8d0324E137B321B4831d4676C7022f6E04A",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 493
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x4D66897E617b2cb52795eE5699239F969a12cCc4",
+      "address": "0x4D66897E617b2cb52795eE5699239F969a12cCc4",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2500000000000000000000",
+          "balance": "2500000000000000000000",
+          "delegate": "0x4D66897E617b2cb52795eE5699239F969a12cCc4",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 508
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x4Ef22A7356D96dbf95a7FdEaD4a196A668e75B38",
+      "address": "0x4Ef22A7356D96dbf95a7FdEaD4a196A668e75B38",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0x4Ef22A7356D96dbf95a7FdEaD4a196A668e75B38",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 544
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2",
+      "address": "0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "25350000000000000000000",
+          "balance": "25350000000000000000000",
+          "delegate": "0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 472
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x51448923d8a215a5A8cd872a51f22c2f5c43b444",
+      "address": "0x51448923d8a215a5A8cd872a51f22c2f5c43b444",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0x51448923d8a215a5A8cd872a51f22c2f5c43b444",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 595
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd",
+      "address": "0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "27100000000000000000000",
+          "balance": "27100000000000000000000",
+          "delegate": "0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 469
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x5C511E35B6Fe9bA0c152FC58a7A76F615604A1EC",
+      "address": "0x5C511E35B6Fe9bA0c152FC58a7A76F615604A1EC",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "11000000000000000000000",
+          "balance": "11000000000000000000000",
+          "delegate": "0x5C511E35B6Fe9bA0c152FC58a7A76F615604A1EC",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 490
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1",
+      "address": "0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1",
+      "memberships": [
+        {
+          "body": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x4d2f30f73ec865bd22573dadc46dd60f0985d409e63f92ebf201968a85da5d31",
+            "logIndex": 593
+          }
+        },
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "43950000000000000000000",
+          "balance": "43950000000000000000000",
+          "delegate": "0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 466
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x67De929D6755C91FB00975B215F13467EdE4B29c",
+      "address": "0x67De929D6755C91FB00975B215F13467EdE4B29c",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0x67De929D6755C91FB00975B215F13467EdE4B29c",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 535
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e",
+      "address": "0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e",
+      "memberships": [
+        {
+          "body": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+          "role": "admin",
+          "evidence": {
+            "tx": "0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970",
+            "logIndex": 728
+          }
+        },
+        {
+          "body": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x4d2f30f73ec865bd22573dadc46dd60f0985d409e63f92ebf201968a85da5d31",
+            "logIndex": 593
+          }
+        },
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "21529070000000000000000",
+          "balance": "21529070000000000000000",
+          "delegate": "0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 478
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x72bace0F97C0A362331040bB1E1FAb3096A6D16d",
+      "address": "0x72bace0F97C0A362331040bB1E1FAb3096A6D16d",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "387210000000000000000",
+          "balance": "387210000000000000000",
+          "delegate": "0x72bace0F97C0A362331040bB1E1FAb3096A6D16d",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 598
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x731c837121C15e1e7e3cfc0E2588f4d0B35FdD48",
+      "address": "0x731c837121C15e1e7e3cfc0E2588f4d0B35FdD48",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "130000000000000000000000",
+          "balance": "130000000000000000000000",
+          "delegate": "0x731c837121C15e1e7e3cfc0E2588f4d0B35FdD48",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 628
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x7d03C5c37f77Fd01211334B9115CA108C84E8f3B",
+      "address": "0x7d03C5c37f77Fd01211334B9115CA108C84E8f3B",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0x7d03C5c37f77Fd01211334B9115CA108C84E8f3B",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 559
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x82A02C7F0ffB6f0Ef0d48692db75a962257Bf3C2",
+      "address": "0x82A02C7F0ffB6f0Ef0d48692db75a962257Bf3C2",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2000000000000000000000",
+          "balance": "2000000000000000000000",
+          "delegate": "0x82A02C7F0ffB6f0Ef0d48692db75a962257Bf3C2",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 523
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x87690be28b65F13394741C2C2BE5A6bdb0505039",
+      "address": "0x87690be28b65F13394741C2C2BE5A6bdb0505039",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0x87690be28b65F13394741C2C2BE5A6bdb0505039",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 547
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x8a35D1EB766f4f0Cb3Bb34760B7628f3e04c1c0d",
+      "address": "0x8a35D1EB766f4f0Cb3Bb34760B7628f3e04c1c0d",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0x8a35D1EB766f4f0Cb3Bb34760B7628f3e04c1c0d",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 541
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x8eB492D693Ff4c0269Ca24cc9FC093aC3Ee779A3",
+      "address": "0x8eB492D693Ff4c0269Ca24cc9FC093aC3Ee779A3",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2000000000000000000000",
+          "balance": "2000000000000000000000",
+          "delegate": "0x8eB492D693Ff4c0269Ca24cc9FC093aC3Ee779A3",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 520
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x92056c538daC29D71A8D1E6Fa9dbbEb328B723A1",
+      "address": "0x92056c538daC29D71A8D1E6Fa9dbbEb328B723A1",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "200000000000000000000",
+          "balance": "200000000000000000000",
+          "delegate": "0x92056c538daC29D71A8D1E6Fa9dbbEb328B723A1",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 613
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x92bdfD6E5471143B0fd315681939C9e79F7CE2f4",
+      "address": "0x92bdfD6E5471143B0fd315681939C9e79F7CE2f4",
+      "memberships": [
+        {
+          "body": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x0728aea41b29e5cb3b92d05fb0e7b073bc813bdc42a5424c78c978ff87b0c03e",
+            "logIndex": 499
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x97f752e1d5F64CA932c32dBfF82f4c92710beE54",
+      "address": "0x97f752e1d5F64CA932c32dBfF82f4c92710beE54",
+      "memberships": [
+        {
+          "body": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x4d2f30f73ec865bd22573dadc46dd60f0985d409e63f92ebf201968a85da5d31",
+            "logIndex": 593
+          }
+        },
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0x97f752e1d5F64CA932c32dBfF82f4c92710beE54",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 577
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x9eD3650217aE2Ba6326c927E9BDdbe8841B22B6E",
+      "address": "0x9eD3650217aE2Ba6326c927E9BDdbe8841B22B6E",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1458140000000000000000",
+          "balance": "1458140000000000000000",
+          "delegate": "0x9eD3650217aE2Ba6326c927E9BDdbe8841B22B6E",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 532
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xA35E03CACF63073c0E9769fcBEcB78f93322E6d7",
+      "address": "0xA35E03CACF63073c0E9769fcBEcB78f93322E6d7",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "887210000000000000000",
+          "balance": "887210000000000000000",
+          "delegate": "0xA35E03CACF63073c0E9769fcBEcB78f93322E6d7",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 568
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xa51391AC0C774eeE50a99d5B0425B5907Ae092c7",
+      "address": "0xa51391AC0C774eeE50a99d5B0425B5907Ae092c7",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "887210000000000000000",
+          "balance": "887210000000000000000",
+          "delegate": "0xa51391AC0C774eeE50a99d5B0425B5907Ae092c7",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 565
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xA589683E494A29DB6732e61aC015cEd99Ff4B961",
+      "address": "0xA589683E494A29DB6732e61aC015cEd99Ff4B961",
+      "memberships": [
+        {
+          "body": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x4d2f30f73ec865bd22573dadc46dd60f0985d409e63f92ebf201968a85da5d31",
+            "logIndex": 593
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xA7C6a8782632733d48246bF516475341Dac6d65B",
+      "address": "0xA7C6a8782632733d48246bF516475341Dac6d65B",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0xA7C6a8782632733d48246bF516475341Dac6d65B",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 562
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xaAA1D204D78De81a6EfF5264928A6B49eE748050",
+      "address": "0xaAA1D204D78De81a6EfF5264928A6B49eE748050",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0xaAA1D204D78De81a6EfF5264928A6B49eE748050",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 574
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xb19E09FF2763cb4BB3eF7795AB588B381a0007da",
+      "address": "0xb19E09FF2763cb4BB3eF7795AB588B381a0007da",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0xb19E09FF2763cb4BB3eF7795AB588B381a0007da",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 556
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xb507EcE3132875277d05045Bb1C914088A506442",
+      "address": "0xb507EcE3132875277d05045Bb1C914088A506442",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2508140000000000000000",
+          "balance": "2508140000000000000000",
+          "delegate": "0xb507EcE3132875277d05045Bb1C914088A506442",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 505
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xB69c4BFDDeE37EC3f4043804a06C3c393443483f",
+      "address": "0xB69c4BFDDeE37EC3f4043804a06C3c393443483f",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "25000000000000000000000",
+          "balance": "25000000000000000000000",
+          "delegate": "0xB69c4BFDDeE37EC3f4043804a06C3c393443483f",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 475
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xC1aeBd6f0D37611d744B0ECD0865984fbCb4B4c4",
+      "address": "0xC1aeBd6f0D37611d744B0ECD0865984fbCb4B4c4",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "9400000000000000000000",
+          "balance": "9400000000000000000000",
+          "delegate": "0xC1aeBd6f0D37611d744B0ECD0865984fbCb4B4c4",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 496
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xC5A337ed3590187aA0cC4852ADe90b329fD4c6C9",
+      "address": "0xC5A337ed3590187aA0cC4852ADe90b329fD4c6C9",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "387210000000000000000",
+          "balance": "387210000000000000000",
+          "delegate": "0xC5A337ed3590187aA0cC4852ADe90b329fD4c6C9",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 601
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xC6F0DEAf51C24b5bBAeEeE7794bbd46d0D8812A2",
+      "address": "0xC6F0DEAf51C24b5bBAeEeE7794bbd46d0D8812A2",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2000000000000000000000",
+          "balance": "2000000000000000000000",
+          "delegate": "0xC6F0DEAf51C24b5bBAeEeE7794bbd46d0D8812A2",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 529
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xc7E49bceEC2A6d4D2E9368b8d7Fa5Ccf3842dA51",
+      "address": "0xc7E49bceEC2A6d4D2E9368b8d7Fa5Ccf3842dA51",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "129070000000000000000",
+          "balance": "129070000000000000000",
+          "delegate": "0xc7E49bceEC2A6d4D2E9368b8d7Fa5Ccf3842dA51",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 616
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xC9d20533c5b8a79526377e5d05dC79b87B28E92F",
+      "address": "0xC9d20533c5b8a79526377e5d05dC79b87B28E92F",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0xC9d20533c5b8a79526377e5d05dC79b87B28E92F",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 538
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xCa363A9dc7A2b39F985524bEE7689D27929a8D41",
+      "address": "0xCa363A9dc7A2b39F985524bEE7689D27929a8D41",
+      "memberships": [
+        {
+          "body": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x0728aea41b29e5cb3b92d05fb0e7b073bc813bdc42a5424c78c978ff87b0c03e",
+            "logIndex": 499
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xe47478eB3FAceE849A0C4B7fF6672B6B6C8EA35E",
+      "address": "0xe47478eB3FAceE849A0C4B7fF6672B6B6C8EA35E",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "2000000000000000000000",
+          "balance": "2000000000000000000000",
+          "delegate": "0xe47478eB3FAceE849A0C4B7fF6672B6B6C8EA35E",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 511
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xE4762eAcEbDb7585D32079fdcbA5Bb94eb5d76F2",
+      "address": "0xE4762eAcEbDb7585D32079fdcbA5Bb94eb5d76F2",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "20000000000000000000000",
+          "balance": "20000000000000000000000",
+          "delegate": "0xE4762eAcEbDb7585D32079fdcbA5Bb94eb5d76F2",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 484
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xE9B80B4cF85d7709583DFF27c1F51B289Cd1E152",
+      "address": "0xE9B80B4cF85d7709583DFF27c1F51B289Cd1E152",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0xE9B80B4cF85d7709583DFF27c1F51B289Cd1E152",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 592
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xecae09d394Db87E5F3BeD44A136b5858B3bE7C05",
+      "address": "0xecae09d394Db87E5F3BeD44A136b5858B3bE7C05",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "350000000000000000000",
+          "balance": "350000000000000000000",
+          "delegate": "0xecae09d394Db87E5F3BeD44A136b5858B3bE7C05",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 607
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xeeC2Ac7431Ff1Fb710fA2a191E1bd3Df4b4E9567",
+      "address": "0xeeC2Ac7431Ff1Fb710fA2a191E1bd3Df4b4E9567",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "5400000000000000000000",
+          "balance": "5400000000000000000000",
+          "delegate": "0xeeC2Ac7431Ff1Fb710fA2a191E1bd3Df4b4E9567",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 499
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xEFd96F292Afa96357eaFA0D528f2a9D97b52E3D0",
+      "address": "0xEFd96F292Afa96357eaFA0D528f2a9D97b52E3D0",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "20000000000000000000000",
+          "balance": "20000000000000000000000",
+          "delegate": "0xEFd96F292Afa96357eaFA0D528f2a9D97b52E3D0",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 481
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xf904C82a9528611BB7C9D296E238BFca45b9eab1",
+      "address": "0xf904C82a9528611BB7C9D296E238BFca45b9eab1",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "1000000000000000000000",
+          "balance": "1000000000000000000000",
+          "delegate": "0xf904C82a9528611BB7C9D296E238BFca45b9eab1",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 553
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410",
+      "address": "0xfC46A9249F55616432C24eFC518bc21B22e25410",
+      "memberships": [
+        {
+          "body": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "role": "signer",
+          "evidence": {
+            "tx": "0x4d2f30f73ec865bd22573dadc46dd60f0985d409e63f92ebf201968a85da5d31",
+            "logIndex": 593
+          }
+        },
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "55250000000000000000000",
+          "balance": "55250000000000000000000",
+          "delegate": "0xfC46A9249F55616432C24eFC518bc21B22e25410",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 460
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xFdD25Bf47057Be30Aaa58a58782642D9D7aFE191",
+      "address": "0xFdD25Bf47057Be30Aaa58a58782642D9D7aFE191",
+      "memberships": [
+        {
+          "body": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "role": "holder",
+          "weight": "500000000000000000000",
+          "balance": "500000000000000000000",
+          "delegate": "0xFdD25Bf47057Be30Aaa58a58782642D9D7aFE191",
+          "evidence": {
+            "tx": "0xed6a9959cb7b91b8dfd1532a21b29c9ca3aad3c18303fd94b325c1976edee1f4",
+            "logIndex": 589
+          }
+        }
+      ]
+    }
+  ],
+  "asOf": {
+    "block": 26580818,
+    "time": 1765000000
+  }
+}

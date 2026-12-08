@@ -1,0 +1,114 @@
+{
+  "@context": "https://www.daostar.org/schemas",
+  "type": "proposal",
+  "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+  "name": "SBP1: [Treasury] Authority to convert and manage balance of stables",
+  "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+  "status": "closed",
+  "calls": [],
+  "slug": "1-L",
+  "source": "snapshot",
+  "tally": {
+    "For": "100000",
+    "Against": "0",
+    "Abstain": "25000"
+  },
+  "startDate": 1646322384,
+  "endDate": 1646586000,
+  "links": {
+    "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf"
+  },
+  "description": "<p>## Summary<br>Grant the Treasury Squad the authority to convert up to 50% of ETH received into stable coins using the SuperBenefit hot wallet.</p><p>## Background<br>In order to pay out expenses and bounties in USDC or other stablecoins, treasury will need to convert ETH in to stablecoins from time to time. Performing token swaps using a multi-sig is difficult as the required numbers of signers need to be available at the same time in order to execute the swap with minimal slippage. In order to avoid this situation, it would be useful to transfer assets from the multi-sig to the SuperBenefit hot wallet to perform the swap and then send the stables back to the multi-sig for disbursement. Further, to avoid doing swaps for every stablecoin disbursement it would be helpful to maintain a balance of stables in the treasury to meet future anticipated needs of the DAO.</p><p>## Proposal<br>This a proposal to grant the Treasury Squad the authority convert and manage a balance of stablecoins in the SuperBenefit Treasury. The parameters of that authority are:<br>1. The Treasury Squad can convert up to 50% of ETH contributions received by SuperBenefit<br>2. The Treasury Squad can manage and swap existing balances of stable coins as desired in order to serve the needs and interests of the DAO<br>3. The Treasury Squad can initiate multi-sig transactions to move ETH (subject to 1 above) or stables to the SuperBenefit Hot Wallet ```0x9C3e186d24432f07847460aFa741f98a039AD57d``` (or other hardware wallet controlled by the Treasury Squad Lead)<br>4. Upon completion of the transaction,  Treasury Squad will promptly perform desired swap(s)<br>5. Upon completion of the desired swap(s), Treasury Squad will promptly send the resulting tokens to the SuperBenefit multi-sig ```0x731c837121C15e1e7e3cfc0E2588f4d0B35FdD48```</p>",
+  "actions": [],
+  "activities": [
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=QmX3hyLk9ze4q57PmvCYV7pX9Sw3FXcUiPtYS4sLs95K7M",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0x4F1797977dcd92D7Fa7ef01341120225D8F7dAE2"
+      },
+      "kind": "vote",
+      "option": "Abstain",
+      "weight": "25000",
+      "current": true,
+      "time": 1646322555
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x14bd90d08009fbd8b37d155b45ae895058ba5dbe6ab3a56c54fa4af5325e00a3",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0xfC46A9249F55616432C24eFC518bc21B22e25410"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646334063
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0x433df5f1a5342b1ee20d9d73865ba705f26ebe43142fb7ff53af5b99daf51cd5",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0x51fFe31d967D89b6aB6CBBaaBb02bCf4300699cd"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646337438
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xf73981195cc0b96d8ff3a11c96c26c0ba8e4600819f9f41990cca18574ae32bf",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0x66Ab0BC088212195b0d9e9FEB12F3f93fF6f8fF1"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646340754
+    },
+    {
+      "id": "https://snapshot.org/#/superbenefit.eth?voteId=0xfaace9845d5a344656f6c044bbb039c33f63a03a5949008c7950199a388ecbe5",
+      "type": "activity",
+      "proposal": {
+        "type": "proposal",
+        "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+        "slug": "1-L"
+      },
+      "member": {
+        "id": "eip155:1:0xB69c4BFDDeE37EC3f4043804a06C3c393443483f"
+      },
+      "kind": "vote",
+      "option": "For",
+      "weight": "25000",
+      "current": true,
+      "time": 1646341393
+    }
+  ],
+  "asOf": {
+    "block": 26580818,
+    "time": 1765000000
+  }
+}

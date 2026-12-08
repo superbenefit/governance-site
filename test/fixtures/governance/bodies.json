@@ -1,0 +1,353 @@
+{
+  "@context": "https://www.daostar.org/schemas",
+  "bodies": [
+    {
+      "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+      "name": "ADMIN",
+      "description": "Aragon Admin plugin 1.2.",
+      "kind": "admin",
+      "build": "1.2",
+      "slug": "ADMIN",
+      "supported": true,
+      "installedBlock": 26329757,
+      "helpers": [],
+      "settings": {
+        "targetConfig": {
+          "target": "0x0000000000000000000000000000000000000000",
+          "operation": "0"
+        }
+      },
+      "permissions": [
+        {
+          "permission": "EXECUTE_PROPOSAL_PERMISSION",
+          "permissionId": "0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889",
+          "where": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+          "who": "eip155:1:0x042711077275b356E979F0a39f3BE2C3ADC2A0f7",
+          "evidence": {
+            "tx": "0x141a4d43de3557938cb702e7bb11af628f197d85352e63ec544fbeb2def92010",
+            "logIndex": 248
+          }
+        },
+        {
+          "permission": "SET_TARGET_CONFIG_PERMISSION",
+          "permissionId": "0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7",
+          "where": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x141a4d43de3557938cb702e7bb11af628f197d85352e63ec544fbeb2def92010",
+            "logIndex": 249
+          }
+        },
+        {
+          "permission": "EXECUTE_PROPOSAL_PERMISSION",
+          "permissionId": "0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889",
+          "where": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+          "who": "eip155:1:0x6C7c3806B3CaE601b1D99c017E4592753ba8D41e",
+          "evidence": {
+            "tx": "0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970",
+            "logIndex": 728
+          }
+        },
+        {
+          "permission": "EXECUTE_PERMISSION",
+          "permissionId": "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d",
+          "where": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "who": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+          "evidence": {
+            "tx": "0x141a4d43de3557938cb702e7bb11af628f197d85352e63ec544fbeb2def92010",
+            "logIndex": 250
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+      "name": "General Circle",
+      "description": "Aragon Multisig plugin 1.3.",
+      "kind": "multisig",
+      "build": "1.3",
+      "slug": "GCP",
+      "supported": true,
+      "installedBlock": 26330065,
+      "helpers": [
+        "eip155:1:0xa4d6877759DAeE284eF541a04CEDb915e027fF6D"
+      ],
+      "settings": {
+        "onlyListed": true,
+        "minApprovals": "3",
+        "targetConfig": {
+          "target": "0x652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd",
+          "operation": "0"
+        }
+      },
+      "permissions": [
+        {
+          "permission": "SET_METADATA_PERMISSION",
+          "permissionId": "0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b",
+          "where": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+            "logIndex": 649
+          }
+        },
+        {
+          "permission": "SET_TARGET_CONFIG_PERMISSION",
+          "permissionId": "0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7",
+          "where": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+            "logIndex": 648
+          }
+        },
+        {
+          "permission": "UPDATE_MULTISIG_SETTINGS_PERMISSION",
+          "permissionId": "0xb1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad",
+          "where": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+            "logIndex": 645
+          }
+        },
+        {
+          "permission": "CREATE_PROPOSAL_PERMISSION",
+          "permissionId": "0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90",
+          "where": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "who": "ANY_ADDR",
+          "condition": {
+            "id": "eip155:1:0xa4d6877759DAeE284eF541a04CEDb915e027fF6D"
+          },
+          "evidence": {
+            "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+            "logIndex": 647
+          }
+        },
+        {
+          "permission": "EXECUTE_PROPOSAL_PERMISSION",
+          "permissionId": "0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889",
+          "where": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "who": "ANY_ADDR",
+          "evidence": {
+            "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+            "logIndex": 650
+          }
+        },
+        {
+          "permission": "EXECUTE_PERMISSION",
+          "permissionId": "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d",
+          "where": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "who": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "evidence": {
+            "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+            "logIndex": 646
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+      "name": "Multisig plugin 0xebfe…8bf7",
+      "description": "Aragon Multisig plugin 1.3.",
+      "kind": "multisig",
+      "build": "1.3",
+      "supported": true,
+      "installedBlock": 26438012,
+      "helpers": [
+        "eip155:1:0x9C1791393F8eBecef9D752bbad5b4645c8378181"
+      ],
+      "settings": {
+        "onlyListed": true,
+        "minApprovals": "2",
+        "targetConfig": {
+          "target": "0x652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd",
+          "operation": "0"
+        }
+      },
+      "permissions": [
+        {
+          "permission": "EXECUTE_PERMISSION",
+          "permissionId": "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d",
+          "where": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "who": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "evidence": {
+            "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+            "logIndex": 172
+          }
+        },
+        {
+          "permission": "SET_METADATA_PERMISSION",
+          "permissionId": "0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b",
+          "where": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+            "logIndex": 175
+          }
+        },
+        {
+          "permission": "SET_TARGET_CONFIG_PERMISSION",
+          "permissionId": "0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7",
+          "where": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+            "logIndex": 174
+          }
+        },
+        {
+          "permission": "UPDATE_MULTISIG_SETTINGS_PERMISSION",
+          "permissionId": "0xb1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad",
+          "where": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+            "logIndex": 171
+          }
+        },
+        {
+          "permission": "CREATE_PROPOSAL_PERMISSION",
+          "permissionId": "0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90",
+          "where": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "who": "ANY_ADDR",
+          "condition": {
+            "id": "eip155:1:0x9C1791393F8eBecef9D752bbad5b4645c8378181"
+          },
+          "evidence": {
+            "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+            "logIndex": 173
+          }
+        },
+        {
+          "permission": "EXECUTE_PROPOSAL_PERMISSION",
+          "permissionId": "0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889",
+          "where": "eip155:1:0xEbfE24114B17c662181447AE7176063c09148bf7",
+          "who": "ANY_ADDR",
+          "evidence": {
+            "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+            "logIndex": 176
+          }
+        }
+      ]
+    },
+    {
+      "id": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+      "name": "Community Governance",
+      "description": "Aragon Token voting plugin 1.5.",
+      "kind": "tokenVoting",
+      "build": "1.5",
+      "slug": "SBP",
+      "supported": true,
+      "installedBlock": 26530794,
+      "helpers": [
+        "eip155:1:0x9A89fDC585cBA59C27A6C33191DaF3288c6670Ad",
+        "eip155:1:0x55f4a38deB10823eBcd01433df4ed037733C2268"
+      ],
+      "settings": {
+        "votingMode": "2",
+        "supportThreshold": "500000",
+        "minParticipation": "100000",
+        "minDuration": "1209600",
+        "minProposerVotingPower": "10000000000000000000000",
+        "minApprovals": "0",
+        "targetConfig": {
+          "target": "0x652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd",
+          "operation": "0"
+        }
+      },
+      "permissions": [
+        {
+          "permission": "MINT_PERMISSION",
+          "permissionId": "0xb737b436e6cc542520cb79ec04245c720c38eebfa56d9e2d99b043979db20e4c",
+          "where": "eip155:1:0x55f4a38deB10823eBcd01433df4ed037733C2268",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+            "logIndex": 533
+          }
+        },
+        {
+          "permission": "SET_METADATA_PERMISSION",
+          "permissionId": "0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b",
+          "where": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+            "logIndex": 531
+          }
+        },
+        {
+          "permission": "SET_TARGET_CONFIG_PERMISSION",
+          "permissionId": "0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7",
+          "where": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+            "logIndex": 530
+          }
+        },
+        {
+          "permission": "UPDATE_VOTING_SETTINGS_PERMISSION",
+          "permissionId": "0xbba35d41610b7d25c8e486006535c76bd423091563e694d206ae3d71ce949fe5",
+          "where": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "who": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "evidence": {
+            "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+            "logIndex": 527
+          }
+        },
+        {
+          "permission": "CREATE_PROPOSAL_PERMISSION",
+          "permissionId": "0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90",
+          "where": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "who": "ANY_ADDR",
+          "condition": {
+            "id": "eip155:1:0x9A89fDC585cBA59C27A6C33191DaF3288c6670Ad"
+          },
+          "evidence": {
+            "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+            "logIndex": 529
+          }
+        },
+        {
+          "permission": "EXECUTE_PROPOSAL_PERMISSION",
+          "permissionId": "0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889",
+          "where": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "who": "ANY_ADDR",
+          "evidence": {
+            "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+            "logIndex": 532
+          }
+        },
+        {
+          "permission": "EXECUTE_PERMISSION",
+          "permissionId": "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d",
+          "where": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "who": "eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8",
+          "condition": {
+            "id": "eip155:1:0x42560Cc7427B3814B5E32B3172B3DB781fa8337e",
+            "state": {
+              "selectors": [
+                {
+                  "where": "eip155:1:0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+                  "selector": "0xee57e36f",
+                  "function": "setMetadata"
+                }
+              ],
+              "nativeTransfers": []
+            }
+          },
+          "evidence": {
+            "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+            "logIndex": 537
+          }
+        }
+      ]
+    }
+  ],
+  "asOf": {
+    "block": 26580818,
+    "time": 1765000000
+  }
+}

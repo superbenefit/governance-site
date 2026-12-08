@@ -1,0 +1,598 @@
+{
+  "@context": "https://www.daostar.org/schemas",
+  "type": "DAO",
+  "name": "SuperBenefit",
+  "proposals": [
+    {
+      "type": "proposal",
+      "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=52431532506914813404017441398480219233745584163573552168087418299770505476222",
+      "name": "Update admins",
+      "contentURI": "ipfs://QmPp5PmAiT81F5TXesJQzH5gCS29becUHHD2LAy5dqH7SJ",
+      "status": "EXECUTED",
+      "proposal-type": "metagov/small-change",
+      "calls": [
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd68bad2c0000000000000000000000002333d0ffd18b4672418b2649753cf04c11e7c6d20000000000000000000000006c7c3806b3cae601b1d99c017e4592753ba8d41ef281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889"
+        }
+      ],
+      "slug": "ADMIN-1",
+      "body": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+      "source": "aragon",
+      "proposalTypeSource": "derived",
+      "summary": "One or more changes have been made to who has permission to execute proposals via the admin plugin.",
+      "startDate": 1793654723,
+      "endDate": 1793654723,
+      "evidence": {
+        "created": {
+          "tx": "0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970",
+          "logIndex": 730
+        },
+        "executed": {
+          "tx": "0x1a931751f2e7477b651377140ccf75afe0afc917730ea193dd755c86d7b69970",
+          "logIndex": 731
+        }
+      },
+      "links": {
+        "aragon": "https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/ADMIN-1"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=84811028922621851577115734841141715651352041219419620083161877616046077315485",
+      "name": "Apply plugin installation",
+      "contentURI": "ipfs://QmQMpwFgwHbFMgtYqm2UWZ3EcatwcRAtkDBgDRxY44NEu5",
+      "status": "EXECUTED",
+      "proposal-type": "metagov/major-change",
+      "calls": [
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd68bad2c000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000e978942c691e43f65c1b7c7f8f1dc8cdf061b13f815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0xE978942c691e43f65c1B7c7F8f1dc8cDF061B13f",
+          "value": "0",
+          "data": "0xfe6c3474000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000030000000000000000000000008c278e37d0817210e18a7958524b7d0a1faa6f7b00000000000000000000000005e781bda6365d97bf80bf053e39d9490d1e602000000000000000000000000000000000000000000000000000000000000000c014cad20d08162c303c8ee94cd77c9e1218dda66517e94ce8a85f81eb17025c2b0000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005e781bda6365d97bf80bf053e39d9490d1e6020000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000000b1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd00000000000000000000000005e781bda6365d97bf80bf053e39d9490d1e60200000000000000000000000000000000000000000000000000000000000000000bf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d000000000000000000000000000000000000000000000000000000000000000200000000000000000000000005e781bda6365d97bf80bf053e39d9490d1e6020000000000000000000000000ffffffffffffffffffffffffffffffffffffffff000000000000000000000000a4d6877759daee284ef541a04cedb915e027ff6d8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005e781bda6365d97bf80bf053e39d9490d1e6020000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000000568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005e781bda6365d97bf80bf053e39d9490d1e6020000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd00000000000000000000000000000000000000000000000000000000000000004707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005e781bda6365d97bf80bf053e39d9490d1e6020000000000000000000000000ffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000f281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd96054c4000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000e978942c691e43f65c1b7c7f8f1dc8cdf061b13f815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"
+        }
+      ],
+      "slug": "ADMIN-2",
+      "body": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+      "source": "aragon",
+      "proposalTypeSource": "derived",
+      "summary": "This proposal applies the plugin installation to create the new process",
+      "startDate": 1793658287,
+      "endDate": 1793658287,
+      "evidence": {
+        "created": {
+          "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+          "logIndex": 654
+        },
+        "executed": {
+          "tx": "0xd7e609ed70bd39cc7e2f42bd48269259086f4a8a8c8a4942c621ea1c5fbfa7ef",
+          "logIndex": 655
+        }
+      },
+      "links": {
+        "aragon": "https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/ADMIN-2"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=82926977648477999001196001886798852021885032933719845249530486350863713092086",
+      "name": "Apply plugin installation",
+      "contentURI": "ipfs://QmQMpwFgwHbFMgtYqm2UWZ3EcatwcRAtkDBgDRxY44NEu5",
+      "status": "EXECUTED",
+      "proposal-type": "metagov/major-change",
+      "calls": [
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd68bad2c000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000e978942c691e43f65c1b7c7f8f1dc8cdf061b13f815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0xE978942c691e43f65c1B7c7F8f1dc8cDF061B13f",
+          "value": "0",
+          "data": "0xfe6c3474000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000030000000000000000000000008c278e37d0817210e18a7958524b7d0a1faa6f7b000000000000000000000000ebfe24114b17c662181447ae7176063c09148bf700000000000000000000000000000000000000000000000000000000000000c0b8ad50a36758f764708a62bf0d92ef6f0e4527b1d4442d370d204f9d09ddfb9f00000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ebfe24114b17c662181447ae7176063c09148bf7000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000000b1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000ebfe24114b17c662181447ae7176063c09148bf70000000000000000000000000000000000000000000000000000000000000000bf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ebfe24114b17c662181447ae7176063c09148bf7000000000000000000000000ffffffffffffffffffffffffffffffffffffffff0000000000000000000000009c1791393f8ebecef9d752bbad5b4645c83781818c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ebfe24114b17c662181447ae7176063c09148bf7000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000000568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ebfe24114b17c662181447ae7176063c09148bf7000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd00000000000000000000000000000000000000000000000000000000000000004707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ebfe24114b17c662181447ae7176063c09148bf7000000000000000000000000ffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000f281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd96054c4000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000e978942c691e43f65c1b7c7f8f1dc8cdf061b13f815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"
+        }
+      ],
+      "slug": "ADMIN-3",
+      "body": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+      "source": "aragon",
+      "proposalTypeSource": "derived",
+      "summary": "This proposal applies the plugin installation to create the new process",
+      "startDate": 1794957587,
+      "endDate": 1794957587,
+      "evidence": {
+        "created": {
+          "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+          "logIndex": 180
+        },
+        "executed": {
+          "tx": "0x9ae9d83e217720ec3b1f46c0bd2e2fd08a54820d5d34448534ddf5fbd8d5d9e2",
+          "logIndex": 181
+        }
+      },
+      "links": {
+        "aragon": "https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/ADMIN-3"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020?proposalId=18005928798377252356951019107051611489759338259466307947202368285118319571122",
+      "name": "Switch rather's GC signer addresses",
+      "contentURI": "ipfs://QmfT22eQJHTukxjrsK4cKmwhXiMsy1ijXKcbG1oLBpd8g3",
+      "status": "ACTIVE",
+      "proposal-type": "metagov/small-change",
+      "calls": [
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "value": "0",
+          "data": "0x3628731c000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000003fad8bcd2aea732d02a203c156b19205253f2a06"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+          "value": "0",
+          "data": "0xa84eb99900000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000042711077275b356e979f0a39f3be2c3adc2a0f7"
+        }
+      ],
+      "slug": "GCP-1",
+      "body": "eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020",
+      "source": "aragon",
+      "proposalTypeSource": "derived",
+      "summary": "Swap signer.agoraea.eth for rathermercurial.eth",
+      "tally": {
+        "approvals": "1",
+        "minApprovals": "3"
+      },
+      "startDate": 1796070443,
+      "endDate": 1796848004,
+      "evidence": {
+        "created": {
+          "tx": "0x51cfb993d905cd1ba95a57179a8bce673ab0d8bf723cbc6bd9eb9718e83a774a",
+          "logIndex": 270
+        }
+      },
+      "links": {
+        "aragon": "https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/GCP-1"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2?proposalId=3656584516969066688741903460926059690476026283516469220957350894199951221236",
+      "name": "Apply plugin installation",
+      "contentURI": "ipfs://QmQMpwFgwHbFMgtYqm2UWZ3EcatwcRAtkDBgDRxY44NEu5",
+      "status": "EXECUTED",
+      "proposal-type": "metagov/major-change",
+      "calls": [
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd68bad2c000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000e978942c691e43f65c1b7c7f8f1dc8cdf061b13f815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0xE978942c691e43f65c1B7c7F8f1dc8cDF061B13f",
+          "value": "0",
+          "data": "0xfe6c3474000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000005000000000000000000000000b7401cd221ceafc54093168b814cc3d42579287f00000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd800000000000000000000000000000000000000000000000000000000000000c082d2329ad094b1c60251dd1a2cdff22b9280c236d184a2b8f5c9e1359c16458a0000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd8000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000000bba35d41610b7d25c8e486006535c76bd423091563e694d206ae3d71ce949fe50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd00000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd80000000000000000000000000000000000000000000000000000000000000000bf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d000000000000000000000000000000000000000000000000000000000000000200000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd8000000000000000000000000ffffffffffffffffffffffffffffffffffffffff0000000000000000000000009a89fdc585cba59c27a6c33191daf3288c6670ad8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd8000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000000568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd8000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd00000000000000000000000000000000000000000000000000000000000000004707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd8000000000000000000000000ffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000f281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055f4a38deb10823ebcd01433df4ed037733c2268000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd0000000000000000000000000000000000000000000000000000000000000000b737b436e6cc542520cb79ec04245c720c38eebfa56d9e2d99b043979db20e4c"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd96054c4000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd000000000000000000000000e978942c691e43f65c1b7c7f8f1dc8cdf061b13f815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd96054c4000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd00000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd8bf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xc9dbc2a4000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd00000000000000000000000059e266d8d2715773ec640dd7b1edac507929efd8bf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d00000000000000000000000042560cc7427b3814b5e32b3172b3db781fa8337e"
+        },
+        {
+          "type": "CallDataEVM",
+          "operation": "call",
+          "from": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "to": "0x652Bfd63FE50Ea2F6D0163a7FAF1E8f21C2870CD",
+          "value": "0",
+          "data": "0xd68bad2c00000000000000000000000042560cc7427b3814b5e32b3172b3db781fa8337e000000000000000000000000652bfd63fe50ea2f6d0163a7faf1e8f21c2870cd485a22b473de7ee3091c71c5ce05019fd1466a1650b1228784a9bcd5b7bed510"
+        }
+      ],
+      "slug": "ADMIN-4",
+      "body": "eip155:1:0x2333d0fFd18B4672418b2649753CF04c11E7c6d2",
+      "source": "aragon",
+      "proposalTypeSource": "derived",
+      "summary": "This proposal applies the plugin installation to create the new process",
+      "startDate": 1796074199,
+      "endDate": 1796074199,
+      "evidence": {
+        "created": {
+          "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+          "logIndex": 540
+        },
+        "executed": {
+          "tx": "0x47025948f24cc8e701129862fcbdda334afe1e4a584cc3b33b86c29bca3e7db7",
+          "logIndex": 541
+        }
+      },
+      "links": {
+        "aragon": "https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/ADMIN-4"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+      "name": "SBP1: [Treasury] Authority to convert and manage balance of stables",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf",
+      "status": "closed",
+      "calls": [],
+      "slug": "1-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "100000",
+        "Against": "0",
+        "Abstain": "25000"
+      },
+      "startDate": 1646322384,
+      "endDate": 1646586000,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu",
+      "name": "SBP2: [Treasury] Reimbursement of Rev0 Expenses",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu",
+      "status": "closed",
+      "calls": [],
+      "slug": "2-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "100000",
+        "Against": "0",
+        "Abstain": "25000"
+      },
+      "startDate": 1646323146,
+      "endDate": 1646586000,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/QmY2tFVbVc7qQMazSHk38aBRXy9ZyPiH32k5MgiFoMHWSu"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf",
+      "name": "SBP3: Proposal for Governance Research Project (Rev1)",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf",
+      "status": "closed",
+      "calls": [],
+      "slug": "3-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "125000",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1648767094,
+      "endDate": 1649026294,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x163c2bd331d5063dd72a7448108c06994c21a6fb2c3b6bb649e2a19f6bea50cf"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+      "name": "SBP4: Initiate the Governance Conversations project (Rev 1)",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9",
+      "status": "closed",
+      "calls": [],
+      "slug": "4-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "150000",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1649164796,
+      "endDate": 1649433600,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x9ebbe3691c77702045f2bc54b1802a0dca611973625b81b87c3dc61bd12b2df9"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364",
+      "name": "SBP5: Proposal Contributor Guide (Rev 1)",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364",
+      "status": "closed",
+      "calls": [],
+      "slug": "5-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "125000",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1649593256,
+      "endDate": 1649865600,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0xea9e21e6fa554defcaeeda76e47bc59f63bcdec8177a4dba63b68511c87dc364"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x648b9dbacdf3c99ce546d04410368caf0c577958d7e5616a257f69088a00f42e",
+      "name": "SBP6: Monthly budget for internal activities (Rev1)",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x648b9dbacdf3c99ce546d04410368caf0c577958d7e5616a257f69088a00f42e",
+      "status": "closed",
+      "calls": [],
+      "slug": "6-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "100000",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1649622853,
+      "endDate": 1649882053,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x648b9dbacdf3c99ce546d04410368caf0c577958d7e5616a257f69088a00f42e"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x8e89784b520c90e43299c40fa1751b0a1ed01711259a0bdcf57bfc90bf201b01",
+      "name": "SBP7: Establish a budget to fund bounties (Rev 1)",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x8e89784b520c90e43299c40fa1751b0a1ed01711259a0bdcf57bfc90bf201b01",
+      "status": "closed",
+      "calls": [],
+      "slug": "7-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "100000",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1649623475,
+      "endDate": 1649882675,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x8e89784b520c90e43299c40fa1751b0a1ed01711259a0bdcf57bfc90bf201b01"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63",
+      "name": "SBP8: DAO Primitive Project (P1)",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63",
+      "status": "closed",
+      "calls": [],
+      "slug": "8-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "125000",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1656883807,
+      "endDate": 1657143007,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x2655966a94aca19a82e2a0e0806cf0bdea8974ce5a159b9c8fc6bbf0b5ec3c63"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+      "name": "SBP 9: Krause House Collaboration",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd",
+      "status": "closed",
+      "calls": [],
+      "slug": "9-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "117195.35",
+        "Against": "0",
+        "Abstain": "25250"
+      },
+      "startDate": 1663260036,
+      "endDate": 1663519236,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x2301700340ba5308ae61346ce43ac4d22ab853b9f53603e7a3da050b3f11adbd"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+      "name": "SBP10: Partnership for grant application with Windfall",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7",
+      "status": "closed",
+      "calls": [],
+      "slug": "10-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "115787.21",
+        "Against": "0",
+        "Abstain": "25250"
+      },
+      "startDate": 1663538861,
+      "endDate": 1663718400,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x6420220ff7a19d6669942475776ef298daa70f4267ccb92a344afc91ceff64e7"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+      "name": "Proposal SPRB11: DAO Systems Transformation Repository/Library ",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d",
+      "status": "closed",
+      "calls": [],
+      "slug": "11-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "86203.49",
+        "Against": "0",
+        "Abstain": "30000"
+      },
+      "startDate": 1664461680,
+      "endDate": 1664881200,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0xac14863c9e78397efe863507044d1f56bcaaff636798a1a3b6c81d99200af81d"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+      "name": "SBP12: Design resourcing for the Future of Sport Roadmapping Project",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849",
+      "status": "closed",
+      "calls": [],
+      "slug": "12-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "139000",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1675729322,
+      "endDate": 1675988522,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x01945919505c4ea17fbdc0611e65330c525a0b5a014cc5eff56c05d6416fb849"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+      "name": "SBP13 - Allocating SPRB & USDC to projects to fund interim Rev 1 contributor rewards ",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506",
+      "status": "closed",
+      "calls": [],
+      "slug": "13-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "113300",
+        "Against": "0",
+        "Abstain": "0"
+      },
+      "startDate": 1676166475,
+      "endDate": 1676512020,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x877a1bed548b7ee6e50a2ec677b2510754deef5fa50209c9b65fec726d880506"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+      "name": "SBP14 - Establish and fund an initial Cell to work on the Reimagining Power project",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2",
+      "status": "closed",
+      "calls": [],
+      "slug": "14-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "146529.07",
+        "Against": "0"
+      },
+      "startDate": 1688521369,
+      "endDate": 1688780559,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0xdee77e3d0c41591bec2b880928755295a3bb4658a7950a95a7e954cac6c189c2"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+      "name": "SPB15 - Establish an initial Cell to work on the Windfall NFT Project ",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0",
+      "status": "closed",
+      "calls": [],
+      "slug": "15-L",
+      "source": "snapshot",
+      "tally": {
+        "For": "145829.07",
+        "Against": "0"
+      },
+      "startDate": 1692225156,
+      "endDate": 1692484356,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x9dd77215645359e1d5b0abe9e2e1fe89ad7f184cd86d1af1bcc3724e7eaaf5e0"
+      }
+    },
+    {
+      "type": "proposal",
+      "id": "https://snapshot.org/#/superbenefit.eth?proposalId=0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91",
+      "name": "SBP 16 - Revolution 1 SPRB Allocation",
+      "contentURI": "https://snapshot.org/#/superbenefit.eth/proposal/0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91",
+      "status": "closed",
+      "calls": [],
+      "slug": "16-L",
+      "source": "snapshot",
+      "tally": {
+        "Approve": "103550",
+        "Reject": "0"
+      },
+      "startDate": 1698779184,
+      "endDate": 1699038384,
+      "links": {
+        "snapshot": "https://snapshot.org/#/superbenefit.eth/proposal/0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91"
+      }
+    }
+  ],
+  "asOf": {
+    "block": 26580818,
+    "time": 1765000000
+  }
+}

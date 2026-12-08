@@ -12,7 +12,7 @@ This website provides accessible and searchable access to SuperBenefit DAO's gov
 
 - **Agreements** - Relational foundations that define how community members work together
 - **Policies** - Practical coordination mechanisms across operational domains
-- **Governance, Proposals and Members** - SuperBenefit DAO's on-chain structure, proposals and members, rendered on request from the [governance server](https://github.com/superbenefit/governance-server) (in progress)
+- **Governance, Proposals and Members** - SuperBenefit DAO's on-chain structure, proposals and members, rendered on request from the [governance server](https://github.com/superbenefit/governance-server)'s read-only DAOIP-2 API, with links to the on-chain evidence
 
 SuperBenefit DAO embraces "minimum viable coordination"—establishing just enough structure to enable effective collaboration while preserving contributor autonomy.
 
@@ -72,6 +72,8 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 - **Static by default** - Agreements and policies are prerendered from the submodule
 - **On demand where needed** - Governance routes render in the Worker inside Starlight's layout
 - **Fixed navigation** - Governance, Proposals, Members, Agreements, Policies
+- **Live governance data** - Bodies, proposals and members are read through Astro live collections from the governance server, cached for 5 minutes
+- **Data age** - Every governance page says which block its data is from, and warns when the sync has stalled or reported a problem
 - **No JavaScript needed** - Every page's content is in its HTML
 
 See [Architecture Guide](.docs/ARCHITECTURE.md) for detailed information.
@@ -85,11 +87,17 @@ governance-site/
 │   ├── content/
 │   │   ├── governance/       # Git submodule (governance repository)
 │   │   └── docs -> governance  # Symlink read by Starlight's docs collection
-│   ├── pages/                # On-demand routes (e.g. governance/index.astro)
+│   ├── components/           # DataAge, DataUnavailable, EvidenceLinks
+│   ├── governance/           # Pure functions behind the governance pages
+│   ├── loaders/governance.ts # The live loader: the only code that knows the server
+│   ├── pages/                # On-demand routes: governance/, proposals/, members/
 │   ├── styles/               # Design tokens and Starlight theme mapping
 │   ├── sidebar.mjs           # The fixed sidebar
-│   └── content.config.ts     # The docs collection
-├── test/                     # Checks on the build output (npm test)
+│   ├── cache.ts              # Route caching for governance pages
+│   ├── content.config.ts     # The docs collection
+│   └── live.config.ts        # Live collections: bodies, proposals, members, activities, status
+├── test/                     # Unit, loader and Worker tests (npm test)
+├── types/                    # Generated API types (npm run api:types)
 ├── public/                   # Static assets
 ├── wrangler.jsonc            # Worker settings
 ├── CONTRIBUTING.md           # Contribution guidelines

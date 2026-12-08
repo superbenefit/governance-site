@@ -54,6 +54,8 @@ Governance pages read the governance server's API through the live loader. Local
 
 Without either, governance pages get an error from the loader and show their "data unavailable" state.
 
+The test fixtures' status is from December 2025, so against them every governance page shows the "Data may be out of date" warning. That is expected.
+
 ### Regenerating the API types
 
 `types/governance-api.d.ts` is generated and committed. When the server's API changes:
@@ -76,12 +78,18 @@ governance-site/
 │   ├── content/
 │   │   ├── governance/        # Git submodule (governance repo) - never edit here
 │   │   └── docs -> governance # Symlink: Starlight's docs directory
-│   ├── components/            # EvidenceLinks, DataUnavailable
-│   ├── governance/            # describe.ts (plain language), links.ts (explorer links)
+│   ├── components/            # DataAge, DataUnavailable, EvidenceLinks
+│   ├── governance/            # Pure functions behind the governance pages:
+│   │                          #   age.ts (data age), describe.ts (bodies, plain language),
+│   │                          #   links.ts (paths, explorer links), members.ts,
+│   │                          #   proposal.ts (one proposal), proposals.ts (list, filters)
 │   ├── loaders/
 │   │   └── governance.ts      # The live loader: the only code that knows the server
-│   ├── pages/
-│   │   └── governance/        # /governance and /governance/[body], on demand
+│   ├── pages/                 # On-demand governance routes
+│   │   ├── governance/        # /governance, /governance/[body]
+│   │   ├── proposals/         # /proposals, /proposals/[slug]
+│   │   └── members/           # /members, /members/[address]
+│   ├── cache.ts               # cachePage(): route caching for governance pages
 │   ├── styles/
 │   │   ├── design-tokens.css  # SuperBenefit design tokens
 │   │   └── custom.css         # Maps the tokens onto Starlight's theme
@@ -122,16 +130,26 @@ export const prerender = false;
 
 It gets the site sidebar automatically. Everything else stays prerendered.
 
-A governance page also adds its route to `routeRules` in `astro.config.mjs` if it is new, and calls `cachePage()` from `src/cache.ts` with its live collection results (and, on a proposal page, the proposal):
+A governance page also adds its route to `routeRules` in `astro.config.mjs` (and to the set `test/cache.test.mjs` expects) if it is new, reads the `status` entry for its data-age line, puts `<DataAge>` first inside every `<StarlightPage>` it renders, and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a proposal page, the proposal):
 
 ```astro
 ---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getLiveEntry } from 'astro:content';
+import DataAge from '../../components/DataAge.astro';
 import { cachePage } from '../../cache.ts';
-const result = await getLiveEntry('proposals', Astro.params.slug);
-cachePage(Astro.cache, [result], result.entry?.data);
+import { STATUS_ID } from '../../loaders/governance.ts';
+export const prerender = false;
+const [result, status] = await Promise.all([getLiveEntry('proposals', Astro.params.slug ?? ''), getLiveEntry('status', STATUS_ID)]);
+cachePage(Astro.cache, [result, status], result.entry?.data);
 ---
+<StarlightPage frontmatter={{ title: 'Proposal' }}>
+	<DataAge status={status} />
+	...
+</StarlightPage>
 ```
+
+Do not import from `@astrojs/starlight/components` (the barrel pulls Expressive Code into the Worker and breaks its build); import `StarlightPage` by its file path as above. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path (`test/repo.test.mjs` checks this).
 
 See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and local `wrangler dev` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
 

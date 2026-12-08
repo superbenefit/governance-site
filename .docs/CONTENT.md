@@ -6,7 +6,7 @@ This guide explains how governance content is organized and managed through the 
 
 The governance documentation content is maintained in a **separate repository**: [superbenefit/governance](https://github.com/superbenefit/governance)
 
-This content is integrated into the site using a **git submodule** located at `src/content/governance/`. This approach maintains a single source of truth for governance content while enabling dynamic page generation through Astro content loaders.
+This content is integrated into the site using a **git submodule** located at `src/content/governance/`. This approach maintains a single source of truth for governance content while Starlight prerenders one page per file at build time.
 
 ## Content Structure
 
@@ -231,7 +231,7 @@ git commit -m "Switch governance submodule back to main"
 
 ## Further Reading
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md#content-loader-architecture) - How content loading works
+- [ARCHITECTURE.md](./ARCHITECTURE.md#content) - How content becomes pages
 - [DEVELOPMENT.md](./DEVELOPMENT.md#project-structure) - Project structure overview
 - [Git Submodules Documentation](https://git-scm.com/book/en/v2/Git-Tools-Submodules)
 - [Governance Repository](https://github.com/superbenefit/governance)

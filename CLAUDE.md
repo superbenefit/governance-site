@@ -63,15 +63,15 @@ governance-site/
 │   ├── content/
 │   │   ├── governance/       # Git submodule (governance repo) - never edit here
 │   │   └── docs -> governance  # Symlink read by Starlight's docs collection
-│   ├── components/           # DataAge, DataUnavailable, EvidenceLinks
-│   ├── governance/           # Pure functions behind the pages: age, describe, links,
+│   ├── components/           # DataUnavailable, EvidenceLinks
+│   ├── governance/           # Pure functions behind the pages: describe, links,
 │   │                         #   members, proposal, proposals
 │   ├── loaders/governance.ts # The live loader: the only code that knows the server
 │   ├── pages/                # On-demand routes: governance/, proposals/, members/
 │   ├── styles/               # Design tokens and Starlight theme mapping
 │   ├── cache.ts              # cachePage(): route caching
 │   ├── content.config.ts     # Starlight's docs collection (agreements, policies)
-│   ├── live.config.ts        # Live collections: bodies, proposals, members, activities, status
+│   ├── live.config.ts        # Live collections: bodies, proposals, members, activities
 │   └── sidebar.mjs           # The fixed sidebar
 ├── test/                     # node:test suites and fixtures
 ├── types/                    # Generated API types, cloudflare:workers declaration
@@ -86,10 +86,10 @@ governance-site/
 See [.docs/ARCHITECTURE.md](.docs/ARCHITECTURE.md) for the full picture. In short:
 
 - **Content:** Starlight's `docs` collection reads `index.md`, `agreements/` and `policies/` from the submodule through the `src/content/docs` symlink. Those pages are prerendered.
-- **Live collections** (`src/live.config.ts`): `bodies`, `proposals`, `members`, `activities` and `status`, all backed by `src/loaders/governance.ts`. The loader is the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/v1/` path (`test/repo.test.mjs` enforces this). Pages call `getLiveCollection` / `getLiveEntry`; errors come back as `error` (`GovernanceError` for "data unavailable", `LiveEntryNotFoundError` for a 404).
-- **Pages:** each governance route sets `export const prerender = false` and renders inside `<StarlightPage>` (imported from `@astrojs/starlight/components/StarlightPage.astro`, never from the `@astrojs/starlight/components` barrel, which breaks the Worker build). Every one shows `<DataAge>` first and calls `cachePage(Astro.cache, results)` from `src/cache.ts` with every live result it rendered from, including `status`.
-- **Caching:** Astro route caching with the Cloudflare provider; `routeRules` give every governance route `{ maxAge: 300, swr: 600 }`, the same for every page; errors are never cached.
-- **Data age:** every governance page shows "Data as of block N, time" from the `status` entry and a warning when `synced_at` is over 2 hours old or `last_error` is set (`src/governance/age.ts`).
+- **Live collections** (`src/live.config.ts`): `bodies`, `proposals`, `members` and `activities`, all backed by `src/loaders/governance.ts`. The loader is the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/v1/` path (`test/repo.test.mjs` enforces this). Pages call `getLiveCollection` / `getLiveEntry`; errors come back as `error` (`GovernanceError` for "data unavailable", `LiveEntryNotFoundError` for a 404).
+- **Pages:** each governance route sets `export const prerender = false` and renders inside `<StarlightPage>` (imported from `@astrojs/starlight/components/StarlightPage.astro`, never from the `@astrojs/starlight/components` barrel, which breaks the Worker build). Every one calls `cachePage()` from `src/cache.ts` with every live result it rendered from.
+- **Caching:** Astro route caching with the Cloudflare provider; `routeRules` give every governance route `{ maxAge: 43200 }` (12 hours, the server's cadence); archived and legacy proposal pages are cached for 30 days; errors are never cached.
+- **No live data:** the server collects every 12 hours. Open proposals show their basic info, who can vote and a link to Aragon; finished proposals are served from the server's archive.
 - **Navigation:** the fixed sidebar in `src/sidebar.mjs`: Governance, Proposals, Members, Agreements, Policies.
 - **No JavaScript:** every page's content is in its HTML.
 
@@ -139,7 +139,7 @@ Edit `src/sidebar.mjs`. `test/helpers.mjs` holds the expected sidebar.
 Comprehensive documentation is organized in the [.docs](.docs/) directory:
 
 - **[DEVELOPMENT.md](.docs/DEVELOPMENT.md)** - Development setup, commands, local governance data, common tasks, troubleshooting
-- **[ARCHITECTURE.md](.docs/ARCHITECTURE.md)** - Rendering mode, live collections, pages, data age, caching, Worker, checks
+- **[ARCHITECTURE.md](.docs/ARCHITECTURE.md)** - Rendering mode, live collections, pages, caching, Worker, checks
 - **[CONTENT.md](.docs/CONTENT.md)** - Content structure, git submodule workflow, schema, troubleshooting
 - **[System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)** (in governance-server `docs/PLAN.md`) - Requirements and design for the governance site rebuild and its backend
 - **[research/](.docs/research/)** - Aragon tooling research and `sb.dao.eth` on-chain structure

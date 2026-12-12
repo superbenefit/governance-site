@@ -46,7 +46,7 @@ function membersWithVariants() {
 	return doc;
 }
 
-const DOCUMENTS = { '/v1/members': membersWithVariants(), '/v1/activity': fixture('activity'), '/v1/bodies': fixture('bodies') };
+const DOCUMENTS = { '/api/v1/members': membersWithVariants(), '/api/v1/activity': fixture('activity'), '/api/v1/bodies': fixture('bodies') };
 env.GOVERNANCE = {
 	async fetch(request) {
 		const doc = DOCUMENTS[new URL(request.url).pathname];

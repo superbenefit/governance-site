@@ -31,7 +31,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` 
 - `src/content/governance/`: the submodule. Never edit it here; change the governance repository and update the submodule reference.
 - `src/content/docs`: a symlink to `governance`, read by Starlight's docs collection (`src/content.config.ts`).
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
-- `src/loaders/governance.ts`: the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/v1/` path (`test/loader.test.mjs` enforces this).
+- `src/loaders/governance.ts`: the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path (`test/loader.test.mjs` enforces this).
 - `src/governance/`: pure TypeScript behind the pages (Node tests import these files directly).
 - `src/pages/`: the on-demand routes, each with `export const prerender = false`.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered.
@@ -51,6 +51,6 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` 
 ## Deploy
 
 - Workers Builds deploys the site when a change merges to the production branch (`main`): build command `npx cf build`, deploy command `npx cf deploy --prebuilt`. Never run `cf deploy` or upload versions by hand.
-- Domains and routes are set by a person in the Cloudflare dashboard, not in config. `cloudflare.config.ts` still commits an `accountId` and a custom domain; don't add more.
+- Domains and routes are set by a person in the Cloudflare dashboard, not in config. `cloudflare.config.ts` commits no account ID and no domain: Workers Builds supplies the account, and locally `CLOUDFLARE_ACCOUNT_ID` does. The site holds governance.superbenefit.org as a custom domain, and the server Worker answers governance.superbenefit.org/api/* through a route.
 - `bindings.text()` holds non-secret values only. Secrets are declared with `bindings.secret()` and set as Worker secrets.
 - The Worker's only binding besides `ASSETS` is `GOVERNANCE`, a service binding to the `governance-server` Worker. `GOVERNANCE_URL` is declared only in `development` mode (`astro dev`).

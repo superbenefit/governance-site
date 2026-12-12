@@ -5,8 +5,8 @@
 // documents in test/fixtures/governance/. Those were captured from the
 // governance server's own handlers: its test setup (test/compliance.test.ts in
 // superbenefit/governance-server) rebuilds D1 from the real chain history and
-// IPFS fixtures, and the responses of /v1/bodies, /v1/proposals, /v1/members,
-// /v1/activity, /v1/proposals/GCP-1, /v1/proposals/1-L and an unknown slug
+// IPFS fixtures, and the responses of /api/v1/bodies, /api/v1/proposals, /api/v1/members,
+// /api/v1/activity, /api/v1/proposals/GCP-1, /api/v1/proposals/1-L and an unknown slug
 // (error-404.json) were saved as served. The four Admin proposals are archived
 // (EXECUTED, with their activities); GCP-1 is OPEN, so it has no tally and no
 // activities.
@@ -30,16 +30,16 @@ const getLiveEntry = createGetLiveEntry({ liveCollections: collections });
 
 const fixture = (name) => JSON.parse(readFileSync(join(root, 'test', 'fixtures', 'governance', `${name}.json`), 'utf8'));
 const DOCUMENTS = {
-	'/v1/bodies': fixture('bodies'),
-	'/v1/proposals': fixture('proposals'),
-	'/v1/members': fixture('members'),
-	'/v1/activity': fixture('activity'),
-	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
-	'/v1/proposals/1-L': fixture('proposals_1-L'),
+	'/api/v1/bodies': fixture('bodies'),
+	'/api/v1/proposals': fixture('proposals'),
+	'/api/v1/members': fixture('members'),
+	'/api/v1/activity': fixture('activity'),
+	'/api/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
+	'/api/v1/proposals/1-L': fixture('proposals_1-L'),
 };
 const NOT_FOUND = fixture('error-404');
-const GCP_ID = DOCUMENTS['/v1/bodies'].bodies.find((b) => b.slug === 'GCP').id;
-const SBP_ID = DOCUMENTS['/v1/bodies'].bodies.find((b) => b.slug === 'SBP').id;
+const GCP_ID = DOCUMENTS['/api/v1/bodies'].bodies.find((b) => b.slug === 'GCP').id;
+const SBP_ID = DOCUMENTS['/api/v1/bodies'].bodies.find((b) => b.slug === 'SBP').id;
 
 /** @type {Request[]} */
 let requests = [];
@@ -69,7 +69,7 @@ beforeEach(() => {
 
 /** The real proposals document with GCP-1 copied into proposals that differ in one field each. */
 function variants() {
-	const doc = structuredClone(DOCUMENTS['/v1/proposals']);
+	const doc = structuredClone(DOCUMENTS['/api/v1/proposals']);
 	const gcp1 = doc.proposals.find((p) => p.slug === 'GCP-1');
 	const variant = (slug, fields) => ({ ...structuredClone(gcp1), slug, ...fields });
 	doc.proposals.push(
@@ -80,7 +80,7 @@ function variants() {
 		variant('GCP-6', { status: 'open', 'proposal-type': 'treasury/grant' }),
 		variant('SBP-1', { body: SBP_ID, status: 'OPEN', 'proposal-type': 'treasury/grant' }),
 	);
-	return { ...DOCUMENTS, '/v1/proposals': JSON.parse(JSON.stringify(doc)) };
+	return { ...DOCUMENTS, '/api/v1/proposals': JSON.parse(JSON.stringify(doc)) };
 }
 
 describe('getLiveCollection', () => {
@@ -88,7 +88,7 @@ describe('getLiveCollection', () => {
 		env.GOVERNANCE = binding(variants());
 		const all = await getLiveCollection('proposals');
 		assert.equal(all.error, undefined);
-		assert.equal(all.entries.length, DOCUMENTS['/v1/proposals'].proposals.length + 6);
+		assert.equal(all.entries.length, DOCUMENTS['/api/v1/proposals'].proposals.length + 6);
 
 		const result = await getLiveCollection('proposals', { body: 'gcp', status: 'OPEN', type: 'treasury/grant' });
 		assert.equal(result.error, undefined);
@@ -99,7 +99,7 @@ describe('getLiveCollection', () => {
 			assert.equal(entry.data['proposal-type'], 'treasury/grant');
 		}
 		// The whole document is fetched once per call and filtered in the loader.
-		assert.deepEqual(paths(), ['/v1/proposals', '/v1/proposals']);
+		assert.deepEqual(paths(), ['/api/v1/proposals', '/api/v1/proposals']);
 	});
 
 	test('filters the real proposals document by body, status and source', async () => {
@@ -181,13 +181,13 @@ describe('getLiveCollection', () => {
 });
 
 describe('getLiveEntry', () => {
-	test("('proposals', 'GCP-1') requests /v1/proposals/GCP-1", async () => {
+	test("('proposals', 'GCP-1') requests /api/v1/proposals/GCP-1", async () => {
 		const result = await getLiveEntry('proposals', 'GCP-1');
 		assert.equal(result.error, undefined);
-		assert.deepEqual(paths(), ['/v1/proposals/GCP-1']);
+		assert.deepEqual(paths(), ['/api/v1/proposals/GCP-1']);
 		assert.equal(requests[0].method, 'GET');
 		assert.equal(result.entry.id, 'GCP-1');
-		const detail = DOCUMENTS['/v1/proposals/GCP-1'];
+		const detail = DOCUMENTS['/api/v1/proposals/GCP-1'];
 		assert.equal(result.entry.data.description, detail.description);
 		assert.deepEqual(result.entry.data.actions, detail.actions);
 		assert.equal(result.entry.data.status, 'OPEN');
@@ -205,12 +205,12 @@ describe('getLiveEntry', () => {
 	test('a legacy proposal is read from its own detail route', async () => {
 		const { entry } = await getLiveEntry('proposals', '1-L');
 		assert.equal(entry.data.source, 'snapshot');
-		assert.deepEqual(paths(), ['/v1/proposals/1-L']);
+		assert.deepEqual(paths(), ['/api/v1/proposals/1-L']);
 	});
 
 	test('an unknown slug returns an error distinguishable as not found', async () => {
 		const result = await getLiveEntry('proposals', 'GCP-999');
-		assert.deepEqual(paths(), ['/v1/proposals/GCP-999']);
+		assert.deepEqual(paths(), ['/api/v1/proposals/GCP-999']);
 		assert.ok(LiveEntryNotFoundError.is(result.error));
 		assert.equal(result.error.name, 'LiveEntryNotFoundError');
 		assert.equal(GovernanceError.is(result.error), false);
@@ -233,9 +233,9 @@ describe('getLiveEntry', () => {
 		assert.equal(body.entry.id, 'gcp');
 		assert.ok(body.cacheHint.tags.includes('body:gcp'));
 		assert.equal((await getLiveEntry('bodies', GCP_ID)).entry.id, 'gcp');
-		assert.deepEqual(paths(), ['/v1/bodies', '/v1/bodies']);
+		assert.deepEqual(paths(), ['/api/v1/bodies', '/api/v1/bodies']);
 
-		const first = DOCUMENTS['/v1/members'].members[0];
+		const first = DOCUMENTS['/api/v1/members'].members[0];
 		const member = await getLiveEntry('members', first.address.toLowerCase());
 		assert.equal(member.entry.id, first.address);
 		assert.deepEqual(member.entry.data, first);
@@ -243,7 +243,7 @@ describe('getLiveEntry', () => {
 		assert.ok(LiveEntryNotFoundError.is((await getLiveEntry('members', '0x0000000000000000000000000000000000000001')).error));
 		assert.ok(LiveEntryNotFoundError.is((await getLiveEntry('bodies', 'nobody')).error));
 
-		const activity = DOCUMENTS['/v1/activity'].activities[0];
+		const activity = DOCUMENTS['/api/v1/activity'].activities[0];
 		assert.deepEqual((await getLiveEntry('activities', activity.id)).entry.data, activity);
 	});
 
@@ -259,20 +259,20 @@ describe('server access', () => {
 		const urls = [];
 		globalThis.fetch = async (input) => {
 			urls.push(input instanceof Request ? input.url : String(input));
-			return json(DOCUMENTS['/v1/bodies']);
+			return json(DOCUMENTS['/api/v1/bodies']);
 		};
 		try {
 			env.GOVERNANCE_URL = 'http://127.0.0.1:8787';
 			const result = await getLiveEntry('bodies', 'gcp');
 			assert.equal(result.error, undefined);
-			assert.deepEqual(urls, ['http://127.0.0.1:8787/v1/bodies']);
+			assert.deepEqual(urls, ['http://127.0.0.1:8787/api/v1/bodies']);
 			assert.deepEqual(requests, [], 'the binding is not used');
 		} finally {
 			globalThis.fetch = original;
 		}
 	});
 
-	test('src/ names GOVERNANCE, GOVERNANCE_URL and /v1/ only in src/loaders/governance.ts', () => {
+	test('src/ names GOVERNANCE, GOVERNANCE_URL and /api/v1/ only in src/loaders/governance.ts', () => {
 		const src = join(root, 'src');
 		// The governance submodule (and its docs symlink) is content, not site code.
 		const content = [join(src, 'content', 'governance'), join(src, 'content', 'docs')];
@@ -289,10 +289,10 @@ describe('server access', () => {
 			return out;
 		}
 		const hits = files(src)
-			.filter((f) => /GOVERNANCE|\/v1\//.test(readFileSync(f, 'utf8')))
+			.filter((f) => /GOVERNANCE|\/api\/v1\//.test(readFileSync(f, 'utf8')))
 			.map((f) => relative(root, f).split(sep).join('/'));
 		assert.deepEqual(hits, ['src/loaders/governance.ts']);
 		const loader = readFileSync(join(src, 'loaders', 'governance.ts'), 'utf8');
-		for (const needle of ['GOVERNANCE', 'GOVERNANCE_URL', '/v1/']) assert.ok(loader.includes(needle), needle);
+		for (const needle of ['GOVERNANCE', 'GOVERNANCE_URL', '/api/v1/']) assert.ok(loader.includes(needle), needle);
 	});
 });

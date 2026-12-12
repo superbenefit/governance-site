@@ -2,7 +2,7 @@
 // document. Do not edit by hand: regenerate it when the API changes.
 
 export interface paths {
-    "/v1/dao": {
+    "/api/v1/dao": {
         parameters: {
             query?: never;
             header?: never;
@@ -47,7 +47,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/members": {
+    "/api/v1/members": {
         parameters: {
             query?: never;
             header?: never;
@@ -92,7 +92,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/proposals": {
+    "/api/v1/proposals": {
         parameters: {
             query?: never;
             header?: never;
@@ -137,7 +137,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/proposals/{slug}": {
+    "/api/v1/proposals/{slug}": {
         parameters: {
             query?: never;
             header?: never;
@@ -194,7 +194,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/activity": {
+    "/api/v1/activity": {
         parameters: {
             query?: never;
             header?: never;
@@ -239,7 +239,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/governance.md": {
+    "/api/v1/governance.md": {
         parameters: {
             query?: never;
             header?: never;
@@ -284,7 +284,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/contracts": {
+    "/api/v1/contracts": {
         parameters: {
             query?: never;
             header?: never;
@@ -329,7 +329,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/bodies": {
+    "/api/v1/bodies": {
         parameters: {
             query?: never;
             header?: never;
@@ -374,7 +374,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/status": {
+    "/api/v1/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -419,7 +419,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/openapi.json": {
+    "/api/v1/openapi.json": {
         parameters: {
             query?: never;
             header?: never;
@@ -526,7 +526,7 @@ export interface components {
             memberships: components["schemas"]["Membership"][];
         };
         Membership: {
-            /** @description CAIP-10 id of the body (plugin), as in /v1/bodies. */
+            /** @description CAIP-10 id of the body (plugin), as in /api/v1/bodies. */
             body: string;
             /**
              * @description admin, signer or holder.
@@ -580,7 +580,7 @@ export interface components {
              * @example GCP-1
              */
             slug: string;
-            /** @description CAIP-10 id of the plugin, as in /v1/bodies; omitted for a legacy proposal. */
+            /** @description CAIP-10 id of the plugin, as in /api/v1/bodies; omitted for a legacy proposal. */
             body?: string;
             /**
              * @description aragon (on chain) or snapshot (legacy, off chain).
@@ -659,7 +659,7 @@ export interface components {
              * @example GCP-1
              */
             slug: string;
-            /** @description CAIP-10 id of the plugin, as in /v1/bodies; omitted for a legacy proposal. */
+            /** @description CAIP-10 id of the plugin, as in /api/v1/bodies; omitted for a legacy proposal. */
             body?: string;
             /**
              * @description aragon (on chain) or snapshot (legacy, off chain).
@@ -727,7 +727,7 @@ export interface components {
             proposal: {
                 /** @enum {string} */
                 type: "proposal";
-                /** @description The proposal's DAOIP-2 id, as in /v1/proposals. */
+                /** @description The proposal's DAOIP-2 id, as in /api/v1/proposals. */
                 id: string;
                 /**
                  * @description Extension: the proposal's slug.

@@ -9,7 +9,7 @@ import { sidebar } from './src/sidebar.mjs';
 // and routes that set `export const prerender = false` render on request in
 // the Worker built by the Cloudflare adapter.
 export default defineConfig({
-	site: 'https://governance.superbenefit.dev',
+	site: 'https://governance.superbenefit.org',
 	// The site has no images to transform, so no Cloudflare Images binding.
 	adapter: cloudflare({ imageService: 'passthrough' }),
 	// No sessions: the adapter then provisions no KV namespace.

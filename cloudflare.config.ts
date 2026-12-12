@@ -1,7 +1,6 @@
 import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig(({ mode }) => ({
-	accountId: 'c36c9a59f6251430c514f4fff55c3f4a',
 	worker: {
 		name: 'governance-site',
 		compatibilityDate: '2026-12-01',
@@ -10,7 +9,6 @@ export default defineConfig(({ mode }) => ({
 		observability: {
 			enabled: true,
 		},
-		domains: ['governance.superbenefit.dev'],
 		env: {
 			ASSETS: bindings.assets(),
 			// The governance server's API (docs/PLAN.md §2, §7). Called with fetch,

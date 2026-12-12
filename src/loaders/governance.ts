@@ -10,7 +10,7 @@
  *
  * - `loadCollection` fetches the whole document (DAOIP-2 has no paging) and
  *   filters it here.
- * - `loadEntry` fetches `/v1/proposals/{slug}` for a proposal and picks a
+ * - `loadEntry` fetches `/api/v1/proposals/{slug}` for a proposal and picks a
  *   body, member or activity from its document.
  * - Every entry carries a `cacheHint` with tags such as `proposals` and
  *   `proposal:GCP-1`.
@@ -115,10 +115,10 @@ export class GovernanceError extends Error {
 
 /**
  * The server's daoURI, its DAOIP-2 entry document, for other tools: the
- * server's public origin (its `PUBLIC_URL`) and `/v1/dao`. /governance links
+ * server's public origin (its `PUBLIC_URL`) and `/api/v1/dao`. /governance links
  * to it. A link, not a request: the site reads the server through the binding.
  */
-export const DAO_URI = 'https://governance-server.superbenefit.dev/v1/dao';
+export const DAO_URI = 'https://governance.superbenefit.org/api/v1/dao';
 
 /**
  * Host of requests through the service binding. A service binding ignores
@@ -271,14 +271,14 @@ function collectionOf<T extends Record<string, unknown>>(tag: GovernanceCollecti
 
 /** The API path of a proposal's detail document. */
 function proposalPath(slug: string): string {
-	return `/v1/proposals/${encodeURIComponent(slug)}`;
+	return `/api/v1/proposals/${encodeURIComponent(slug)}`;
 }
 
 const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> } = {
 	bodies: {
 		async loadCollection({ filter }) {
 			try {
-				const doc = await document<BodiesDocument>('/v1/bodies');
+				const doc = await document<BodiesDocument>('/api/v1/bodies');
 				const bodies = list(doc.bodies, 'bodies').filter((b) => !filter?.kind || b.kind === filter.kind);
 				return collectionOf('bodies', bodies.map(bodyEntry));
 			} catch (cause) {
@@ -287,7 +287,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 		},
 		async loadEntry({ filter }) {
 			try {
-				const doc = await document<BodiesDocument>('/v1/bodies');
+				const doc = await document<BodiesDocument>('/api/v1/bodies');
 				const body = list(doc.bodies, 'bodies').find((b) => matchesBody(b, filter.id));
 				return body && bodyEntry(body);
 			} catch (cause) {
@@ -298,7 +298,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 	proposals: {
 		async loadCollection({ filter }) {
 			try {
-				const doc = await document<ProposalsDocument>('/v1/proposals');
+				const doc = await document<ProposalsDocument>('/api/v1/proposals');
 				const proposals = list(doc.proposals, 'proposals').filter((p) => !filter || matchesProposal(p, filter));
 				return collectionOf('proposals', proposals.map(proposalEntry));
 			} catch (cause) {
@@ -319,7 +319,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 	members: {
 		async loadCollection({ filter }) {
 			try {
-				const doc = await document<MembersDocument>('/v1/members');
+				const doc = await document<MembersDocument>('/api/v1/members');
 				const members = list(doc.members, 'members').filter((m) => !filter || matchesMember(m, filter));
 				return collectionOf('members', members.map(memberEntry));
 			} catch (cause) {
@@ -328,7 +328,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 		},
 		async loadEntry({ filter }) {
 			try {
-				const doc = await document<MembersDocument>('/v1/members');
+				const doc = await document<MembersDocument>('/api/v1/members');
 				const member = list(doc.members, 'members').find((m) => sameAccount(m.id, filter.id));
 				return member && memberEntry(member);
 			} catch (cause) {
@@ -339,7 +339,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 	activities: {
 		async loadCollection({ filter }) {
 			try {
-				const doc = await document<ActivityDocument>('/v1/activity');
+				const doc = await document<ActivityDocument>('/api/v1/activity');
 				const activities = list(doc.activities, 'activities').filter((a) => !filter || matchesActivity(a, filter));
 				return collectionOf('activities', activities.map(activityEntry));
 			} catch (cause) {
@@ -348,7 +348,7 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 		},
 		async loadEntry({ filter }) {
 			try {
-				const doc = await document<ActivityDocument>('/v1/activity');
+				const doc = await document<ActivityDocument>('/api/v1/activity');
 				const activity = list(doc.activities, 'activities').find((a) => a.id === filter.id);
 				return activity && activityEntry(activity);
 			} catch (cause) {

@@ -11,7 +11,7 @@
 // (EXECUTED, with their activities); GCP-1 is OPEN, so it has no tally and no
 // activities.
 import assert from 'node:assert/strict';
-import { lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { join, relative, sep } from 'node:path';
 import { beforeEach, describe, test } from 'node:test';
@@ -274,15 +274,11 @@ describe('server access', () => {
 
 	test('src/ names GOVERNANCE, GOVERNANCE_URL and /api/v1/ only in src/loaders/governance.ts', () => {
 		const src = join(root, 'src');
-		// The governance submodule (and its docs symlink) is content, not site code.
-		const content = [join(src, 'content', 'governance'), join(src, 'content', 'docs')];
 		/** @param {string} dir */
 		function files(dir) {
 			const out = [];
 			for (const name of readdirSync(dir)) {
 				const path = join(dir, name);
-				if (content.includes(path)) continue;
-				if (lstatSync(path).isSymbolicLink()) continue;
 				if (statSync(path).isDirectory()) out.push(...files(path));
 				else out.push(path);
 			}

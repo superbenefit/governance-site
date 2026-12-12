@@ -6,20 +6,14 @@ Day-to-day development for the SuperBenefit Governance Site.
 
 - **Node.js** 26.15.0 (pinned in `.node-version`; Astro 7 needs 22.23.4 or newer)
 - **npm**
-- **Git** with submodule support
+- **Git**
 
 ## Installation
 
 ```bash
-git clone --recurse-submodules https://github.com/superbenefit/governance-site.git
+git clone https://github.com/superbenefit/governance-site.git
 cd governance-site
 npm install
-```
-
-If you cloned without submodules:
-
-```bash
-git submodule update --init
 ```
 
 ## Commands
@@ -35,6 +29,8 @@ git submodule update --init
 | `npm run api:types` | Regenerate `types/governance-api.d.ts` from the server's `/api/v1/openapi.json` |
 
 CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
+
+`dev`, `check`, `build` and `npm test` read the governance documents from the governance server: `https://governance.superbenefit.org/api/v1/documents`, or `GOVERNANCE_URL` when it is set in the shell. They fail when the server can't be reached. `GOVERNANCE_URL` in `.dev.vars` only points the on-demand routes at a local server in `astro dev`; set it in the shell as well to read the documents from there.
 
 ### Running the built Worker
 
@@ -68,12 +64,9 @@ The server's committed `openapi.json` is byte-identical to what it serves at `/a
 ```
 governance-site/
 ├── .docs/                     # Technical documentation
-├── .github/workflows/         # CI and the submodule update workflow
+├── .github/workflows/         # CI
 ├── public/                    # Static assets (favicon)
 ├── src/
-│   ├── content/
-│   │   ├── governance/        # Git submodule (governance repo) - never edit here
-│   │   └── docs -> governance # Symlink: Starlight's docs directory
 │   ├── components/            # DataUnavailable, EvidenceLinks, Head (fonts)
 │   ├── governance/            # Pure functions behind the governance pages:
 │   │                          #   describe.ts (bodies, plain language),
@@ -104,13 +97,7 @@ governance-site/
 
 ### Updating governance content
 
-See [CONTENT.md](./CONTENT.md).
-
-```bash
-git submodule update --remote src/content/governance
-git add src/content/governance
-git commit -m "chore: Update governance submodule"
-```
+Change the [governance repository](https://github.com/superbenefit/governance). The governance server loads the change and starts a site build; nothing is needed here. See [CONTENT.md](./CONTENT.md).
 
 ### Adding an on-demand page
 
@@ -148,11 +135,11 @@ See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and
 
 ### Navigation
 
-The sidebar is fixed in `src/sidebar.mjs`: Governance, Proposals, Members, Agreements, Policies. Agreements and Policies list their pages automatically from the submodule.
+The sidebar is fixed in `src/sidebar.mjs`: Governance, Proposals, Members, Agreements, Policies. Agreements and Policies list their pages automatically from the governance documents.
 
 ## Troubleshooting
 
-- **Submodule empty:** `git submodule update --init`
+- **Build fails reading the documents:** check that the server answers `/api/v1/documents` at `GOVERNANCE_URL` (or `https://governance.superbenefit.org`) and lists documents
 - **Port in use:** `npm run dev -- --port 3000`
 - **Stale build:** `rm -rf .astro dist && npm run build`
 

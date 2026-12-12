@@ -2,7 +2,7 @@
 
 SuperBenefit DAO's governance site: Astro 7 and Starlight, built as a Cloudflare Worker with `@astrojs/cloudflare`.
 
-- Agreements and policies come from the [governance](https://github.com/superbenefit/governance) repository, a git submodule at `src/content/governance`, and are prerendered.
+- Agreements and policies come from the [governance](https://github.com/superbenefit/governance) repository. The governance server loads them on every push and serves them at `/api/v1/documents`; the build reads them from there and prerenders them. When they change, the server starts a site build through its Workers Builds deploy hook.
 - `/governance`, `/proposals`, `/members` and their detail pages render on request in the Worker. They read the [governance server](https://github.com/superbenefit/governance-server)'s DAOIP-2 API through Astro live collections.
 
 ## Stack
@@ -15,7 +15,6 @@ SuperBenefit DAO's governance site: Astro 7 and Starlight, built as a Cloudflare
 ## Commands
 
 ```bash
-git submodule update --init   # the build needs the governance content
 npm ci
 npm run dev        # dev server at localhost:4321
 npm run check      # astro check
@@ -26,20 +25,21 @@ npm run api:types  # regenerate types/governance-api.d.ts from the server's Open
 
 CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
 
+`npm run check`, `npm run build` and `npm test` read the governance documents from `https://governance.superbenefit.org/api/v1/documents`, or from `GOVERNANCE_URL` when it is set in the shell (for a local server: `GOVERNANCE_URL=http://localhost:8787 npm run build`). They fail when the server can't be reached.
+
 ## Layout
 
-- `src/content/governance/`: the submodule. Never edit it here; change the governance repository and update the submodule reference.
-- `src/content/docs`: a symlink to `governance`, read by Starlight's docs collection (`src/content.config.ts`).
+- `src/content.config.ts`: Starlight's `docs` collection and `rootDocs` (code of conduct, contributing guide), both filled by `documentsLoader` from the server. Change a document in the governance repository, never here.
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
-- `src/loaders/governance.ts`: the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path (`test/loader.test.mjs` enforces this).
+- `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path (`test/loader.test.mjs` enforces this).
 - `src/governance/`: pure TypeScript behind the pages (Node tests import these files directly).
 - `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered `/code-of-conduct` and `/contributing` pages.
-- `src/plugins/governance-links.mjs`: a Sätteri Markdown plugin that points links between governance files at site pages, or at GitHub for files the site doesn't publish.
+- `src/plugins/governance-links.mjs`: a Sätteri Markdown plugin that points links between governance documents at site pages, or at GitHub for files the server doesn't publish.
 - `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered.
 - `src/sidebar.mjs`: the fixed sidebar (`test/helpers.mjs` holds the expected one).
 - `src/styles/`: design tokens and the Starlight theme mapping.
-- `test/`: node:test suites; `test/fixtures/governance/` holds server responses for the loader and Worker tests.
+- `test/`: node:test suites; `test/fixtures/governance/` holds server responses for the loader, documents and Worker tests.
 - `types/`: generated API types and the `cloudflare:workers` declaration.
 - `.docs/`: ARCHITECTURE.md, CONTENT.md, DEVELOPMENT.md and research notes.
 

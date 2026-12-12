@@ -13,7 +13,7 @@ import { createServer as createHttpServer } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { Miniflare } from 'miniflare';
-import { SIDEBAR, assertBuilt, client, root, server, topLevelSidebarLabels, workerConfigPath } from './helpers.mjs';
+import { SIDEBAR, assertBuilt, builtDocuments, client, root, server, topLevelSidebarLabels, workerConfigPath } from './helpers.mjs';
 
 /** @type {Miniflare | undefined} */
 let worker;
@@ -845,13 +845,14 @@ test("each of the old site's 16 proposal URLs redirects permanently to its legac
 });
 
 test('/code-of-conduct and /contributing render the governance repository files', async () => {
+	const documents = await builtDocuments();
 	for (const [path, file] of [
 		['/code-of-conduct/', 'CODE_OF_CONDUCT.md'],
 		['/contributing/', 'CONTRIBUTING.md'],
 	]) {
 		const res = await fetch(`${origin}${path}`);
 		assert.equal(res.status, 200, path);
-		const title = readFileSync(join(root, 'src', 'content', 'governance', file), 'utf8').match(/^title:\s*(.+)$/m)?.[1].trim();
+		const title = documents.find((doc) => doc.path === file)?.title;
 		assert.ok(title && text(await res.text()).includes(title), `${path} shows ${title}`);
 	}
 });

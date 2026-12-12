@@ -1,6 +1,6 @@
 // Helpers for the build-output tests. Run `npm run build` before `npm test`.
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
@@ -12,30 +12,22 @@ export const client = join(worker, 'assets');
 export const server = join(worker, 'bundle');
 /** The Worker's config as built: name, compatibility, bindings, cache. */
 export const workerConfigPath = join(worker, 'worker.config.json');
-export const submodule = join(root, 'src', 'content', 'governance');
-
 export function assertBuilt() {
 	if (!existsSync(client) || !existsSync(server) || !existsSync(workerConfigPath)) {
 		throw new Error('.cloudflare/output/ is missing: run `npm run build` before `npm test`.');
 	}
 }
 
-/** Every published Markdown file under `dir` (readme.md files are not published). */
-export function markdownFiles(dir) {
-	const out = [];
-	for (const name of readdirSync(dir)) {
-		const path = join(dir, name);
-		if (statSync(path).isDirectory()) out.push(...markdownFiles(path));
-		else if (name.endsWith('.md') && name.toLowerCase() !== 'readme.md') out.push(path);
-	}
-	return out;
-}
-
-/** The URL path Starlight gives a submodule file, e.g. `agreements/dao/index.md` -> `/agreements/dao/`. */
-export function urlPathFor(file) {
-	const rel = relative(submodule, file).split(sep).join('/').replace(/\.md$/, '');
-	const slug = rel.replace(/(^|\/)index$/, '');
-	return slug ? `/${slug}/` : '/';
+/**
+ * The governance documents the build read: `/api/v1/documents` from the same
+ * origin as the build (GOVERNANCE_URL, else the server's public origin).
+ * @returns {Promise<{ path: string, title: string, body: string }[]>}
+ */
+export async function builtDocuments() {
+	const origin = process.env.GOVERNANCE_URL?.trim() || 'https://governance.superbenefit.org';
+	const response = await fetch(new URL('/api/v1/documents', origin), { headers: { Accept: 'application/json' } });
+	if (!response.ok) throw new Error(`${origin}/api/v1/documents answered ${response.status}`);
+	return (await response.json()).documents;
 }
 
 /** Labels of the top-level sidebar entries, in order, from a Starlight page. */

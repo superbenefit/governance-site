@@ -19,8 +19,7 @@ SuperBenefit DAO embraces "minimum viable coordination"—establishing just enou
 ## Quick Start
 
 ```bash
-# Clone with submodules
-git clone --recurse-submodules https://github.com/superbenefit/governance-site.git
+git clone https://github.com/superbenefit/governance-site.git
 cd governance-site
 
 # Install dependencies
@@ -30,7 +29,7 @@ npm install
 npm run dev
 ```
 
-Visit `http://localhost:4321` to see the site.
+Visit `http://localhost:4321` to see the site. The agreements and policies are read from the governance server at `https://governance.superbenefit.org/api/v1/documents`; set `GOVERNANCE_URL` in your shell to read them from a local server instead.
 
 ```bash
 npm run check   # astro check
@@ -44,7 +43,7 @@ Comprehensive documentation is available in the [.docs](.docs/) directory:
 
 - **[Development Guide](.docs/DEVELOPMENT.md)** - Setup, commands, and common tasks
 - **[Architecture Guide](.docs/ARCHITECTURE.md)** - Technical architecture and design decisions
-- **[Content Guide](.docs/CONTENT.md)** - Managing governance content and submodules
+- **[Content Guide](.docs/CONTENT.md)** - Where the governance content comes from and how it reaches the site
 - **[System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)** - Requirements and design for the site and its server
 
 ## Contributing
@@ -64,12 +63,11 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 - **[Starlight](https://starlight.astro.build/)** - Documentation theme and page layout
 - **[@astrojs/cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)** - Builds the site as a Cloudflare Worker
 - **TypeScript** - Type-safe development
-- **Git Submodules** - Integration with governance repository
 
 ## Architecture Highlights
 
 - **Single Source of Truth** - Governance content lives in separate [governance repository](https://github.com/superbenefit/governance)
-- **Static by default** - Agreements and policies are prerendered from the submodule
+- **Static by default** - Agreements and policies are prerendered from the governance server's documents API, and the site rebuilds when they change
 - **On demand where needed** - Governance routes render in the Worker inside Starlight's layout
 - **Fixed navigation** - Governance, Proposals, Members, Agreements, Policies
 - **Governance data** - Bodies, proposals and members are read through Astro live collections from the governance server, which collects them every 12 hours; pages are cached for 12 hours, archived and legacy proposals for 30 days
@@ -83,17 +81,14 @@ See [Architecture Guide](.docs/ARCHITECTURE.md) for detailed information.
 governance-site/
 ├── .docs/                    # Technical documentation
 ├── src/
-│   ├── content/
-│   │   ├── governance/       # Git submodule (governance repository)
-│   │   └── docs -> governance  # Symlink read by Starlight's docs collection
 │   ├── components/           # DataUnavailable, EvidenceLinks
 │   ├── governance/           # Pure functions behind the governance pages
-│   ├── loaders/governance.ts # The live loader: the only code that knows the server
+│   ├── loaders/governance.ts # The live and documents loaders: the only code that knows the server
 │   ├── pages/                # On-demand routes: governance/, proposals/, members/
 │   ├── styles/               # Design tokens and Starlight theme mapping
 │   ├── sidebar.mjs           # The fixed sidebar
 │   ├── cache.ts              # Route caching for governance pages
-│   ├── content.config.ts     # The docs collection
+│   ├── content.config.ts     # The docs and rootDocs collections
 │   └── live.config.ts        # Live collections: bodies, proposals, members, activities
 ├── test/                     # Unit, loader and Worker tests (npm test)
 ├── types/                    # Generated API types (npm run api:types)

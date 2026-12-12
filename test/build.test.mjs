@@ -7,34 +7,37 @@ import {
 	SIDEBAR,
 	assertBuilt,
 	client,
-	markdownFiles,
+	builtDocuments,
 	root,
 	server,
-	submodule,
 	topLevelSidebarLabels,
-	urlPathFor,
 	workerConfigPath,
 } from './helpers.mjs';
 
+const { urlForGovernanceFile } = await import('../src/plugins/governance-links.mjs');
+
 before(assertBuilt);
 
-const published = [
-	...markdownFiles(join(submodule, 'agreements')),
-	...markdownFiles(join(submodule, 'policies')),
-];
-
-test('the submodule is initialised and has agreements and policies', () => {
-	assert.ok(markdownFiles(join(submodule, 'agreements')).length > 0);
-	assert.ok(markdownFiles(join(submodule, 'policies')).length > 0);
+/** @type {{ path: string, title: string }[]} */
+let documents = [];
+before(async () => {
+	documents = await builtDocuments();
 });
 
-test('every agreement and policy is prerendered to HTML', () => {
-	for (const file of published) {
-		const page = join(client, urlPathFor(file), 'index.html');
-		assert.ok(existsSync(page), `missing ${page} for ${file}`);
-		const title = readFileSync(file, 'utf8').match(/^title:\s*(.+)$/m)?.[1].trim();
-		assert.ok(title, `${file} has a title`);
-		assert.match(readFileSync(page, 'utf8'), new RegExp(`<h1[^>]*>${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h1>`));
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('the server has documents, with agreements, policies and proposal templates', () => {
+	for (const dir of ['agreements/', 'policies/', 'proposals/templates/']) {
+		assert.ok(documents.some((doc) => doc.path.startsWith(dir)), `no ${dir} documents`);
+	}
+});
+
+test('every governance document is prerendered to HTML with its title', () => {
+	for (const doc of documents) {
+		const page = join(client, urlForGovernanceFile(doc.path), 'index.html');
+		assert.ok(existsSync(page), `missing ${page} for ${doc.path}`);
+		assert.match(readFileSync(page, 'utf8'), new RegExp(`<h1[^>]*>${escapeRegExp(escapeHtml(doc.title))}</h1>`), doc.path);
 	}
 });
 
@@ -81,15 +84,6 @@ test('the sidebar shows exactly Governance, Proposals, Members, Agreements, Poli
 	for (const path of ['/', '/agreements/', '/policies/metagovernance/voting-policy/']) {
 		const html = readFileSync(join(client, path, 'index.html'), 'utf8');
 		assert.deepEqual(topLevelSidebarLabels(html), SIDEBAR, path);
-	}
-});
-
-test('every proposal template in the submodule is prerendered to HTML', () => {
-	const dir = join(submodule, 'proposals', 'templates');
-	const templates = existsSync(dir) ? markdownFiles(dir) : [];
-	for (const file of templates) {
-		const page = join(client, urlPathFor(file), 'index.html');
-		assert.ok(existsSync(page), `missing ${page} for ${file}`);
 	}
 });
 

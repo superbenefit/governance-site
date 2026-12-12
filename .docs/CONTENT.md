@@ -34,7 +34,7 @@ For example, `agreements/dao/operating-agreement.md` is published at `/agreement
 
 ## Content Schema
 
-Published files use [Starlight's frontmatter](https://starlight.astro.build/reference/frontmatter/). `title` is required:
+Published files need a `title` in their front matter; `description` is shown under the title and used as the page's meta description:
 
 ```yaml
 ---
@@ -47,10 +47,10 @@ The server refuses a set of documents in which any file has no `title`, and keep
 
 ## How Documents Become Pages
 
-1. **Collections:** `src/content.config.ts` fills Starlight's `docs` collection, and `rootDocs` for the code of conduct and contributing guide, with `documentsLoader` from `src/loaders/governance.ts`.
-2. **Validation:** each document is checked against Starlight's docs schema.
-3. **Prerendering:** Starlight prerenders one page per document.
-4. **Navigation:** the Agreements and Policies sidebar groups list their pages automatically.
+1. **Collections:** `src/content.config.ts` fills the `docs` collection, and `rootDocs` for the code of conduct and contributing guide, with `documentsLoader` from `src/loaders/governance.ts`.
+2. **Validation:** each document must have a `title`; `description` is optional.
+3. **Prerendering:** `src/pages/[...slug].astro` prerenders one page per document with `src/components/DocPage.astro`, except the repository's root `index.md` and `policies/index.md`, whose places are taken by the site's overview and `/policies/` index.
+4. **Navigation:** each document appears in its body's sidebar group and on its body's page, and every document is listed on `/policies/`. Which folder belongs to which body is set in `src/site/docs.ts`.
 5. **Links:** links between documents, written for GitHub (`../voting-policy.md`), are pointed at the site's pages by `src/plugins/governance-links.mjs`. A link to a file the server doesn't publish goes to that file on GitHub.
 
 ## Working with Different Content

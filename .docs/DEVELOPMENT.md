@@ -34,7 +34,7 @@ npm install
 ```bash
 npm run build
 npm run preview
-curl http://localhost:4321/governance/
+curl http://localhost:4321/administration/
 ```
 
 `astro preview` runs the Build Output locally in `workerd` and needs no Cloudflare account. Deploys are not part of the development workflow.
@@ -63,27 +63,29 @@ governance-site/
 ├── .docs/                     # Technical documentation
 ├── public/                    # Static assets (favicon)
 ├── src/
-│   ├── components/            # DataUnavailable, EvidenceLinks, Head (fonts)
+│   ├── components/            # Header, Footer, Side, Toc, Mbar, ProposalCard, BodyPage, DocPage and others
+│   ├── layouts/               # Base (header, footer) and Docs (sidebar, page, contents)
 │   ├── governance/            # Pure functions behind the governance pages:
 │   │                          #   describe.ts (bodies, plain language),
 │   │                          #   links.ts (paths, explorer links), members.ts,
-│   │                          #   proposal.ts (one proposal), proposals.ts (list, filters)
+│   │                          #   proposal.ts (one proposal), proposals.ts (titles, order)
+│   ├── site/                  # Page structure: nav.ts (header and sidebar), bodies.ts (the bodies' names),
+│   │                          #   proposals.ts (filters), status.ts, counts.ts, docs.ts, record.ts
 │   ├── loaders/
 │   │   └── governance.ts      # The live loader: the only code that knows the server
-│   ├── pages/                 # On-demand governance routes
-│   │   ├── governance/        # /governance, /governance/[body]
-│   │   ├── proposals/         # /proposals, /proposals/[slug]
-│   │   └── members/           # /members, /members/[address]
+│   ├── pages/                 # index (overview), community, dao, administration, metagovernance,
+│   │                          #   proposals, members, search, policies, [...slug] (documents)
+│   ├── plugins/               # governance-links.mjs (links between documents)
 │   ├── cache.ts               # cachePage(): route caching for governance pages
+│   ├── legacy-redirects.mjs   # Old proposal and body URLs
 │   ├── styles/
-│   │   ├── tokens.css         # SuperBenefit design tokens, copied from design-system
-│   │   └── custom.css         # Maps the tokens onto Starlight's theme
-│   ├── sidebar.mjs            # The fixed sidebar
+│   │   ├── relaunch.css       # SuperBenefit's relaunch design: tokens and components
+│   │   └── governance.css     # Parts only the governance pages need
 │   ├── content.config.ts      # The docs collection
 │   └── live.config.ts         # Live collections: bodies, proposals, members, activities
 ├── scripts/api-types.mjs      # `npm run api:types`
 ├── types/                     # Generated API types and the cloudflare:workers declaration
-├── astro.config.mjs           # Astro, Starlight and adapter config
+├── astro.config.mjs           # Astro and adapter config
 ├── cloudflare.config.ts       # Worker settings (written into the Build Output's worker.config.json)
 └── LICENSE                    # MIT
 ```
@@ -96,41 +98,29 @@ Change the [governance repository](https://github.com/superbenefit/governance). 
 
 ### Adding an on-demand page
 
-Create a page under `src/pages/` with `export const prerender = false` and wrap it in `<StarlightPage>`:
+Create a page under `src/pages/` with `export const prerender = false` and wrap it in the `Docs` layout, which gives it the header, sidebar, footer and mobile section menu. `section` names the sidebar group it belongs to:
 
 ```astro
 ---
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-export const prerender = false;
----
-<StarlightPage frontmatter={{ title: 'Members' }}>...</StarlightPage>
-```
-
-It gets the site sidebar automatically. Everything else stays prerendered.
-
-A governance page also adds its route to `routeRules` in `astro.config.mjs` if it is new, and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a page that never changes, such as an archived or legacy proposal, `true` to cache it for 30 days):
-
-```astro
----
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Docs from '../../layouts/Docs.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 export const prerender = false;
 const bodies = await getLiveCollection('bodies');
 cachePage(Astro.cache, [bodies]);
 ---
-<StarlightPage frontmatter={{ title: 'Bodies' }}>
+<Docs title="Bodies" description="One short sentence." section="Metagovernance">
 	...
-</StarlightPage>
+</Docs>
 ```
 
-Do not import from `@astrojs/starlight/components` (the barrel pulls Expressive Code into the Worker and breaks its build); import `StarlightPage` by its file path as above. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path.
+A governance page also adds its route to `routeRules` in `astro.config.mjs` and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a page that never changes, such as an archived or legacy proposal, `true` to cache it for 30 days). Reuse the layouts, components and `relaunch.css` classes, and check the page at desktop and mobile widths. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path.
 
 See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and `astro preview` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
 
 ### Navigation
 
-The sidebar is fixed in `src/sidebar.mjs`: Governance, Proposals, Members, Agreements, Policies. Agreements and Policies list their pages automatically from the governance documents.
+The header links and the sidebar are fixed in `src/site/nav.ts`. The sidebar groups are Community, DAO, Administration, Rules for every body, Metagovernance and Records; each body's group lists its agreements and policies automatically from the governance documents (`src/site/docs.ts`).
 
 ## Troubleshooting
 

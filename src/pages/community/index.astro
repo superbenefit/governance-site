@@ -11,11 +11,16 @@
  * metadata").
  */
 import BodyPage from '../../components/BodyPage.astro';
+import { cachePage } from '../../cache.ts';
+import { loadBodyPageData } from '../../site/body-data.ts';
 
 export const prerender = false;
+
+const live = await loadBodyPageData();
+cachePage(Astro.cache, live);
 ---
 
-<BodyPage bodyKey="community" kicker="Community governance" description="The SuperBenefit Community decides on SuperBenefit's shared values, culture and wider ecosystem. SPRB holders vote, directly or through a delegate.">
+<BodyPage live={live} bodyKey="community" kicker="Community governance" description="The SuperBenefit Community decides on SuperBenefit's shared values, culture and wider ecosystem. SPRB holders vote, directly or through a delegate.">
 	<Fragment slot="decides">
 		<p>
 			The SuperBenefit Community includes everyone in the SuperBenefit community. It decides on matters that affect the wider ecosystem, SuperBenefit's cultural standards and its shared values, and it shapes the <a href="/agreements/community/">community agreements</a>.

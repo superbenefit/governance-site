@@ -1,14 +1,15 @@
 # AGENTS.md
 
-SuperBenefit DAO's governance site: Astro 7 and Starlight, built as a Cloudflare Worker with `@astrojs/cloudflare`.
+SuperBenefit's governance site (governance.superbenefit.org): plain Astro 7, built as a Cloudflare Worker with `@astrojs/cloudflare`. Its design is SuperBenefit's relaunch design: `src/styles/relaunch.css` holds its tokens and components.
 
-- Agreements and policies come from the [governance](https://github.com/superbenefit/governance) repository. The governance server loads them on every push and serves them at `/api/v1/documents`; the build reads them from there and prerenders them. When they change, the server starts a site build through its Workers Builds deploy hook.
-- `/governance`, `/proposals`, `/members` and their detail pages render on request in the Worker. They read the [governance server](https://github.com/superbenefit/governance-server)'s DAOIP-2 API through Astro live collections.
+- Agreements and policies come from the [governance](https://github.com/superbenefit/governance) repository. The governance server loads them on every push and serves them at `/api/v1/documents`; the build reads them from there and prerenders a page for each, plus `/policies/` (the index of every agreement, policy and template), `/code-of-conduct/` and `/contributing/`. When they change, the server starts a site build through its Workers Builds deploy hook.
+- The overview (`/`), the three governing bodies' pages (`/community/`, `/dao/`, `/administration/`), `/metagovernance/`, `/proposals/`, `/members/`, `/search/` and the proposal and member detail pages render on request in the Worker. They read the [governance server](https://github.com/superbenefit/governance-server)'s DAOIP-2 API through Astro live collections.
+- Each body's page holds everything about that body: what it decides, how it votes, its proposals, its people and its agreements and policies. `/metagovernance/` holds how governance itself works and changes: the amendment process, the on-chain setup and permissions of each body (admins included), the repository rules, the document and metadata standards, and the API. Keep day-to-day governance content out of it.
 
 ## Stack
 
 - Node 26.15.0 (`.node-version`), npm 11.21.3 (`packageManager`)
-- astro 7.5.1, @astrojs/starlight 0.43.3, @astrojs/cloudflare 15.0.0, cf 1.1.0 (the Cloudflare CLI), TypeScript 6.0.3
+- astro 7.5.1, @astrojs/cloudflare 15.0.0, cf 1.1.0 (the Cloudflare CLI), TypeScript 6.0.3
 - Worker config is `cloudflare.config.ts` (read by the adapter and `cf`). There is no Wrangler config and no Wrangler.
 - `astro` and `@astrojs/cloudflare` are pinned to exact versions because the Cloudflare cache provider is experimental. Upgrade them together.
 
@@ -26,22 +27,26 @@ npm run api:types  # regenerate types/governance-api.d.ts from the server's Open
 
 ## Layout
 
-- `src/content.config.ts`: Starlight's `docs` collection and `rootDocs` (code of conduct, contributing guide), both filled by `documentsLoader` from the server. Change a document in the governance repository, never here.
+- `src/content.config.ts`: the `docs` collection and `rootDocs` (code of conduct, contributing guide), both filled by `documentsLoader` from the server. Change a document in the governance repository, never here.
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
 - `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path.
 - `src/governance/`: pure TypeScript behind the pages (Node tests import these files directly).
-- `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered `/code-of-conduct` and `/contributing` pages.
+- `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered document pages (`[...slug].astro`, `/policies/`, `/code-of-conduct/`, `/contributing/`).
+- `src/layouts/`: `Base` (header, footer) and `Docs` (sidebar, page, table of contents, mobile section menu).
+- `src/components/`: the design's components (`Header`, `Footer`, `Side`, `Toc`, `Mbar`, `ProposalCard`, `StatusPill`, `Callout` and others), `BodyPage` (the shared body page) and `DocPage` (a governance document).
+- `src/site/`: pure TypeScript for the page structure: navigation and sidebar (`nav.ts`), the site's names for the bodies (`bodies.ts`), proposal filters, statuses and counts.
 - `src/plugins/governance-links.mjs`: a Sätteri Markdown plugin that points links between governance documents at site pages, or at GitHub for files the server doesn't publish.
-- `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`.
-- `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered.
-- `src/sidebar.mjs`: the fixed sidebar.
-- `src/styles/`: design tokens and the Starlight theme mapping.
+- `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`, and from the old `/governance/` body pages to the new ones.
+- `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered. Call it in the page file, never in a component: a component's frontmatter runs after the response headers are sent, so its caching is lost. The body pages load their data with `loadBodyPageData()` (`src/site/body-data.ts`) for this reason.
+- `src/styles/`: `relaunch.css` (the design's tokens and components) and `governance.css` (the governance pages' own parts).
 - `types/`: generated API types and the `cloudflare:workers` declaration.
 - `.docs/`: ARCHITECTURE.md, CONTENT.md, DEVELOPMENT.md and research notes.
 
 ## Rules
 
-- Import `StarlightPage` from `@astrojs/starlight/components/StarlightPage.astro`, never from the `@astrojs/starlight/components` barrel, which breaks the Worker build.
+- New pages reuse the layouts in `src/layouts/`, the components in `src/components/` and the classes in `relaunch.css`. Check a rendered page at desktop and mobile widths before calling it done.
+- Every fact a page states comes from the governance data or the governance documents. Write copy in plain, direct English.
+- The header navigation and the sidebar groups live in `src/site/nav.ts`.
 - A new governance route goes in `routeRules` in `astro.config.mjs`.
 - Call the governance server with `fetch` over the service binding, never RPC methods: Workers Cache only covers `fetch`.
 - After a server API change, run `npm run api:types`, commit `types/governance-api.d.ts`, and run `npm run check`.

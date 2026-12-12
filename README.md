@@ -109,7 +109,7 @@ governance-site/
 - **Live Site:** [governance.superbenefit.org](https://governance.superbenefit.org)
 - **Governance Repository:** [github.com/superbenefit/governance](https://github.com/superbenefit/governance)
 - **SuperBenefit Website:** [superbenefit.org](https://superbenefit.org)
-- **Discord:** [discord.gg/superbenefit](https://discord.gg/superbenefit)
+- **Discord:** [discord.gg/DMezXT7UAt](https://discord.gg/DMezXT7UAt)
 - **Astro Docs:** [docs.astro.build](https://docs.astro.build)
 - **Starlight Docs:** [starlight.astro.build](https://starlight.astro.build/)
 

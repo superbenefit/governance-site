@@ -22,6 +22,7 @@ import StatusPill from '../../components/StatusPill.astro';
 import NotFound from '../../components/NotFound.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import ExplorerButtons from '../../components/ExplorerButtons.astro';
+import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { isNotFound, kindName, membershipsIn } from '../../governance/describe.ts';
@@ -261,7 +262,15 @@ const toc = legacy
 													</td>
 													<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
 													{hasWeights && <td class="num">{vote.weight}</td>}
-													<td>{formatDate(vote.time)}</td>
+													<td>
+														{formatDate(vote.time)}
+														{vote.evidence && (
+															<>
+																<br />
+																<EvidenceLinks evidence={vote.evidence} />
+															</>
+														)}
+													</td>
 												</tr>
 											))}
 										</tbody>
@@ -324,6 +333,8 @@ const toc = legacy
 								<dd>
 									Transaction <span class="mono">{shortHash(record.evidence.tx)}</span>
 									{record.time !== undefined && `, ${formatDate(record.time)}`}
+									{' '}
+									<EvidenceLinks evidence={record.evidence} />
 								</dd>
 							</div>
 						))}

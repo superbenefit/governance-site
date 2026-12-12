@@ -180,11 +180,21 @@ const toc = [
 					{site.key === 'admin' && <p style="margin-top: 1rem">An admin can act alone, without a vote. Admins are listed here for reference.</p>}
 					<details style="margin-top: 1rem">
 						<summary>Who can do what ({lines.length})</summary>
-						<ul class="permissions">
+						<ul class="permissions" data-body={site.key}>
 							{lines.map((line) => (
 								<li>
 									{line.sentence}
-									{line.condition && ` ${line.condition}`}
+									{line.condition && ` ${line.condition}`}{' '}
+									<span class="evidence">
+										{line.evidence.map((link, i) => (
+											<>
+												{i > 0 && ' · '}
+												<a href={link.href} data-explorer={link.explorer} rel="external noopener">
+													{link.text}
+												</a>
+											</>
+										))}
+									</span>
 								</li>
 							))}
 						</ul>

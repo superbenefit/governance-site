@@ -136,18 +136,18 @@ function detailVariants() {
 		activities: JSON.parse(fixture('activity')).activities.filter((/** @type {any} */ a) => a.proposal.slug === '4-L'),
 	};
 	return {
-		'/v1/proposals/GCP-2': JSON.stringify(gcp2),
-		'/v1/proposals/SBP-2': JSON.stringify(sbp2),
-		'/v1/proposals/GCP-3': JSON.stringify(gcp3),
-		'/v1/proposals/GCP-5': JSON.stringify({ ...structuredClone(GCP1_DETAIL), slug: 'GCP-5', endDate: NOW + WEEK, links: aragon('GCP-5') }),
-		'/v1/proposals/GCP-6': JSON.stringify({ ...structuredClone(GCP1_DETAIL), slug: 'GCP-6', endDate: NOW - WEEK, links: aragon('GCP-6') }),
-		'/v1/proposals/4-L': JSON.stringify(legacy4),
+		'/api/v1/proposals/GCP-2': JSON.stringify(gcp2),
+		'/api/v1/proposals/SBP-2': JSON.stringify(sbp2),
+		'/api/v1/proposals/GCP-3': JSON.stringify(gcp3),
+		'/api/v1/proposals/GCP-5': JSON.stringify({ ...structuredClone(GCP1_DETAIL), slug: 'GCP-5', endDate: NOW + WEEK, links: aragon('GCP-5') }),
+		'/api/v1/proposals/GCP-6': JSON.stringify({ ...structuredClone(GCP1_DETAIL), slug: 'GCP-6', endDate: NOW - WEEK, links: aragon('GCP-6') }),
+		'/api/v1/proposals/4-L': JSON.stringify(legacy4),
 	};
 }
 /** The real activity log plus the archived GCP-2's activities. */
 function activityWithVariants() {
 	const doc = JSON.parse(fixture('activity'));
-	doc.activities.push(...JSON.parse(detailVariants()['/v1/proposals/GCP-2']).activities);
+	doc.activities.push(...JSON.parse(detailVariants()['/api/v1/proposals/GCP-2']).activities);
 	return JSON.stringify(doc);
 }
 /** A legacy voter on 4-L and 8-L in the activity fixture who is not in the members document. */
@@ -171,20 +171,20 @@ function membersWithVariants() {
 }
 /** The server's documents, by path. */
 const DOCUMENTS = /** @type {Record<string, string>} */ ({
-	'/v1/bodies': fixture('bodies'),
-	'/v1/members': membersWithVariants(),
-	'/v1/activity': activityWithVariants(),
-	'/v1/proposals': proposalsWithVariants(),
-	'/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
-	'/v1/proposals/1-L': fixture('proposals_1-L'),
+	'/api/v1/bodies': fixture('bodies'),
+	'/api/v1/members': membersWithVariants(),
+	'/api/v1/activity': activityWithVariants(),
+	'/api/v1/proposals': proposalsWithVariants(),
+	'/api/v1/proposals/GCP-1': fixture('proposals_GCP-1'),
+	'/api/v1/proposals/1-L': fixture('proposals_1-L'),
 	...detailVariants(),
 });
 /** The server's daoURI, which /governance links to. */
-const DAO_URI = 'https://governance-server.superbenefit.dev/v1/dao';
-const BODIES = JSON.parse(DOCUMENTS['/v1/bodies']).bodies;
-const PROPOSALS = JSON.parse(DOCUMENTS['/v1/proposals']).proposals;
-const MEMBERS = JSON.parse(DOCUMENTS['/v1/members']).members;
-const ACTIVITIES = JSON.parse(DOCUMENTS['/v1/activity']).activities;
+const DAO_URI = 'https://governance.superbenefit.org/api/v1/dao';
+const BODIES = JSON.parse(DOCUMENTS['/api/v1/bodies']).bodies;
+const PROPOSALS = JSON.parse(DOCUMENTS['/api/v1/proposals']).proposals;
+const MEMBERS = JSON.parse(DOCUMENTS['/api/v1/members']).members;
+const ACTIVITIES = JSON.parse(DOCUMENTS['/api/v1/activity']).activities;
 let serverUp = true;
 let serverRequests = 0;
 const governance = createHttpServer((req, res) => {
@@ -316,8 +316,8 @@ test('/governance lists every body and links to the server daoURI', async () => 
 		links,
 		BODIES.map((/** @type {any} */ b) => [`/governance/${(b.slug ?? b.id.split(':')[2]).toLowerCase()}/`, b.name]),
 	);
-	assert.match(DAO_URI, /^https:\/\/[^/]+\/v1\/dao$/);
-	assert.ok(html.includes(`<a href="${DAO_URI}" class="dao-uri">${DAO_URI}</a>`), 'links to /v1/dao');
+	assert.match(DAO_URI, /^https:\/\/[^/]+\/api\/v1\/dao$/);
+	assert.ok(html.includes(`<a href="${DAO_URI}" class="dao-uri">${DAO_URI}</a>`), 'links to /api/v1/dao');
 });
 
 test('/governance is cached for 12 hours with the loader cacheHints', async () => {
@@ -545,7 +545,7 @@ test('"Open in Aragon" links to the proposal\'s Aragon URL: to view or vote whil
 		assert.equal(view, 'open', slug);
 		assert.ok(page.includes(`Status ${status} `), `${slug}: ${page}`);
 		const links = [...html.matchAll(/<a href="([^"]+)" class="open-in-aragon"[^>]*>\s*Open in Aragon\s*<\/a>/g)].map((m) => m[1]);
-		assert.deepEqual(links, [JSON.parse(DOCUMENTS[`/v1/proposals/${slug}`]).links.aragon], slug);
+		assert.deepEqual(links, [JSON.parse(DOCUMENTS[`/api/v1/proposals/${slug}`]).links.aragon], slug);
 		assert.ok(page.includes(`Open in Aragon ${purpose}`), slug);
 		assert.ok(!html.includes('id="tally"') && !html.includes('proposal-votes'), slug);
 	}
@@ -578,7 +578,7 @@ test('an archived proposal shows its outcome, final tally, approvals, actions an
 
 test('every evidence entry on a proposal page has one Etherscan and one Blockscout link', async () => {
 	for (const slug of ['GCP-1', 'GCP-2', 'SBP-2']) {
-		const doc = JSON.parse(DOCUMENTS[`/v1/proposals/${slug}`]);
+		const doc = JSON.parse(DOCUMENTS[`/api/v1/proposals/${slug}`]);
 		const html = await (await fetch(`${origin}/proposals/${slug}/`)).text();
 		const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 		const entries = main.split(/<span class="evidence"/).slice(1).map((s) => s.slice(0, s.indexOf('</span>')));
@@ -637,7 +637,7 @@ test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not
 });
 
 test('voters and creators link to a member page only when they are current members, otherwise to Etherscan', async () => {
-	const members = new Set(JSON.parse(DOCUMENTS['/v1/members']).members.map((/** @type {any} */ m) => m.address.toLowerCase()));
+	const members = new Set(JSON.parse(DOCUMENTS['/api/v1/members']).members.map((/** @type {any} */ m) => m.address.toLowerCase()));
 	const former = FORMER_MEMBER.split(':').pop() ?? '';
 	assert.ok(!members.has(former.toLowerCase()));
 	for (const slug of ['GCP-1', 'GCP-2', 'GCP-3', 'SBP-2', '1-L', '4-L']) {
@@ -826,5 +826,32 @@ test('no governance page shows a data age or a stale-sync warning', async () => 
 	for (const path of ['/governance/', '/governance/gcp/', '/proposals/', '/proposals/GCP-1/', '/members/', `/members/${MEMBER}/`]) {
 		const html = await (await fetch(`${origin}${path}`)).text();
 		assert.ok(!html.includes('Data as of block') && !html.includes('Data may be out of date'), path);
+	}
+});
+
+test("each of the old site's 16 proposal URLs redirects permanently to its legacy proposal page", async () => {
+	const { legacyRedirects } = await import('../src/legacy-redirects.mjs');
+	const entries = Object.entries(legacyRedirects);
+	assert.equal(entries.length, 16);
+	for (const [from, to] of entries) {
+		for (const path of [from, `${from}/`]) {
+			const res = await fetch(`${origin}${path}`, { redirect: 'manual' });
+			assert.equal(res.status, 301, path);
+			assert.equal(new URL(res.headers.get('Location') ?? '', origin).pathname, to, path);
+		}
+	}
+	const page = await fetch(`${origin}/proposals/1-L/`);
+	assert.equal(page.status, 200);
+});
+
+test('/code-of-conduct and /contributing render the governance repository files', async () => {
+	for (const [path, file] of [
+		['/code-of-conduct/', 'CODE_OF_CONDUCT.md'],
+		['/contributing/', 'CONTRIBUTING.md'],
+	]) {
+		const res = await fetch(`${origin}${path}`);
+		assert.equal(res.status, 200, path);
+		const title = readFileSync(join(root, 'src', 'content', 'governance', file), 'utf8').match(/^title:\s*(.+)$/m)?.[1].trim();
+		assert.ok(title && text(await res.text()).includes(title), `${path} shows ${title}`);
 	}
 });

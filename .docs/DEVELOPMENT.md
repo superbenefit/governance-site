@@ -32,7 +32,7 @@ git submodule update --init
 | `npm test` | Check the Build Output (run `npm run build` first), including running the built Worker in Miniflare |
 | `npm run preview` | `astro preview`: run the built Worker locally in `workerd` |
 | `npm run deploy` | `cf deploy`: build and deploy to Cloudflare. Not part of the development workflow; Workers Builds deploys |
-| `npm run api:types` | Regenerate `types/governance-api.d.ts` from the server's `/v1/openapi.json` |
+| `npm run api:types` | Regenerate `types/governance-api.d.ts` from the server's `/api/v1/openapi.json` |
 
 CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
 
@@ -57,11 +57,11 @@ Without it, governance pages get an error from the loader and show their "data u
 `types/governance-api.d.ts` is generated and committed. When the server's API changes:
 
 ```bash
-npm run api:types                                    # /v1/openapi.json on GOVERNANCE_URL, else the server's public origin
+npm run api:types                                    # /api/v1/openapi.json on GOVERNANCE_URL, else the server's public origin
 npm run api:types -- ../governance-server/openapi.json  # or the server repository's committed document
 ```
 
-The server's committed `openapi.json` is byte-identical to what it serves at `/v1/openapi.json`. Then run `npm run check`: it fails wherever the loader uses a field that changed.
+The server's committed `openapi.json` is byte-identical to what it serves at `/api/v1/openapi.json`. Then run `npm run check`: it fails wherever the loader uses a field that changed.
 
 ## Project Structure
 
@@ -74,7 +74,7 @@ governance-site/
 │   ├── content/
 │   │   ├── governance/        # Git submodule (governance repo) - never edit here
 │   │   └── docs -> governance # Symlink: Starlight's docs directory
-│   ├── components/            # DataUnavailable, EvidenceLinks
+│   ├── components/            # DataUnavailable, EvidenceLinks, Head (fonts)
 │   ├── governance/            # Pure functions behind the governance pages:
 │   │                          #   describe.ts (bodies, plain language),
 │   │                          #   links.ts (paths, explorer links), members.ts,
@@ -87,7 +87,7 @@ governance-site/
 │   │   └── members/           # /members, /members/[address]
 │   ├── cache.ts               # cachePage(): route caching for governance pages
 │   ├── styles/
-│   │   ├── design-tokens.css  # SuperBenefit design tokens
+│   │   ├── tokens.css         # SuperBenefit design tokens, copied from design-system
 │   │   └── custom.css         # Maps the tokens onto Starlight's theme
 │   ├── sidebar.mjs            # The fixed sidebar
 │   ├── content.config.ts      # The docs collection

@@ -23,8 +23,17 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 | `index.md` | `/` |
 | `agreements/**/*.md` | `/agreements/...` |
 | `policies/**/*.md` | `/policies/...` |
+| `proposals/templates/*.md` | `/proposals/templates/...` |
+| `CODE_OF_CONDUCT.md` | `/code-of-conduct/` |
+| `CONTRIBUTING.md` | `/contributing/` |
 
-`readme.md` files are maintainer notes and are not published. Pages use Starlight's frontmatter schema (`title` is required).
+`readme.md` files are maintainer notes and are not published. Pages use Starlight's frontmatter schema (`title` is required). The code of conduct and contributing guide are a second collection, `rootDocs`, rendered by `src/pages/code-of-conduct.astro` and `src/pages/contributing.astro` inside `<StarlightPage>`.
+
+Links between governance files are written for GitHub (`../voting-policy.md`). `src/plugins/governance-links.mjs`, a Sätteri mdast plugin set in `astro.config.mjs`, rewrites each relative `.md` link to the page the site publishes for that file, matching file names without regard to case, or to the file on GitHub when the site doesn't publish it.
+
+## Old proposal URLs
+
+The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`. `src/legacy-redirects.mjs` maps each of those 16 URLs to `/proposals/<n>-L`, and Astro's `redirects` turns the map into 301 redirects, both in the static assets' `_redirects` file and in the Worker's router, where they take precedence over `/proposals/[slug]`.
 
 ## Live collections
 
@@ -32,25 +41,25 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 
 | Collection | Server document | Entry id | Collection filter |
 |---|---|---|---|
-| `bodies` | `/v1/bodies` | the body key: its slug lowercased (`gcp`), or its lowercase address while its metadata is pending (`bodyKey()`) | `kind` |
-| `proposals` | `/v1/proposals`; entries from `/v1/proposals/{slug}` | the slug (`GCP-1`, `1-L`) | `body` (key, CAIP-10 id or address), `status` (`OPEN` or an outcome, case-insensitive), `type` (DAOIP-4), `source` |
-| `members` | `/v1/members` | the checksummed address | `body` (CAIP-10 id or address) |
-| `activities` | `/v1/activity` (archived and legacy proposals only) | the DAOIP-2 activity id | `proposal` (slug), `member` (CAIP-10 id or address), `kind` |
+| `bodies` | `/api/v1/bodies` | the body key: its slug lowercased (`gcp`), or its lowercase address while its metadata is pending (`bodyKey()`) | `kind` |
+| `proposals` | `/api/v1/proposals`; entries from `/api/v1/proposals/{slug}` | the slug (`GCP-1`, `1-L`) | `body` (key, CAIP-10 id or address), `status` (`OPEN` or an outcome, case-insensitive), `type` (DAOIP-4), `source` |
+| `members` | `/api/v1/members` | the checksummed address | `body` (CAIP-10 id or address) |
+| `activities` | `/api/v1/activity` (archived and legacy proposals only) | the DAOIP-2 activity id | `proposal` (slug), `member` (CAIP-10 id or address), `kind` |
 
-- `loadCollection` fetches the whole document and filters it in the loader. `loadEntry` fetches `/v1/proposals/{slug}` for a proposal (the entry then also has `description`, `actions` and, once archived, `activities`) and picks a body, member or activity from its document. A body or member can be looked up by key, CAIP-10 id or address.
+- `loadCollection` fetches the whole document and filters it in the loader. `loadEntry` fetches `/api/v1/proposals/{slug}` for a proposal (the entry then also has `description`, `actions` and, once archived, `activities`) and picks a body, member or activity from its document. A body or member can be looked up by key, CAIP-10 id or address.
 - **Server access:** the `GOVERNANCE` service binding, called with `fetch` (never RPC methods: Workers Cache only covers `fetch`). When `GOVERNANCE_URL` is set (local dev, in `.dev.vars`), it takes precedence and the loader uses the global `fetch` on that origin. `cloudflare:workers` is imported on first use, because `astro sync` and `astro check` load the live config in Node.
 - **Cache hints:** every entry has `tags` (`bodies` + `body:<key>`, `proposals` + `proposal:<slug>`, `members` + `member:<lowercase address>`, `activities` + `proposal:<slug>`). A collection result also carries its collection tag.
 - **Errors:** nothing throws. A server that is unreachable, answers non-2xx or sends an unexpected body gives `error`, a `GovernanceError` (`GovernanceError.is(error)`, `error.status` is the HTTP status when there was one). An unknown entry gives Astro's `LiveEntryNotFoundError` (`LiveEntryNotFoundError.is(error)`), so pages can tell "not found" (404) from "data unavailable".
-- **Types:** `types/governance-api.d.ts` is generated from the server's `/v1/openapi.json` by `npm run api:types` and committed. The loader's `LiveLoader<…>` generics use it, so `astro check` fails where the loader uses a field the API no longer has. There is no second schema in the site.
+- **Types:** `types/governance-api.d.ts` is generated from the server's `/api/v1/openapi.json` by `npm run api:types` and committed. The loader's `LiveLoader<…>` generics use it, so `astro check` fails where the loader uses a field the API no longer has. There is no second schema in the site.
 
 ## Pages
 
 | Route | File | Reads | Shows |
 |---|---|---|---|
-| `/governance` | `src/pages/governance/index.astro` | `bodies` collection | every body (name, kind, how it decides) linking to its page, and the server's daoURI (`DAO_URI` in the loader: the server's public origin and `/v1/dao`) |
+| `/governance` | `src/pages/governance/index.astro` | `bodies` collection | every body (name, kind, how it decides) linking to its page, and the server's daoURI (`DAO_URI` in the loader: the server's public origin and `/api/v1/dao`) |
 | `/governance/[body]` | `src/pages/governance/[body].astro` | `bodies` entry, `members` collection filtered by the body's CAIP-10 id | settings, who can do what, members |
 | `/proposals` | `src/pages/proposals/index.astro` | `proposals` collection filtered by the query string, `bodies` collection (names and the body control) | every open, archived and legacy proposal, newest first: slug, title, body, status, type, each linking to `/proposals/<slug>/` |
-| `/proposals/[slug]` | `src/pages/proposals/[slug].astro` | `proposals` entry (the `/v1/proposals/{slug}` detail), `bodies` collection (the body), `members` collection (who can vote, member links) | the open, archived or legacy view (see Proposal page below) |
+| `/proposals/[slug]` | `src/pages/proposals/[slug].astro` | `proposals` entry (the `/api/v1/proposals/{slug}` detail), `bodies` collection (the body), `members` collection (who can vote, member links) | the open, archived or legacy view (see Proposal page below) |
 | `/members` | `src/pages/members/index.astro` | `members` collection, `bodies` collection (names) | every member (ENS name, else the address) and its bodies with its role in each, each linking to `/members/<address>/`, with counts by role |
 | `/members/[address]` | `src/pages/members/[address].astro` | `members` entry, `activities` collection filtered by the member, `bodies` collection (names) | each membership (body, role, evidence), a token holder's voting power beside its balance and delegate, and the member's votes and approvals linking to their proposals |
 
@@ -107,12 +116,13 @@ There is still no purge.
 
 ## Styling
 
-- `src/styles/design-tokens.css`: SuperBenefit's design tokens (`--sb-*`).
-- `src/styles/custom.css`: maps the tokens onto Starlight's CSS variables.
+- `src/styles/tokens.css`: SuperBenefit's design tokens, copied unchanged from `tokens.css` in superbenefit/design-system, which copies them from the relaunch of superbenefit.org. Don't edit values here; copy the file again to update it.
+- `src/styles/custom.css`: maps the tokens onto Starlight's CSS variables for the light and dark themes. No colour or font value is defined outside `tokens.css`.
+- Fonts: Playfair Display and Inter come from Astro's fonts config in `astro.config.mjs`, as in the relaunch. `src/components/Head.astro` adds them to Starlight's head, and `tokens.css` reads them as `--font-playfair` and `--font-inter`.
 
 ## Worker
 
-`cloudflare.config.ts` holds the Worker's name, compatibility settings, domain and bindings. `@astrojs/cloudflare` 15 reads it, and `astro build` writes the Build Output to `.cloudflare/output/v1/`: the Worker's config in `workers/default/worker.config.json`, its code in `workers/default/bundle/` and the static pages in `workers/default/assets/`. `cf deploy --prebuilt` deploys that output. Its only binding besides `ASSETS` is the `GOVERNANCE` service binding to the `governance-server` Worker (no `exportName`, so the server's `fetch` handler). It has no KV, D1 or R2. `GOVERNANCE_URL` is declared as a secret in `development` mode only (`astro dev`), so no build carries it. The built config also has `"cache": { "enabled": true }`, added by the Cloudflare cache provider (see Caching).
+`cloudflare.config.ts` holds the Worker's name, compatibility settings and bindings. It names no account and no domain: Workers Builds supplies the account, and locally `CLOUDFLARE_ACCOUNT_ID` does, and the domains are set in the Cloudflare dashboard. `@astrojs/cloudflare` 15 reads it, and `astro build` writes the Build Output to `.cloudflare/output/v1/`: the Worker's config in `workers/default/worker.config.json`, its code in `workers/default/bundle/` and the static pages in `workers/default/assets/`. `cf deploy --prebuilt` deploys that output. Its only binding besides `ASSETS` is the `GOVERNANCE` service binding to the `governance-server` Worker (no `exportName`, so the server's `fetch` handler). It has no KV, D1 or R2. `GOVERNANCE_URL` is declared as a secret in `development` mode only (`astro dev`), so no build carries it. The built config also has `"cache": { "enabled": true }`, added by the Cloudflare cache provider (see Caching).
 
 ## Checks
 

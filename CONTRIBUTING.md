@@ -248,7 +248,7 @@ If you need help:
 
 - Check the [documentation](.docs/)
 - Open an issue for questions
-- Join the [SuperBenefit Discord](https://discord.gg/superbenefit)
+- Join the [SuperBenefit Discord](https://discord.gg/DMezXT7UAt)
 - Reach out to maintainers
 
 ## Recognition

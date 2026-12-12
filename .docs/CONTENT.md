@@ -50,7 +50,9 @@ git submodule update
 
 ## Updating Governance Content
 
-To pull the latest governance content from the governance repository:
+Updates happen without a manual step. When the governance repository's `main` branch changes, its `notify-site.yml` sends a `governance-updated` repository dispatch to this repository. `.github/workflows/update-submodule.yml` then moves the submodule to the latest commit, opens a pull request and merges it into `main`, where Workers Builds builds and deploys the site. The same workflow also runs every 12 hours, in case a dispatch doesn't arrive, and can be started by hand from the Actions tab.
+
+To pull the latest governance content by hand:
 
 ```bash
 git submodule update --remote src/content/governance

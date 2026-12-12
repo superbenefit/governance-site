@@ -56,7 +56,7 @@ function withVariants() {
 	return doc;
 }
 
-const DOCUMENTS = { '/v1/proposals': withVariants(), '/v1/bodies': { ...fixture('bodies') } };
+const DOCUMENTS = { '/api/v1/proposals': withVariants(), '/api/v1/bodies': { ...fixture('bodies') } };
 env.GOVERNANCE = {
 	async fetch(request) {
 		const doc = DOCUMENTS[new URL(request.url).pathname];
@@ -128,7 +128,7 @@ describe('filtering through the loader', () => {
 
 	test('the unfiltered list has every proposal, newest first', async () => {
 		const rows = await list('');
-		assert.equal(rows.length, DOCUMENTS['/v1/proposals'].proposals.length);
+		assert.equal(rows.length, DOCUMENTS['/api/v1/proposals'].proposals.length);
 		for (let i = 1; i < rows.length; i++) assert.ok((rows[i - 1].startDate ?? 0) >= (rows[i].startDate ?? 0));
 		assert.deepEqual(rows.slice(-3).map((p) => p.slug), ['3-L', '2-L', '1-L']);
 	});

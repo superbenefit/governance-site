@@ -1,522 +1,137 @@
 # Architecture
 
-This document describes the technical architecture and design decisions behind the SuperBenefit Governance Site.
+The design is fixed by the [system plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md) (§7 for the site). This page describes the site as built.
 
 ## Overview
 
-The SuperBenefit Governance Site is built as a static documentation site using modern web technologies. The architecture emphasizes:
-
-- **Single source of truth** - Governance content lives in a separate repository
-- **Type safety** - Schema validation catches content errors at build time
-- **Performance** - Static generation with optimized assets
-- **Maintainability** - Clear separation between content and presentation
-- **Flexibility** - Custom routing and content loading for precise control
-
-## Technology Stack
-
-| Technology | Purpose |
-|------------|---------|
-| **Astro 5.x** | Static site generator and build system |
-| **Starlight** | Documentation theme providing UI components and styling |
-| **TypeScript** | Type-safe development with strict configuration |
-| **Content Collections** | Type-safe content management with schema validation |
-| **Sharp** | High-performance image optimization |
-| **graphql-request** | GraphQL client for Snapshot API integration |
-| **marked** | Markdown to HTML conversion for dynamic content |
-
-## Design Philosophy
-
-### Why Not Use Starlight's Default Routing?
-
-Starlight expects all content to live in `src/content/docs/` and uses automatic routing. However, our requirements differ:
-
-1. **External Content Source** - Governance content lives in a separate git repository (submodule)
-2. **Multiple Collections** - We have distinct collections (agreements, policies, proposals) that need different handling
-3. **Dynamic Content** - Proposals are fetched from Snapshot API, not local files
-4. **Custom Index Pages** - Index pages combine static content with dynamically generated lists
-
-### Solution: Custom Content Loaders + Manual Routing
-
-We use Astro's content loader API with manual dynamic routes to achieve full control while maintaining Starlight's UI aesthetics.
-
-## Content Collections Architecture
-
-### Collections Definition
-
-Three governance content collections are defined in `src/content.config.ts`:
-
-```typescript
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
-import { snapshotLoader } from './loaders/snapshot-loader';
-
-const collections = {
-  agreements: defineCollection({
-    loader: glob({
-      pattern: ['**/*.md', '!index.md', '!**/index.md', ...],
-      base: './src/content/governance/agreements'
-    }),
-    schema: governanceSchema,
-  }),
-
-  policies: defineCollection({
-    loader: glob({
-      pattern: ['**/*.md', '!index.md', '!**/index.md', ...],
-      base: './src/content/governance/policies'
-    }),
-    schema: governanceSchema,
-  }),
-
-  proposals: defineCollection({
-    loader: snapshotLoader({
-      space: 'superbenefit.eth',
-      limit: 20,
-      includeFailedProposals: false,
-    }),
-    schema: snapshotProposalSchema,
-  }),
-};
-```
-
-### Content Loading Strategy
-
-**Local Collections (Agreements, Policies):**
-1. Use Astro's built-in `glob()` loader
-2. Scan `src/content/governance/` directory (git submodule)
-3. Exclude `index.md` files (they don't match governance schema)
-4. Preserve folder structure in URLs
-5. Validate against `governanceSchema`
-
-**Remote Collection (Proposals):**
-1. Use custom `snapshotLoader()` at build time
-2. Fetch from Snapshot GraphQL API
-3. Calculate voting outcomes
-4. Convert markdown to HTML
-5. Implement intelligent caching
-6. Validate against `snapshotProposalSchema`
-
-See [SNAPSHOT_LOADER.md](./SNAPSHOT_LOADER.md) for detailed information about the Snapshot integration.
-
-### Schema Definitions
-
-**Base Governance Schema:**
-
-```typescript
-const governanceSchema = z.object({
-  title: z.string().optional(),              // Extracted from H1 if missing
-  description: z.string(),                    // Required
-  status: z.enum(['draft', 'active', 'deprecated']).optional(),
-  lastUpdated: z.coerce.date().optional(),
-  tags: z.array(z.string()).optional(),
-  relatedDocs: z.array(z.string()).optional(),
-});
-```
-
-**Extended Snapshot Schema:**
-
-```typescript
-const snapshotProposalSchema = governanceSchema.extend({
-  snapshotId: z.string().optional(),
-  author: z.string().optional(),
-  choices: z.array(z.string()).optional(),
-  scores: z.array(z.number()).optional(),
-  scores_total: z.number().optional(),
-  votes: z.number().optional(),
-  startDate: z.coerce.date().optional(),
-  endDate: z.coerce.date().optional(),
-  snapshot: z.string().optional(),
-  winningChoice: z.string().optional(),
-  winningScore: z.number().optional(),
-  percentageVoted: z.number().optional(),
-});
-```
-
-## Routing Architecture
+The site is an Astro 7 + Starlight project built as a Cloudflare Worker with `@astrojs/cloudflare`.
 
-### Manual Dynamic Routes
+- **Rendering mode:** Astro's default static output. Every page is prerendered unless it sets `export const prerender = false`; those render on request in the Worker.
+- **Agreements and policies** come from the governance submodule and are prerendered by Starlight.
+- **Governance routes** (`/governance`, `/proposals`, `/members` and their detail pages) render on request inside `<StarlightPage>`. They read the governance server through Astro live collections (plan §7, see below): `/governance`, `/governance/[body]`, `/proposals`, `/proposals/[slug]`, `/members` and `/members/[address]` (see Pages).
+- **No live data:** the server collects data every 12 hours (plan §1 Refresh) and nothing on the site tries to be current between runs. A finished proposal is archived by the server once and never changes; an open one shows only its basic information, who can vote and a link to the Aragon app.
+- **No sessions:** `session: false` in `astro.config.mjs`, so the adapter configures no KV namespace.
+- **No image service binding:** the adapter uses `imageService: 'passthrough'`; the site has no images to transform.
+- Pages render fully without JavaScript.
 
-Unlike Starlight's automatic routing, we use **manual dynamic routes** for full control:
+## Content
 
-**Route Files:**
-- `src/pages/agreements/[...slug].astro` - Renders all agreements
-- `src/pages/policies/[...slug].astro` - Renders all policies
-- `src/pages/proposals/[...slug].astro` - Renders all proposals
+Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` loader on `src/content/docs`, a committed symlink to the submodule at `src/content/governance`. Reading through the symlink keeps entry paths under Starlight's own docs directory, which Starlight's autogenerated sidebar groups rely on.
 
-**How Dynamic Routes Work:**
+| Submodule file | URL |
+|---|---|
+| `index.md` | `/` |
+| `agreements/**/*.md` | `/agreements/...` |
+| `policies/**/*.md` | `/policies/...` |
+| `proposals/templates/*.md` | `/proposals/templates/...` |
+| `CODE_OF_CONDUCT.md` | `/code-of-conduct/` |
+| `CONTRIBUTING.md` | `/contributing/` |
 
-```astro
----
-// src/pages/agreements/[...slug].astro
-import { getCollection } from 'astro:content';
+`readme.md` files are maintainer notes and are not published. Pages use Starlight's frontmatter schema (`title` is required). The code of conduct and contributing guide are a second collection, `rootDocs`, rendered by `src/pages/code-of-conduct.astro` and `src/pages/contributing.astro` inside `<StarlightPage>`.
 
-export async function getStaticPaths() {
-  const agreements = await getCollection('agreements');
-  return agreements.map(entry => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
-}
+Links between governance files are written for GitHub (`../voting-policy.md`). `src/plugins/governance-links.mjs`, a Sätteri mdast plugin set in `astro.config.mjs`, rewrites each relative `.md` link to the page the site publishes for that file, matching file names without regard to case, or to the file on GitHub when the site doesn't publish it.
 
-const { entry } = Astro.props;
-const { Content, headings } = await entry.render();
----
+## Old proposal URLs
 
-<StarlightPage {...props}>
-  <Content />
-</StarlightPage>
-```
+The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`. `src/legacy-redirects.mjs` maps each of those 16 URLs to `/proposals/<n>-L`, and Astro's `redirects` turns the map into 301 redirects, both in the static assets' `_redirects` file and in the Worker's router, where they take precedence over `/proposals/[slug]`.
 
-**Benefits:**
-- Full control over page generation
-- Can customize props passed to pages
-- Easy to add custom logic (filtering, sorting, etc.)
-- Clear separation of routing logic
-
-### URL Structure
-
-Files in the governance submodule map directly to URLs:
+## Live collections
 
-| Source | URL |
-|--------|-----|
-| `governance/agreements/dao/operating-agreement.md` | `/agreements/dao/operating-agreement/` |
-| `governance/policies/operations/authority.md` | `/policies/operations/authority/` |
-| Snapshot API (proposal ID) | `/proposals/0x1234abcd.../` |
-
-## Index Pages with Dynamic Content
+`src/live.config.ts` defines four live collections that mirror the server's documents (plan §6, §7). All are backed by one loader, `src/loaders/governance.ts`, the only code in the site that knows the server: no other file under `src/` names the binding, `GOVERNANCE_URL` or an API path.
 
-Each main collection has a dedicated index page that combines static content with dynamically generated document lists.
-
-**Index Page Locations:**
-- `src/pages/agreements/index.astro`
-- `src/pages/policies/index.astro`
-- `src/pages/proposals/index.astro`
+| Collection | Server document | Entry id | Collection filter |
+|---|---|---|---|
+| `bodies` | `/api/v1/bodies` | the body key: its slug lowercased (`gcp`), or its lowercase address while its metadata is pending (`bodyKey()`) | `kind` |
+| `proposals` | `/api/v1/proposals`; entries from `/api/v1/proposals/{slug}` | the slug (`GCP-1`, `1-L`) | `body` (key, CAIP-10 id or address), `status` (`OPEN` or an outcome, case-insensitive), `type` (DAOIP-4), `source` |
+| `members` | `/api/v1/members` | the checksummed address | `body` (CAIP-10 id or address) |
+| `activities` | `/api/v1/activity` (archived and legacy proposals only) | the DAOIP-2 activity id | `proposal` (slug), `member` (CAIP-10 id or address), `kind` |
 
-### How Index Pages Work
+- `loadCollection` fetches the whole document and filters it in the loader. `loadEntry` fetches `/api/v1/proposals/{slug}` for a proposal (the entry then also has `description`, `actions` and, once archived, `activities`) and picks a body, member or activity from its document. A body or member can be looked up by key, CAIP-10 id or address.
+- **Server access:** the `GOVERNANCE` service binding, called with `fetch` (never RPC methods: Workers Cache only covers `fetch`). When `GOVERNANCE_URL` is set (local dev, in `.dev.vars`), it takes precedence and the loader uses the global `fetch` on that origin. `cloudflare:workers` is imported on first use, because `astro sync` and `astro check` load the live config in Node.
+- **Cache hints:** every entry has `tags` (`bodies` + `body:<key>`, `proposals` + `proposal:<slug>`, `members` + `member:<lowercase address>`, `activities` + `proposal:<slug>`). A collection result also carries its collection tag.
+- **Errors:** nothing throws. A server that is unreachable, answers non-2xx or sends an unexpected body gives `error`, a `GovernanceError` (`GovernanceError.is(error)`, `error.status` is the HTTP status when there was one). An unknown entry gives Astro's `LiveEntryNotFoundError` (`LiveEntryNotFoundError.is(error)`), so pages can tell "not found" (404) from "data unavailable".
+- **Types:** `types/governance-api.d.ts` is generated from the server's `/api/v1/openapi.json` by `npm run api:types` and committed. The loader's `LiveLoader<…>` generics use it, so `astro check` fails where the loader uses a field the API no longer has. There is no second schema in the site.
 
-1. **Load Static Content** - Read `index.md` from governance submodule
-2. **Extract Metadata** - Parse frontmatter for description and other fields
-3. **Extract Title** - Use first H1 heading from markdown
-4. **Render Markdown** - Convert to HTML using `marked` library
-5. **Query Collection** - Get all documents in the collection
-6. **Extract Titles** - Use `render()` to extract H1 headings
-7. **Group by Folder** - Organize documents by subfolder
-8. **Display Cards** - Render wide horizontal cards with metadata
-
-### Card Layout
-
-Documents are displayed as full-width cards with:
-
-- **Border with hover effect** - Accent color on hover
-- **Document title** - From frontmatter or H1 heading
-- **Description** - From frontmatter if available
-- **Status badge** - Color-coded (draft/active/deprecated)
-- **Folder grouping** - Documents organized under subfolder headings
-
-### Title Extraction Logic
-
-For accurate page titles in navigation and index cards:
+## Pages
 
-1. **First**: Check frontmatter `title` field
-2. **Then**: Extract first H1 heading using `render()`
-3. **Finally**: Fall back to entry ID
-
-This ensures "Operating Agreement" displays instead of "operating-agreement".
-
-### Content Source
+| Route | File | Reads | Shows |
+|---|---|---|---|
+| `/governance` | `src/pages/governance/index.astro` | `bodies` collection | every body (name, kind, how it decides) linking to its page, and the server's daoURI (`DAO_URI` in the loader: the server's public origin and `/api/v1/dao`) |
+| `/governance/[body]` | `src/pages/governance/[body].astro` | `bodies` entry, `members` collection filtered by the body's CAIP-10 id | settings, who can do what, members |
+| `/proposals` | `src/pages/proposals/index.astro` | `proposals` collection filtered by the query string, `bodies` collection (names and the body control) | every open, archived and legacy proposal, newest first: slug, title, body, status, type, each linking to `/proposals/<slug>/` |
+| `/proposals/[slug]` | `src/pages/proposals/[slug].astro` | `proposals` entry (the `/api/v1/proposals/{slug}` detail), `bodies` collection (the body), `members` collection (who can vote, member links) | the open, archived or legacy view (see Proposal page below) |
+| `/members` | `src/pages/members/index.astro` | `members` collection, `bodies` collection (names) | every member (ENS name, else the address) and its bodies with its role in each, each linking to `/members/<address>/`, with counts by role |
+| `/members/[address]` | `src/pages/members/[address].astro` | `members` entry, `activities` collection filtered by the member, `bodies` collection (names) | each membership (body, role, evidence), a token holder's voting power beside its balance and delegate, and the member's votes and approvals linking to their proposals |
 
-Index page prose (introduction, context) comes from `index.md` files in the governance repository:
+- **`[body]`** is the body's entry id: its slug lowercased (`gcp`, `sbp`, `admin`), or its lowercase address while its metadata is pending. The address and the CAIP-10 id also resolve.
+- **Plain language** comes from `src/governance/describe.ts`, pure functions of the server's documents: `settingRows()` (e.g. "Approvals needed: 3 of 6 signers"), `permissionLines()` ("Anyone can execute a proposal in General Circle once it has passed.", grants to anyone first) with `conditionText()` ("Its condition currently allows only setMetadata on the DAO."; a plugin's own create-proposal condition is described from its settings), `membershipsIn()` (token holders by voting power) and `summary()`. Token amounts assume 18 decimals (GovernanceERC20); ratios use Aragon's 10^6 = 100%.
+- **Evidence** (R4): `src/governance/links.ts` `evidenceLinks({ tx, logIndex })` gives one Etherscan and one Blockscout link, rendered by `src/components/EvidenceLinks.astro`. Neither explorer has a stable URL for a single log, so the link is the transaction's log tab (`https://etherscan.io/tx/<tx>#eventlog`, `https://eth.blockscout.com/tx/<tx>?tab=logs`) and the link text names the log (`Etherscan (log 647)`). Each permission and each membership has them.
+- **Proposal filters** are a plain GET form (no JavaScript): `/proposals/?body=gcp&status=EXECUTED&type=treasury/grant`. Every parameter is optional; an empty value means any. `body` is a body's entry id, or `off-chain` for the legacy Snapshot proposals (the loader's `source: 'snapshot'`); `status` is `OPEN` or an archived outcome, matched case-insensitively; `type` a DAOIP-4 type, matched exactly. The controls list every body then "Legacy (off-chain)", `OPEN` and the four outcomes (`EXECUTED`, `EXPIRED`, `ACCEPTED`, `REJECTED`) and nothing else, and the 13 DAOIP-4 types; a submitted value outside them is kept as an extra option. `src/governance/proposals.ts` holds the parameters (`parseProposalQuery()`, `proposalFilter()`), the order (`sortProposals()`: start date, newest first, then slug) and the labels (`statusLabel()`, `bodyLabel()`, `typeOf()`, which is empty for an untyped proposal). Legacy proposals show "Legacy (off-chain)" as their body. Rows link with `proposalPath(slug)` from `links.ts`.
+- **Proposal page** (`/proposals/[slug]`): `src/governance/proposal.ts` holds its pure functions. `proposalView()` picks one of three views (plan §7):
+  - **Open** (an Aragon proposal with status `OPEN`): body, status, proposal type, voting period, proposer, summary, who can vote (the deciding body's members, from `membershipsIn()`, with `votersLine()`: "6 signers of General Circle can approve this proposal."), the creation evidence, and "Open in Aragon to view it or vote." Once its end date has passed (`votingEnded()`, from the row's `endDate` and the render time only) the status reads "Voting ended, final record pending" and the link "Open in Aragon to view it." No tally, votes, actions or description: the server records them when it archives the proposal.
+  - **Archived** (status `EXECUTED`, `EXPIRED`, `ACCEPTED` or `REJECTED`): body, outcome, proposal type, voting period, proposer, summary, "Open in Aragon", the final tally (`tallyRows()`: "Approvals: 3 of 3 needed" for a multisig, Yes/No/Abstain in tokens for token voting), votes or approvals (`voteRows()`: every one in the server's order; only the voter's `current` one counts, and an earlier vote replaced under vote-replacement mode is struck through as "Replaced by a later vote"), decoded actions (`actionViews()`: `contract.function` with its arguments, or "Raw call", and the raw calldata in a `<details>`), the description (the server's sanitized HTML, rendered as is with `set:html`), and the creation and execution evidence (`recordRows()`, from `evidence.created` / `evidence.executed`).
+  - **Legacy** (a Snapshot `-L` proposal): the record as served, labelled "Legacy (off-chain)", with "View on Snapshot", never "Open in Aragon": status, voting period, tally (each Snapshot choice and its score), votes (no evidence column) and the description.
 
-- `src/content/governance/agreements/index.md`
-- `src/content/governance/policies/index.md`
-- `src/content/governance/proposals/index.md`
-
-This maintains the governance repository as the single source of truth.
+  Evidence links (Etherscan and Blockscout) go with each vote or approval and each record. The proposer, voters and creators link to their member page only when they are in the `members` collection (`accountLink()` in `links.ts`); anyone else (a removed signer, a former token holder, a legacy voter who holds no tokens now) links to their Etherscan address page, since `/members/[address]` is a 404 for them. If the members collection cannot be read, every account links to Etherscan and the page is not cached. An unknown or malformed slug is a 404 ("Proposal not found"). The page calls `cachePage(Astro.cache, [proposal, bodies, members], archived)`, where `archived` is true for the archived and legacy views (see Caching).
+- **Member pages** (`/members`, `/members/[address]`): `src/governance/members.ts` holds their pure functions. `[address]` is the checksummed address (`memberPath()` in `links.ts`); any letter case and the CAIP-10 id resolve too, an ENS name does not. The list puts members with an ENS name first, by name, then the rest by address (`sortMembers()`), and counts them by role (`countLine()`: "61 members: 2 admins, 8 signers, 57 token holders."). `membershipViews()` gives each membership's body name and link, role, evidence and, for a token holder, voting power (`weight`), balance and delegate ("Self", "Never delegated" or the address). `memberVotes()` lists the member's `vote` and `approval` activities newest first, with every vote shown and a replaced one struck through as "Replaced by a later vote", as on the proposal page; legacy Snapshot votes show "Off-chain (Snapshot)" instead of evidence. The member page reads the `members` entry, the member's `activities` and `bodies` together (3 server requests) and calls `cachePage(Astro.cache, [member, activities, bodies])`; the activity log holds only archived and legacy proposals, so votes on an open proposal appear once it is archived; if the activities fail, only the Votes section shows "data unavailable".
+- **Errors:** an unknown body, proposal or member sets HTTP 404 and renders "Body not found", "Proposal not found" or "Member not found" (`isNotFound()` checks for `LiveEntryNotFoundError`). A `GovernanceError` renders `src/components/DataUnavailable.astro` with HTTP 200. Either way `cachePage()` stops the page being cached.
 
-## Custom Navigation Sidebar
+## Caching
 
-The site implements a custom sidebar that dynamically generates hierarchical navigation from governance content collections, replacing Starlight's default sidebar.
+Governance pages are cached in Workers Cache by Astro route caching with the Cloudflare provider (plan §7 Caching).
 
-**Location:** `src/components/starlight/Sidebar.astro`
+- **Provider:** `cache: { provider: cacheCloudflare() }` in `astro.config.mjs` (`cacheCloudflare` from `@astrojs/cloudflare/cache`). It sends `Cloudflare-CDN-Cache-Control` and `Cache-Tag` headers and turns on `"cache": { "enabled": true }` in the Worker's config in the Build Output (`.cloudflare/output/v1/workers/default/worker.config.json`). Responses that declare no cache intent get `Cloudflare-CDN-Cache-Control: no-store` from the adapter, so prerendered pages and uncached routes are never cached by accident.
+- **Route rules:** `routeRules` give `/governance`, `/governance/[body]`, `/proposals`, `/proposals/[slug]`, `/members` and `/members/[address]` `{ maxAge: 43200 }` (`ROUTE_RULE` in `src/cache.ts`): 12 hours, since the server collects data every 12 hours. There is no `swr`. The rules match with or without a trailing slash.
+- **Pages:** each governance page calls `cachePage(Astro.cache, results, archived)` from `src/cache.ts` with every `getLiveEntry` / `getLiveCollection` result it rendered from:
+  - each result's `cacheHint` tags are passed to `Astro.cache.set()` and accumulate into the `Cache-Tag` header;
+  - an archived or legacy proposal page passes `archived`, which sets `Astro.cache.set({ maxAge: 2592000 })` (`ARCHIVE_RULE`, 30 days): its record never changes. An open proposal page keeps the route's 12 hours, so "Voting ended, final record pending" can show up to 12 hours after the end date;
+  - if any result has an `error` (server unavailable, or not found), the page calls `Astro.cache.set(false)`: a "data unavailable" page or a 404 is never cached, whatever `archived` says.
+- **No purge:** pages expire on their own, so nothing calls `Astro.cache.invalidate()`.
+- **Pinned versions:** the Cloudflare provider is still experimental, so `astro` and `@astrojs/cloudflare` are pinned to exact versions in `package.json` (no `^` or `~`). Upgrade them together and re-run the checks.
 
-### Navigation Structure
+### Fallback: caching by hand
 
-```
-Agreements (clickable → /agreements/)
-├─ Dao (collapsible folder)
-│  └─ • Operating Agreement
+If the Cloudflare provider changes or is withdrawn, do the same thing by hand:
 
-Policies (clickable → /policies/)
-├─ Metagovernance (collapsible folder)
-│  ├─ • Amendment Policy
-│  └─ • Dispute Policy
-├─ Operations (collapsible folder)
-└─ Platforms (collapsible folder)
-
-Proposals (clickable → /proposals/)
-└─ Individual proposals (sorted by date)
-
-Reference (static links)
-├─ • Governance Framework
-└─ • Contributing
-```
-
-### Key Features
-
-1. **Dynamic Generation** - Automatically built from content collections
-2. **Hierarchical Organization** - Groups content by folder structure
-3. **Clickable Top-Level Folders** - Main sections link to index pages
-4. **Smart Folder States** - Subfolders collapse/expand based on current page
-5. **Clean Visual Design**:
-   - No bullets on folders (native `<details>` disclosure triangles)
-   - Bullets on individual pages
-   - Bold top-level folder names
-   - Adequate spacing between sections
-6. **Mobile-Optimized** - 44px touch targets, responsive spacing
-
-### Implementation Details
-
-**Content Organization:**
-
-```typescript
-// Query all collections
-const agreements = await getCollection('agreements');
-const policies = await getCollection('policies');
-const proposals = await getCollection('proposals');
-
-// Group by folder
-const groupedPolicies = buildNavTree(policies);
-
-// Format for display
-const navItems = formatNavTree(groupedPolicies);
-```
-
-**Folder State Logic:**
-
-```astro
-<details open={currentPath.startsWith('/collection/folder/')}>
-  <summary>Folder Name</summary>
-  <!-- Child items -->
-</details>
-```
-
-- Top-level folders: Always `open` by default
-- Subfolders: Open when viewing pages within that folder
-- Clicking folder names navigates (top-level only)
-- Clicking triangles toggles expansion
-
-**CSS Architecture:**
-
-- Negative margins align folders with page bullets
-- `.folder-item` class for folders (no bullets)
-- `.page-item` class for pages (with bullets)
-- `.top-level-item` class for main sections (bold, spacing)
-- Mobile breakpoint at 768px with adjusted spacing
-
-**JavaScript Enhancement:**
-
-```typescript
-// Prevent top-level folder links from toggling <details>
-folderLink.addEventListener('click', (e) => {
-  e.stopPropagation();
-});
-```
-
-### Proposals Navigation
-
-Proposals are sorted by `endDate` (most recent first):
-
-- Uses `buildProposalsNavTree()` function
-- Falls back to `lastUpdated` then alphabetical
-- Titles truncated to 59 characters
-- Ellipsis (…) for truncated titles
-
-## Snapshot Proposals Integration
-
-Proposals are fetched dynamically from the Snapshot API rather than loaded from local files.
-
-**Loader:** `src/loaders/snapshot-loader.ts`
-
-### Architecture Overview
-
-```
-┌─────────────────────┐
-│  Snapshot API       │
-│  hub.snapshot.org   │
-└──────────┬──────────┘
-           │ GraphQL Query (build time)
-           ▼
-┌─────────────────────┐
-│  Snapshot Loader    │
-│  - Fetch proposals  │
-│  - Cache results    │
-│  - Calculate votes  │
-│  - Convert markdown │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│  Content Collection │
-│  (proposals)        │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│  Dynamic Routes     │
-│  /proposals/[slug]  │
-└─────────────────────┘
-```
-
-### Key Features
-
-1. **GraphQL API Integration** - Fetches from Snapshot at build time
-2. **Intelligent Caching** - File-based cache at `src/.snapshot-cache.json`
-3. **Voting Calculation** - Determines pass/fail with 50% threshold
-4. **Content Sanitization** - Removes dangerous HTML/JavaScript
-5. **Markdown Conversion** - Converts proposal bodies to HTML
-6. **Type Safety** - Full TypeScript with Zod validation
-
-### Caching Strategy
-
-**Cache Location:** `src/.snapshot-cache.json` (gitignored)
-
-**Cache Validation:**
-- Uses proposal ID + end timestamp + state
-- Closed proposals are immutable on Snapshot
-- Cached HTML is always valid for closed proposals
-- Significantly speeds up subsequent builds
-
-**Cache Structure:**
-
-```typescript
-{
-  id: string,           // Proposal ID
-  end: number,          // End timestamp
-  state: string,        // 'closed'
-  htmlBody: string,     // Pre-rendered HTML
-  data: object,         // Proposal metadata
-  cachedAt: number      // Cache timestamp
-}
-```
-
-### Configuration
-
-```typescript
-proposals: defineCollection({
-  loader: snapshotLoader({
-    space: 'superbenefit.eth',        // Snapshot space
-    limit: 20,                         // Max proposals
-    includeFailedProposals: false,     // Only passed proposals
-    useMockData: false,                // Use mock data for testing
-  }),
-  schema: snapshotProposalSchema,
-})
-```
-
-For detailed information, see [SNAPSHOT_LOADER.md](./SNAPSHOT_LOADER.md).
-
-## Build Process
-
-### Build Pipeline
-
-1. **Content Loading**
-   - Load local markdown from governance submodule
-   - Fetch proposals from Snapshot API (with caching)
-   - Validate all content against schemas
-
-2. **Page Generation**
-   - Generate pages via `getStaticPaths()`
-   - Render markdown to HTML
-   - Extract headings for table of contents
-   - Apply Starlight page wrapper
-
-3. **Asset Processing**
-   - Optimize images with Sharp
-   - Bundle and minify CSS/JavaScript
-   - Copy static assets from `public/`
-
-4. **Output**
-   - Static HTML files to `./dist/`
-   - Optimized assets with content hashing
-   - Sitemap and RSS feed (if configured)
-
-### Performance Optimizations
-
-- **Static Generation** - All pages pre-rendered at build time
-- **Image Optimization** - Automatic responsive images with Sharp
-- **Code Splitting** - Astro's intelligent bundling
-- **Caching** - Snapshot loader caches processed proposals
-- **Lazy Loading** - Images load lazily by default
-
-## Configuration Files
-
-### astro.config.mjs
-
-Main Astro and Starlight configuration:
-
-```javascript
-export default defineConfig({
-  site: 'https://governance.superbenefit.org',
-  integrations: [
-    starlight({
-      title: 'SuperBenefit Governance',
-      social: {
-        github: 'https://github.com/superbenefit/governance',
-        discord: 'https://discord.gg/superbenefit',
-      },
-      // Custom sidebar disabled (using custom component)
-      sidebar: [],
-      components: {
-        Sidebar: './src/components/starlight/Sidebar.astro',
-      },
-    }),
-  ],
-});
-```
-
-### src/content.config.ts
-
-Content collections and schema definitions:
-
-```typescript
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
-
-const collections = {
-  agreements: defineCollection({ ... }),
-  policies: defineCollection({ ... }),
-  proposals: defineCollection({ ... }),
-};
-
-export { collections };
-```
-
-### tsconfig.json
-
-TypeScript configuration with strict checking:
-
-```json
-{
-  "extends": "astro/tsconfigs/strict"
-}
-```
-
-## Why This Architecture?
-
-This architecture provides:
-
-1. **Single Source of Truth** - Content lives in governance repository
-2. **Full Routing Control** - Not constrained by Starlight conventions
-3. **Starlight UI Benefits** - Beautiful aesthetics without routing limitations
-4. **Type Safety** - Schema validation catches errors early
-5. **Maintainability** - Clear separation between site code and content
-6. **Flexibility** - Easy to add collections or modify routing
-7. **Performance** - Static generation with optimized assets
-8. **Developer Experience** - Clear structure, type checking, hot reload
-
-## Further Reading
-
-- [CONTENT.md](./CONTENT.md) - Content management and submodules
-- [DEVELOPMENT.md](./DEVELOPMENT.md) - Development workflow
-- [SNAPSHOT_LOADER.md](./SNAPSHOT_LOADER.md) - Snapshot integration details
-- [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)
-- [Starlight Documentation](https://starlight.astro.build/)
+1. Remove `cache` (and `routeRules`) from `astro.config.mjs`.
+2. Turn on Workers Cache for the site in `cloudflare.config.ts`, under `worker`:
+
+   ```ts
+   cache: { enabled: true },
+   ```
+
+3. Have `cachePage()` in `src/cache.ts` set the headers itself instead of calling `Astro.cache.set()`: `Astro.response.headers.set('Cache-Control', 'public, max-age=43200')` on every governance page, `public, max-age=2592000` on an archived or legacy proposal page, and `Cache-Control: no-store` when a result has an error. Pages keep calling `cachePage()` unchanged.
+
+There is still no purge.
+
+## Navigation
+
+`src/sidebar.mjs` exports the fixed sidebar, used by every page including on-demand ones:
+
+1. Governance (`/governance/`)
+2. Proposals (`/proposals/`)
+3. Members (`/members/`)
+4. Agreements (group, autogenerated from `agreements/`)
+5. Policies (group, autogenerated from `policies/`)
+
+## Styling
+
+- `src/styles/tokens.css`: SuperBenefit's design tokens, copied unchanged from `tokens.css` in superbenefit/design-system, which copies them from the relaunch of superbenefit.org. Don't edit values here; copy the file again to update it.
+- `src/styles/custom.css`: maps the tokens onto Starlight's CSS variables for the light and dark themes. No colour or font value is defined outside `tokens.css`.
+- Fonts: Playfair Display and Inter come from Astro's fonts config in `astro.config.mjs`, as in the relaunch. `src/components/Head.astro` adds them to Starlight's head, and `tokens.css` reads them as `--font-playfair` and `--font-inter`.
+
+## Worker
+
+`cloudflare.config.ts` holds the Worker's name, compatibility settings and bindings. It names no account and no domain: Workers Builds supplies the account, and locally `CLOUDFLARE_ACCOUNT_ID` does, and the domains are set in the Cloudflare dashboard. `@astrojs/cloudflare` 15 reads it, and `astro build` writes the Build Output to `.cloudflare/output/v1/`: the Worker's config in `workers/default/worker.config.json`, its code in `workers/default/bundle/` and the static pages in `workers/default/assets/`. `cf deploy --prebuilt` deploys that output. Its only binding besides `ASSETS` is the `GOVERNANCE` service binding to the `governance-server` Worker (no `exportName`, so the server's `fetch` handler). It has no KV, D1 or R2. `GOVERNANCE_URL` is declared as a secret in `development` mode only (`astro dev`), so no build carries it. The built config also has `"cache": { "enabled": true }`, added by the Cloudflare cache provider (see Caching).
+
+## Checks
+
+- `npm run check`: `astro check`.
+- `npm run build`.
+- `npm test`: `node:test` suites in `test/` that check the Build Output (every agreement and policy prerendered, no KV namespace, the `GOVERNANCE` service binding, the on-demand route absent from the static output, the sidebar, Workers Cache turned on) and run the built Worker in Miniflare to fetch an agreement and the governance pages. The Worker test serves the bodies, proposals, members and activity fixtures from a local Node server through the `GOVERNANCE` binding and checks the pages' text (the open, archived and legacy proposal views), evidence links, 404, cache headers (12 hours, 30 days for archived and legacy proposals), and the "data unavailable" state with `no-store` when that server is down.
+  - `test/describe.test.mjs`, `test/proposals.test.mjs`, `test/proposal.test.mjs` and `test/members.test.mjs` check the pages' pure functions against the fixtures.
+  - `test/cache.test.mjs` checks the pinned versions, the `cache` provider and `routeRules`, and runs `cachePage()` against Astro's own `AstroCache`, seeded from `routeRules` as Astro does per request, with the Cloudflare provider's headers.
+  - `test/loader.test.mjs` runs the live collections through Astro's `getLiveCollection` / `getLiveEntry` in Node, with a fake service binding serving `test/fixtures/governance/` (documents captured from the server's handlers over the real chain history: the four Admin proposals archived, GCP-1 open). `test/support/hooks.mjs` maps `cloudflare:workers` and `astro:content` for Node.
+  - `test/types.test.mjs` renames fields in a copy of the generated types and checks that the loader then fails to type-check.
+
+CI runs all three on every push and pull request.

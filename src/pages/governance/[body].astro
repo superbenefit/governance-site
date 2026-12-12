@@ -1,0 +1,166 @@
+---
+/**
+ * /governance/[body]: one governance body, rendered on request in the Worker
+ * (docs/PLAN.md §7 Body page): its settings, its members, and its
+ * permissions in plain language, including grants to anyone and what each
+ * condition currently allows, each with Etherscan and Blockscout links.
+ *
+ * `[body]` is the body's entry id in the `bodies` collection: its slug
+ * lowercased (`gcp`, `sbp`, `admin`), or its lowercase address while its
+ * metadata is pending. The loader also accepts the address.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveCollection, getLiveEntry } from 'astro:content';
+import DataUnavailable from '../../components/DataUnavailable.astro';
+import EvidenceLinks from '../../components/EvidenceLinks.astro';
+import { cachePage } from '../../cache.ts';
+import {
+	directoryFor,
+	formatToken,
+	isNotFound,
+	kindName,
+	memberNoun,
+	membershipsIn,
+	permissionLines,
+	settingRows,
+} from '../../governance/describe.ts';
+import { addressOf, etherscanAddress, memberPath } from '../../governance/links.ts';
+
+export const prerender = false;
+
+const param = Astro.params.body ?? '';
+const body = await getLiveEntry('bodies', param);
+const members = body.entry ? await getLiveCollection('members', { body: body.entry.data.id }) : undefined;
+cachePage(Astro.cache, members ? [body, members] : [body]);
+
+const notFound = isNotFound(body.error);
+if (notFound) Astro.response.status = 404;
+
+const data = body.entry?.data;
+const memberList = data && members?.entries ? membershipsIn(data, members.entries.map((e) => e.data)) : undefined;
+const directory = data && directoryFor(data, members?.entries?.map((e) => e.data));
+const settings = data && directory ? settingRows(data, memberList?.length, directory) : [];
+const permissions = directory ? permissionLines(directory) : [];
+const tokenColumns = data?.kind === 'tokenVoting';
+const HEADINGS = [
+	{ depth: 2, slug: 'settings', text: 'Settings' },
+	{ depth: 2, slug: 'permissions', text: 'Who can do what' },
+	{ depth: 2, slug: 'members', text: 'Members' },
+];
+---
+
+{
+	notFound ? (
+		<StarlightPage frontmatter={{ title: 'Body not found', description: 'No governance body has this address.' }}>
+			<p>
+				There is no governance body called <code>{param}</code>. See the <a href="/governance/">list of bodies</a>.
+			</p>
+		</StarlightPage>
+	) : !data || !directory ? (
+		<StarlightPage frontmatter={{ title: 'Governance body', description: 'A governance body of SuperBenefit DAO.' }}>
+			<DataUnavailable />
+		</StarlightPage>
+	) : (
+		<StarlightPage
+			frontmatter={{
+				title: data.name,
+				description: `${data.name}, a ${kindName(data).toLowerCase()} body of SuperBenefit DAO: its settings, members and permissions.`,
+			}}
+			headings={HEADINGS}
+		>
+			<p>
+				{kindName(data)} body, {data.description} Contract{' '}
+				<a href={etherscanAddress(data.id)} rel="external noopener">
+					<code>{addressOf(data.id)}</code>
+				</a>
+				, installed at block {data.installedBlock}.
+			</p>
+			{!data.supported && <p>The governance server cannot read this plugin's build, so its data may be incomplete.</p>}
+
+			<h2 id="settings">Settings</h2>
+			{settings.length ? (
+				<dl class="governance-settings">
+					{settings.map((row) => (
+						<>
+							<dt>{row.label}</dt>
+							<dd>{row.value}</dd>
+						</>
+					))}
+				</dl>
+			) : (
+				<p>No settings have been recorded for this body.</p>
+			)}
+
+			<h2 id="permissions">Who can do what</h2>
+			{permissions.length ? (
+				<ul class="governance-permissions">
+					{permissions.map((line) => (
+						<li data-permission={line.permission.permission ?? line.permission.permissionId}>
+							<p>
+								{line.who.href ? <a href={line.who.href}>{line.subject}</a> : line.subject} can{' '}
+								{line.action}.{line.condition && ` ${line.condition}`}
+							</p>
+							<p>
+								<small>
+									<code>{line.permission.permission ?? line.permission.permissionId}</code>.{' '}
+									<EvidenceLinks evidence={line.permission.evidence} />
+								</small>
+							</p>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p>No permissions are granted on or by this body.</p>
+			)}
+
+			<h2 id="members">Members</h2>
+			{!memberList ? (
+				<DataUnavailable />
+			) : memberList.length === 0 ? (
+				<p>This body has no {memberNoun(data)}.</p>
+			) : (
+				<>
+					<p>
+						{memberList.length} {memberList.length === 1 ? memberNoun(data).replace(/s$/, '') : memberNoun(data)}.
+					</p>
+					<table class="governance-members">
+						<thead>
+							<tr>
+								<th scope="col">Member</th>
+								<th scope="col">Role</th>
+								{tokenColumns && <th scope="col">Voting power</th>}
+								{tokenColumns && <th scope="col">Balance</th>}
+								{tokenColumns && <th scope="col">Delegate</th>}
+								<th scope="col">Since</th>
+							</tr>
+						</thead>
+						<tbody>
+							{memberList.map(({ member, membership }) => (
+								<tr>
+									<td>
+										<a href={memberPath(member.address)}>{member.ensName ?? <code>{member.address}</code>}</a>
+									</td>
+									<td>{membership.role}</td>
+									{tokenColumns && <td>{membership.weight === undefined ? '' : formatToken(membership.weight)}</td>}
+									{tokenColumns && <td>{membership.balance === undefined ? '' : formatToken(membership.balance)}</td>}
+									{tokenColumns && (
+										<td>
+											{membership.delegate === undefined
+												? ''
+												: membership.delegate.toLowerCase() === member.address.toLowerCase()
+													? 'self'
+													: directory.names.get(membership.delegate.toLowerCase())?.label ?? membership.delegate}
+										</td>
+									)}
+									<td>
+										<EvidenceLinks evidence={membership.evidence} />
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</>
+			)}
+		</StarlightPage>
+	)
+}

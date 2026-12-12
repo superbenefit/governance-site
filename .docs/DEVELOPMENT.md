@@ -1,189 +1,164 @@
 # Development Guide
 
-This guide covers day-to-day development tasks for the SuperBenefit Governance Site.
+Day-to-day development for the SuperBenefit Governance Site.
 
 ## Prerequisites
 
-- **Node.js** v18 or higher
-- **npm** or your preferred package manager
+- **Node.js** 26.15.0 (pinned in `.node-version`; Astro 7 needs 22.23.4 or newer)
+- **npm**
 - **Git** with submodule support
 
 ## Installation
 
-1. Clone the repository with submodules:
-
 ```bash
 git clone --recurse-submodules https://github.com/superbenefit/governance-site.git
 cd governance-site
-```
-
-If you've already cloned without submodules:
-
-```bash
-git submodule init
-git submodule update
-```
-
-2. Install dependencies:
-
-```bash
 npm install
 ```
 
-## Development Commands
+If you cloned without submodules:
 
-All commands are run from the root of the project:
+```bash
+git submodule update --init
+```
+
+## Commands
 
 | Command | Action |
 |---------|--------|
-| `npm install` | Install dependencies |
-| `npm run dev` | Start local dev server at `localhost:4321` |
-| `npm run build` | Build production site to `./dist/` |
-| `npm run preview` | Preview production build locally |
-| `npm run astro ...` | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI |
+| `npm run dev` | Dev server at `localhost:4321` (runs on-demand routes in `workerd`) |
+| `npm run check` | `astro check` (type check) |
+| `npm run build` | Build the Build Output into `.cloudflare/output/v1/`: static pages in `workers/default/assets/`, the Worker in `workers/default/bundle/` |
+| `npm test` | Check the Build Output (run `npm run build` first), including running the built Worker in Miniflare |
+| `npm run preview` | `astro preview`: run the built Worker locally in `workerd` |
+| `npm run deploy` | `cf deploy`: build and deploy to Cloudflare. Not part of the development workflow; Workers Builds deploys |
+| `npm run api:types` | Regenerate `types/governance-api.d.ts` from the server's `/api/v1/openapi.json` |
+
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
+
+### Running the built Worker
+
+```bash
+npm run build
+npm run preview
+curl http://localhost:4321/governance/
+```
+
+`astro preview` runs the Build Output locally in `workerd` and needs no Cloudflare account. Deploys are not part of the development workflow.
+
+### Governance data in local dev
+
+Governance pages read the governance server's API through the live loader. In `npm run dev`, set `GOVERNANCE_URL` to a server origin (for example `http://127.0.0.1:8787` when the server runs locally) in `.dev.vars` or in the environment. `cloudflare.config.ts` declares `GOVERNANCE_URL` as a secret in `development` mode only, so builds never carry it. It takes precedence over the `GOVERNANCE` binding.
+
+Without it, governance pages get an error from the loader and show their "data unavailable" state.
+
+### Regenerating the API types
+
+`types/governance-api.d.ts` is generated and committed. When the server's API changes:
+
+```bash
+npm run api:types                                    # /api/v1/openapi.json on GOVERNANCE_URL, else the server's public origin
+npm run api:types -- ../governance-server/openapi.json  # or the server repository's committed document
+```
+
+The server's committed `openapi.json` is byte-identical to what it serves at `/api/v1/openapi.json`. Then run `npm run check`: it fails wherever the loader uses a field that changed.
 
 ## Project Structure
 
 ```
 governance-site/
 ├── .docs/                     # Technical documentation
-├── public/                    # Static assets (favicons, etc.)
+├── .github/workflows/         # CI and the submodule update workflow
+├── public/                    # Static assets (favicon)
 ├── src/
-│   ├── assets/               # Images and media files
-│   ├── components/
-│   │   └── starlight/
-│   │       └── Sidebar.astro     # Custom navigation sidebar
 │   ├── content/
-│   │   ├── docs/             # Empty (required by Starlight)
-│   │   └── governance/       # Git submodule (governance repo)
-│   │       ├── agreements/   # Agreement markdown files
-│   │       ├── policies/     # Policy markdown files
-│   │       └── proposals/    # Proposal markdown files (unused)
-│   ├── loaders/              # Custom content loaders
-│   │   └── snapshot-loader.ts    # Snapshot API integration
-│   ├── pages/                # Route pages
-│   │   ├── index.astro       # Home/landing page
-│   │   ├── agreements/       # Agreements index & pages
-│   │   ├── policies/         # Policies index & pages
-│   │   └── proposals/        # Proposals index & pages
+│   │   ├── governance/        # Git submodule (governance repo) - never edit here
+│   │   └── docs -> governance # Symlink: Starlight's docs directory
+│   ├── components/            # DataUnavailable, EvidenceLinks, Head (fonts)
+│   ├── governance/            # Pure functions behind the governance pages:
+│   │                          #   describe.ts (bodies, plain language),
+│   │                          #   links.ts (paths, explorer links), members.ts,
+│   │                          #   proposal.ts (one proposal), proposals.ts (list, filters)
+│   ├── loaders/
+│   │   └── governance.ts      # The live loader: the only code that knows the server
+│   ├── pages/                 # On-demand governance routes
+│   │   ├── governance/        # /governance, /governance/[body]
+│   │   ├── proposals/         # /proposals, /proposals/[slug]
+│   │   └── members/           # /members, /members/[address]
+│   ├── cache.ts               # cachePage(): route caching for governance pages
 │   ├── styles/
-│   │   └── custom.css        # Custom CSS
-│   └── content.config.ts     # Content collections config
-├── astro.config.mjs          # Astro and Starlight config
-├── CLAUDE.md                 # AI assistant guidance
-├── CONTRIBUTING.md           # Contributor guidelines
-└── package.json
+│   │   ├── tokens.css         # SuperBenefit design tokens, copied from design-system
+│   │   └── custom.css         # Maps the tokens onto Starlight's theme
+│   ├── sidebar.mjs            # The fixed sidebar
+│   ├── content.config.ts      # The docs collection
+│   └── live.config.ts         # Live collections: bodies, proposals, members, activities
+├── scripts/api-types.mjs      # `npm run api:types`
+├── test/                      # Build-output and loader tests (node:test)
+├── types/                     # Generated API types and the cloudflare:workers declaration
+├── astro.config.mjs           # Astro, Starlight and adapter config
+├── cloudflare.config.ts       # Worker settings (written into the Build Output's worker.config.json)
+└── LICENSE                    # MIT
 ```
 
-## Common Development Tasks
+## Common Tasks
 
-### Starting Local Development
+### Updating governance content
 
-```bash
-npm run dev
-```
-
-The site will be available at `http://localhost:4321`. Changes to most files will hot-reload automatically.
-
-### Building for Production
+See [CONTENT.md](./CONTENT.md).
 
 ```bash
-npm run build
-```
-
-The built site will be output to `./dist/`. You can preview it with:
-
-```bash
-npm run preview
-```
-
-### Updating Governance Content
-
-See [CONTENT.md](./CONTENT.md) for detailed instructions on working with the governance submodule.
-
-Quick version:
-
-```bash
-# Pull latest governance content
 git submodule update --remote src/content/governance
-
-# Commit the submodule reference
 git add src/content/governance
-git commit -m "Update governance submodule to latest"
+git commit -m "chore: Update governance submodule"
 ```
 
-### Working with Components
+### Adding an on-demand page
 
-The site uses Starlight components available from `@astrojs/starlight/components`:
+Create a page under `src/pages/` with `export const prerender = false` and wrap it in `<StarlightPage>`:
 
 ```astro
 ---
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+export const prerender = false;
 ---
-
-<CardGrid>
-  <Card title="Title" icon="star">
-    Content goes here
-  </Card>
-</CardGrid>
+<StarlightPage frontmatter={{ title: 'Members' }}>...</StarlightPage>
 ```
 
-### Modifying Navigation
+It gets the site sidebar automatically. Everything else stays prerendered.
 
-The custom sidebar navigation is in `src/components/starlight/Sidebar.astro`. It automatically generates navigation from the governance content collections.
+A governance page also adds its route to `routeRules` in `astro.config.mjs` (and to the set `test/cache.test.mjs` expects) if it is new, and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a page that never changes, such as an archived or legacy proposal, `true` to cache it for 30 days):
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md#custom-navigation-sidebar) for details on how it works.
+```astro
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveCollection } from 'astro:content';
+import { cachePage } from '../../cache.ts';
+export const prerender = false;
+const bodies = await getLiveCollection('bodies');
+cachePage(Astro.cache, [bodies]);
+---
+<StarlightPage frontmatter={{ title: 'Bodies' }}>
+	...
+</StarlightPage>
+```
 
-### Configuration Files
+Do not import from `@astrojs/starlight/components` (the barrel pulls Expressive Code into the Worker and breaks its build); import `StarlightPage` by its file path as above. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path (`test/repo.test.mjs` checks this).
 
-- **astro.config.mjs** - Astro and Starlight configuration (site title, social links, etc.)
-- **src/content.config.ts** - Content collections and schema definitions
-- **tsconfig.json** - TypeScript configuration
+See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and `astro preview` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
+
+### Navigation
+
+The sidebar is fixed in `src/sidebar.mjs`: Governance, Proposals, Members, Agreements, Policies. Agreements and Policies list their pages automatically from the submodule.
 
 ## Troubleshooting
 
-### Port Already in Use
-
-If port 4321 is already in use:
-
-```bash
-npm run dev -- --port 3000
-```
-
-### Submodule Issues
-
-If the governance submodule appears empty:
-
-```bash
-git submodule update --init --recursive
-```
-
-### Build Errors
-
-Clear the cache and rebuild:
-
-```bash
-rm -rf .astro node_modules/.astro
-npm run build
-```
-
-### Type Errors
-
-Run the Astro type checker:
-
-```bash
-npm run astro check
-```
+- **Submodule empty:** `git submodule update --init`
+- **Port in use:** `npm run dev -- --port 3000`
+- **Stale build:** `rm -rf .astro dist && npm run build`
 
 ## Further Reading
 
-- [Content Management](./CONTENT.md) - Working with governance content and submodules
-- [Architecture](./ARCHITECTURE.md) - System architecture and technical design
-- [Snapshot Loader](./SNAPSHOT_LOADER.md) - Snapshot proposals integration
-- [Contributing](../CONTRIBUTING.md) - Contribution guidelines
-
-## External Resources
-
-- [Astro Documentation](https://docs.astro.build)
-- [Starlight Documentation](https://starlight.astro.build/)
+- [Content Management](./CONTENT.md)
+- [Architecture](./ARCHITECTURE.md)
+- [System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)
+- [Contributing](../CONTRIBUTING.md)

@@ -6,7 +6,7 @@ This guide explains how governance content is organized and managed through the 
 
 The governance documentation content is maintained in a **separate repository**: [superbenefit/governance](https://github.com/superbenefit/governance)
 
-This content is integrated into the site using a **git submodule** located at `src/content/governance/`. This approach maintains a single source of truth for governance content while enabling dynamic page generation through Astro content loaders.
+This content is integrated into the site using a **git submodule** located at `src/content/governance/`. This approach maintains a single source of truth for governance content while Starlight prerenders one page per file at build time.
 
 ## Content Structure
 
@@ -22,7 +22,7 @@ src/content/governance/
 │   ├── metagovernance/  # Meta-governance policies
 │   ├── operations/      # Operational policies
 │   └── platforms/       # Platform-specific policies
-└── proposals/           # (Not used - proposals come from Snapshot API)
+└── proposals/           # (Not published - proposals come from the governance server)
     └── index.md         # Proposals landing page content
 ```
 
@@ -50,7 +50,9 @@ git submodule update
 
 ## Updating Governance Content
 
-To pull the latest governance content from the governance repository:
+Updates happen without a manual step. When the governance repository's `main` branch changes, its `notify-site.yml` sends a `governance-updated` repository dispatch to this repository. `.github/workflows/update-submodule.yml` then moves the submodule to the latest commit, opens a pull request and merges it into `main`, where Workers Builds builds and deploys the site. The same workflow also runs every 12 hours, in case a dispatch doesn't arrive, and can be started by hand from the Actions tab.
+
+To pull the latest governance content by hand:
 
 ```bash
 git submodule update --remote src/content/governance
@@ -62,9 +64,7 @@ After updating, you'll need to commit the new submodule reference:
 
 ```bash
 git add src/content/governance
-git commit -m "Update governance submodule to latest
-
-Co-authored-by: rathermercurial <rathermercurial@protonmail.com>"
+git commit -m "Update governance submodule to latest"
 ```
 
 ## Important Rules
@@ -106,57 +106,32 @@ git status
 
 ## Content Schema
 
-All governance content must include frontmatter with required fields:
-
-### Required Fields
+Published files use [Starlight's frontmatter](https://starlight.astro.build/reference/frontmatter/). `title` is required:
 
 ```yaml
 ---
+title: Document Title
 description: A brief description of this document
 ---
 ```
 
-### Optional Fields
-
-```yaml
----
-title: Document Title  # If omitted, extracted from first H1 heading
-description: A brief description of this document
-status: active  # Can be: draft, active, deprecated
-lastUpdated: 2024-01-15
-tags:
-  - governance
-  - policy
-relatedDocs:
-  - /policies/related-policy
----
-```
+`readme.md` files are maintainer notes and are not published, so they need no frontmatter.
 
 ## How Content Becomes Pages
 
-The site automatically generates pages from governance content:
-
-1. **Content Collections** - Astro scans `src/content/governance/` and creates typed collections
-2. **Schema Validation** - Each file is validated against the governance schema
-3. **Dynamic Routes** - Pages are generated at build time via `[...slug].astro` files
-4. **Navigation** - The custom sidebar automatically reflects the content structure
+1. **Docs collection** - Starlight's `docs` collection reads `index.md`, `agreements/` and `policies/` through `src/content/docs`, a symlink to the submodule (`src/content.config.ts`).
+2. **Schema validation** - Each file is validated against Starlight's docs schema; a missing `title` fails the build.
+3. **Prerendering** - Starlight prerenders one page per file at build time.
+4. **Navigation** - The Agreements and Policies sidebar groups list the pages automatically.
 
 ### URL Mapping
 
-Files in the submodule map to URLs:
-
 | File Path | URL |
 |-----------|-----|
+| `index.md` | `/` |
+| `agreements/index.md` | `/agreements/` |
 | `agreements/dao/operating-agreement.md` | `/agreements/dao/operating-agreement/` |
 | `policies/operations/authority-delegation.md` | `/policies/operations/authority-delegation/` |
-
-### Index Pages
-
-Each collection has an index page that combines:
-- Static content from `index.md` in the governance repository
-- Dynamically generated list of all documents in that collection
-
-For example, `/agreements/` displays content from `src/content/governance/agreements/index.md` plus cards for all agreements.
 
 ## Troubleshooting
 
@@ -256,7 +231,7 @@ git commit -m "Switch governance submodule back to main"
 
 ## Further Reading
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md#content-loader-architecture) - How content loading works
+- [ARCHITECTURE.md](./ARCHITECTURE.md#content) - How content becomes pages
 - [DEVELOPMENT.md](./DEVELOPMENT.md#project-structure) - Project structure overview
 - [Git Submodules Documentation](https://git-scm.com/book/en/v2/Git-Tools-Submodules)
 - [Governance Repository](https://github.com/superbenefit/governance)

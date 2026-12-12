@@ -1,0 +1,60 @@
+---
+/**
+ * /governance: SuperBenefit DAO's governance bodies, rendered on request in
+ * the Worker (docs/PLAN.md §7 Pages), with a link to the server's daoURI for
+ * other tools.
+ *
+ * The daoURI is the server's own absolute URL of its DAOIP-2 entry document,
+ * `DAO_URI` from the loader, the only code that knows the server.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveCollection } from 'astro:content';
+import DataUnavailable from '../../components/DataUnavailable.astro';
+import { cachePage } from '../../cache.ts';
+import { kindName, summary } from '../../governance/describe.ts';
+import { bodyPath } from '../../governance/links.ts';
+import { DAO_URI } from '../../loaders/governance.ts';
+
+export const prerender = false;
+
+const bodies = await getLiveCollection('bodies');
+cachePage(Astro.cache, [bodies]);
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Governance',
+		description: "SuperBenefit DAO's governance bodies, their settings and who can do what.",
+	}}
+	headings={[
+		{ depth: 2, slug: 'bodies', text: 'Bodies' },
+		{ depth: 2, slug: 'for-other-tools', text: 'For other tools' },
+	]}
+>
+	<p>
+		SuperBenefit DAO runs on Ethereum as an Aragon DAO. Its governance bodies below decide what the
+		DAO does; each page shows a body's settings, its members and who can do what, with links to the
+		on-chain evidence.
+	</p>
+	{
+		!bodies.entries ? (
+			<DataUnavailable />
+		) : (
+			<>
+				<h2 id="bodies">Bodies</h2>
+				<ul class="governance-bodies">
+					{bodies.entries.map(({ id, data }) => (
+						<li>
+							<a href={bodyPath(id)}>{data.name}</a> ({kindName(data)}). {summary(data)}
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+	<h2 id="for-other-tools">For other tools</h2>
+	<p>
+		The same data is published as a read-only DAOIP-2 API. Its entry document, the daoURI, is{' '}
+		<a href={DAO_URI} class="dao-uri">{DAO_URI}</a>.
+	</p>
+</StarlightPage>

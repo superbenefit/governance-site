@@ -1,0 +1,80 @@
+---
+/**
+ * /members: every member of every governance body, rendered on request in the
+ * Worker (docs/PLAN.md §7, R2): the ENS name when there is one (else the
+ * address) and the bodies the member belongs to, with its role in each.
+ *
+ * Members with an ENS name come first, by name, then the others by address
+ * (sortMembers in src/governance/members.ts). Each row links to the member's
+ * page, `/members/<checksummed address>/`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getLiveCollection } from 'astro:content';
+import DataUnavailable from '../../components/DataUnavailable.astro';
+import { cachePage } from '../../cache.ts';
+import { memberPath } from '../../governance/links.ts';
+import { countLine, memberLabel, membershipViews, sortMembers } from '../../governance/members.ts';
+
+export const prerender = false;
+
+const [members, bodies] = await Promise.all([getLiveCollection('members'), getLiveCollection('bodies')]);
+cachePage(Astro.cache, [members, bodies]);
+
+const bodyList = bodies.entries?.map((e) => e.data) ?? [];
+const rows = members.entries ? sortMembers(members.entries.map((e) => e.data)) : undefined;
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Members',
+		description: 'The members of SuperBenefit DAO’s governance bodies: admins, signers and token holders.',
+	}}
+	headings={[]}
+>
+	<p>
+		Everyone who belongs to a governance body of SuperBenefit DAO: its admins, the signers of its multisig
+		circles and the holders of its governance token. Each member’s page shows the evidence for each
+		membership and the member’s votes.
+	</p>
+
+	{
+		!rows ? (
+			<DataUnavailable />
+		) : rows.length === 0 ? (
+			<p>No members have been recorded yet.</p>
+		) : (
+			<>
+				<p class="governance-member-count">{countLine(rows)}</p>
+				<div class="governance-table">
+					<table class="governance-member-list">
+						<thead>
+							<tr>
+								<th scope="col">Member</th>
+								<th scope="col">Bodies</th>
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((member) => (
+								<tr data-address={member.address}>
+									<td>
+										<a href={memberPath(member.address)}>
+											{member.ensName ? memberLabel(member) : <code>{member.address}</code>}
+										</a>
+									</td>
+									<td>
+										{membershipViews(member, bodyList).map((m, i) => (
+											<>
+												{i > 0 && ', '}
+												<a href={m.bodyHref}>{m.bodyName}</a> ({m.roleLabel.toLowerCase()})
+											</>
+										))}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</>
+		)
+	}
+</StarlightPage>

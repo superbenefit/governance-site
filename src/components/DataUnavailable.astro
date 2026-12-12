@@ -1,0 +1,19 @@
+---
+/**
+ * Shown instead of governance data when the live loader returns an error
+ * (the governance server is unreachable or did not answer with its data).
+ *
+ * It uses Starlight's aside styles directly: importing <Aside> from
+ * '@astrojs/starlight/components' would pull Expressive Code into the Worker.
+ */
+---
+
+<aside aria-label="Data unavailable" class="starlight-aside starlight-aside--caution data-unavailable" role="status">
+	<p class="starlight-aside__title">Data unavailable</p>
+	<div class="starlight-aside__content">
+		<p>
+			Governance data is unavailable right now: the governance server could not be reached. Please try
+			again in a few minutes.
+		</p>
+	</div>
+</aside>

@@ -1,48 +1,70 @@
 name: Update Governance Submodule
 
+# Moves the governance submodule to the latest commit on the governance
+# repository's main branch and merges that change into main, where Workers
+# Builds builds and deploys the site.
+#
+# The governance repository's notify-site.yml starts this with a
+# `governance-updated` repository dispatch when its main branch changes. The
+# schedule catches any change whose dispatch didn't arrive.
+#
+# The workflow merges the pull request itself. A pull request opened with
+# GITHUB_TOKEN starts no other workflow, so waiting for CI or for auto-merge
+# would never finish. Workers Builds is not a workflow: it builds the merge to
+# main and deploys only if that build succeeds.
+
 on:
   repository_dispatch:
     types: [governance-updated]
-  workflow_dispatch:  # Allow manual trigger for testing
+  schedule:
+    - cron: '17 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-governance-submodule
+  cancel-in-progress: false
 
 jobs:
   update-submodule:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-
     steps:
-      - name: Checkout repository with submodules
-        uses: actions/checkout@v4
+      - name: Checkout with the governance submodule
+        uses: actions/checkout@v7
         with:
           submodules: true
-          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Update submodule to latest
+      - name: Move the submodule to the governance repository's main
+        id: update
         run: |
           git submodule update --remote src/content/governance
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The submodule is already at the latest commit."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git -C src/content/governance rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Create Pull Request
-        id: create-pr
-        uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "chore: Update governance submodule to latest"
-          branch: automated/update-governance-submodule
-          delete-branch: true
-          title: "chore: Update governance submodule"
-          body: |
-            Automated update of the governance submodule to the latest content.
-
-            This PR was automatically created by the submodule update workflow.
-            It will auto-merge once the Cloudflare Workers build check passes.
-
-            **Triggered by:** ${{ github.event.client_payload.ref || 'manual workflow dispatch' }}
-
-      - name: Enable auto-merge
-        if: steps.create-pr.outputs.pull-request-number
+      - name: Open and merge a pull request
+        if: steps.update.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: automated/update-governance-submodule
+          SHA: ${{ steps.update.outputs.sha }}
         run: |
-          gh pr merge --auto --squash ${{ steps.create-pr.outputs.pull-request-number }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -am "Update the governance submodule to $SHA"
+          git push --force origin "$BRANCH"
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -z "$pr" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "Update the governance submodule to $SHA" \
+              --body "Moves \`src/content/governance\` to superbenefit/governance@$SHA. Opened and merged by the Update Governance Submodule workflow."
+          fi
+          gh pr merge "$BRANCH" --squash --delete-branch

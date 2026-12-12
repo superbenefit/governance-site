@@ -1,4 +1,4 @@
-// Checks on the production build in dist/. Run `npm run build` first.
+// Checks on the production build in .cloudflare/output/. Run `npm run build` first.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,10 +8,12 @@ import {
 	assertBuilt,
 	client,
 	markdownFiles,
+	root,
 	server,
 	submodule,
 	topLevelSidebarLabels,
 	urlPathFor,
+	workerConfigPath,
 } from './helpers.mjs';
 
 before(assertBuilt);
@@ -36,28 +38,30 @@ test('every agreement and policy is prerendered to HTML', () => {
 	}
 });
 
-test('the generated Wrangler config has no KV namespace and no Images binding', () => {
-	const config = JSON.parse(readFileSync(join(server, 'wrangler.json'), 'utf8'));
-	assert.deepEqual(config.kv_namespaces ?? [], []);
-	assert.equal(config.images, undefined);
+test('the built Worker config has no KV namespace and no Images binding', () => {
+	const config = JSON.parse(readFileSync(workerConfigPath, 'utf8'));
+	const types = Object.values(config.env ?? {}).map((binding) => binding.type);
+	assert.ok(!types.includes('kv'), 'no KV namespace');
+	assert.ok(!types.includes('images'), 'no Images binding');
 });
 
-test('the Cloudflare cache provider turns on Workers Cache in the generated Wrangler config', () => {
+test('the Cloudflare cache provider turns on Workers Cache in the built Worker config', () => {
 	// docs/PLAN.md §7: cacheCloudflare() turns on Workers Cache for the site.
-	const config = JSON.parse(readFileSync(join(server, 'wrangler.json'), 'utf8'));
+	const config = JSON.parse(readFileSync(workerConfigPath, 'utf8'));
 	assert.deepEqual(config.cache, { enabled: true });
 });
 
-test('the Wrangler config binds the governance server as a fetch service binding', () => {
+test('the built Worker binds the governance server as a fetch service binding and nothing else', () => {
 	// docs/PLAN.md §2: fetch, not RPC methods, because Workers Cache only
-	// covers fetch. No `entrypoint` means the server's default fetch handler.
-	const expected = [{ binding: 'GOVERNANCE', service: 'governance-server' }];
-	const config = JSON.parse(readFileSync(join(server, 'wrangler.json'), 'utf8'));
-	assert.deepEqual(config.services, expected);
-	const source = readFileSync(join(server, '..', '..', 'wrangler.jsonc'), 'utf8');
-	const services = source.match(/"services":\s*(\[[\s\S]*?\])/);
-	assert.ok(services, 'wrangler.jsonc declares services');
-	assert.deepEqual(JSON.parse(services[1]), expected);
+	// covers fetch. No `exportName` means the server's default fetch handler.
+	// GOVERNANCE_URL is declared only for `astro dev`, never in a build.
+	const config = JSON.parse(readFileSync(workerConfigPath, 'utf8'));
+	assert.deepEqual(config.env, {
+		ASSETS: { type: 'assets' },
+		GOVERNANCE: { type: 'worker', worker: 'governance-server' },
+	});
+	const source = readFileSync(join(root, 'cloudflare.config.ts'), 'utf8');
+	assert.match(source, /GOVERNANCE: bindings\.worker\(\{ worker: 'governance-server' \}\)/);
 });
 
 test('the on-demand governance routes are not prerendered', () => {

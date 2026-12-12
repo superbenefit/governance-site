@@ -15,8 +15,9 @@ export default defineConfig({
 	// No sessions: the adapter then provisions no KV namespace.
 	session: false,
 	// Route caching in Workers Cache (docs/PLAN.md §7 Caching). The Cloudflare
-	// provider also turns on `"cache": { "enabled": true }` in the generated
-	// dist/server/wrangler.json. It is still experimental, so astro and
+	// provider also turns on `"cache": { "enabled": true }` in the Worker's
+	// config in the Build Output (.cloudflare/output/v1/workers/default/
+	// worker.config.json). It is still experimental, so astro and
 	// @astrojs/cloudflare are pinned to exact versions; .docs/ARCHITECTURE.md
 	// describes the manual fallback.
 	cache: { provider: cacheCloudflare() },

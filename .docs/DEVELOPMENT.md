@@ -4,7 +4,7 @@ Day-to-day development for the SuperBenefit Governance Site.
 
 ## Prerequisites
 
-- **Node.js** 22.23.4 or newer (see `.nvmrc`; Astro 7 requires it)
+- **Node.js** 26.15.0 (pinned in `.node-version`; Astro 7 needs 22.23.4 or newer)
 - **npm**
 - **Git** with submodule support
 
@@ -28,9 +28,10 @@ git submodule update --init
 |---------|--------|
 | `npm run dev` | Dev server at `localhost:4321` (runs on-demand routes in `workerd`) |
 | `npm run check` | `astro check` (type check) |
-| `npm run build` | Build into `./dist/`: static pages in `dist/client/`, the Worker in `dist/server/` |
-| `npm test` | Check `dist/` (run `npm run build` first), including running the built Worker with `wrangler dev` |
-| `npm run preview` | Preview the built Worker locally |
+| `npm run build` | Build the Build Output into `.cloudflare/output/v1/`: static pages in `workers/default/assets/`, the Worker in `workers/default/bundle/` |
+| `npm test` | Check the Build Output (run `npm run build` first), including running the built Worker in Miniflare |
+| `npm run preview` | `astro preview`: run the built Worker locally in `workerd` |
+| `npm run deploy` | `cf deploy`: build and deploy to Cloudflare. Not part of the development workflow; Workers Builds deploys |
 | `npm run api:types` | Regenerate `types/governance-api.d.ts` from the server's `/v1/openapi.json` |
 
 CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
@@ -39,20 +40,17 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` 
 
 ```bash
 npm run build
-npx wrangler dev --config dist/server/wrangler.json
-curl http://localhost:8787/governance/
+npm run preview
+curl http://localhost:4321/governance/
 ```
 
-`wrangler dev` runs locally and needs no Cloudflare account. Deploys are not part of the development workflow.
+`astro preview` runs the Build Output locally in `workerd` and needs no Cloudflare account. Deploys are not part of the development workflow.
 
 ### Governance data in local dev
 
-Governance pages read the governance server's API through the live loader. Locally there are two ways to reach it:
+Governance pages read the governance server's API through the live loader. In `npm run dev`, set `GOVERNANCE_URL` to a server origin (for example `http://127.0.0.1:8787` when the server runs locally) in `.dev.vars` or in the environment. `cloudflare.config.ts` declares `GOVERNANCE_URL` as a secret in `development` mode only, so builds never carry it. It takes precedence over the `GOVERNANCE` binding.
 
-- **Service binding:** run the server with `wrangler dev` in its own checkout. Wrangler connects the site's `GOVERNANCE` binding to it (the bindings table shows `local [connected]`).
-- **`GOVERNANCE_URL`:** put `GOVERNANCE_URL=http://127.0.0.1:8787` (or any server origin) in `.dev.vars`, or pass `--var GOVERNANCE_URL:<origin>` to `wrangler dev`. It takes precedence over the binding.
-
-Without either, governance pages get an error from the loader and show their "data unavailable" state.
+Without it, governance pages get an error from the loader and show their "data unavailable" state.
 
 ### Regenerating the API types
 
@@ -98,7 +96,7 @@ governance-site/
 ├── test/                      # Build-output and loader tests (node:test)
 ├── types/                     # Generated API types and the cloudflare:workers declaration
 ├── astro.config.mjs           # Astro, Starlight and adapter config
-├── wrangler.jsonc             # Worker settings (merged into dist/server/wrangler.json)
+├── cloudflare.config.ts       # Worker settings (written into the Build Output's worker.config.json)
 └── LICENSE                    # MIT
 ```
 
@@ -146,7 +144,7 @@ cachePage(Astro.cache, [bodies]);
 
 Do not import from `@astrojs/starlight/components` (the barrel pulls Expressive Code into the Worker and breaks its build); import `StarlightPage` by its file path as above. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path (`test/repo.test.mjs` checks this).
 
-See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and local `wrangler dev` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
+See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and `astro preview` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
 
 ### Navigation
 

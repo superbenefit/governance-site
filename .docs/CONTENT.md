@@ -62,9 +62,7 @@ After updating, you'll need to commit the new submodule reference:
 
 ```bash
 git add src/content/governance
-git commit -m "Update governance submodule to latest
-
-Co-authored-by: rathermercurial <rathermercurial@protonmail.com>"
+git commit -m "Update governance submodule to latest"
 ```
 
 ## Important Rules

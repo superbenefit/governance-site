@@ -23,8 +23,17 @@ Starlight's `docs` collection (`src/content.config.ts`) uses Astro's `glob()` lo
 | `index.md` | `/` |
 | `agreements/**/*.md` | `/agreements/...` |
 | `policies/**/*.md` | `/policies/...` |
+| `proposals/templates/*.md` | `/proposals/templates/...` |
+| `CODE_OF_CONDUCT.md` | `/code-of-conduct/` |
+| `CONTRIBUTING.md` | `/contributing/` |
 
-`readme.md` files are maintainer notes and are not published. Pages use Starlight's frontmatter schema (`title` is required).
+`readme.md` files are maintainer notes and are not published. Pages use Starlight's frontmatter schema (`title` is required). The code of conduct and contributing guide are a second collection, `rootDocs`, rendered by `src/pages/code-of-conduct.astro` and `src/pages/contributing.astro` inside `<StarlightPage>`.
+
+Links between governance files are written for GitHub (`../voting-policy.md`). `src/plugins/governance-links.mjs`, a Sätteri mdast plugin set in `astro.config.mjs`, rewrites each relative `.md` link to the page the site publishes for that file, matching file names without regard to case, or to the file on GitHub when the site doesn't publish it.
+
+## Old proposal URLs
+
+The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`. `src/legacy-redirects.mjs` maps each of those 16 URLs to `/proposals/<n>-L`, and Astro's `redirects` turns the map into 301 redirects, both in the static assets' `_redirects` file and in the Worker's router, where they take precedence over `/proposals/[slug]`.
 
 ## Live collections
 

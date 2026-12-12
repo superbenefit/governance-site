@@ -1,4 +1,5 @@
 import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
 
@@ -13,16 +14,35 @@ import { docsSchema } from '@astrojs/starlight/schema';
  * - index.md                      -> /
  * - agreements/**\/*.md            -> /agreements/...
  * - policies/**\/*.md              -> /policies/...
+ * - proposals/templates/*.md      -> /proposals/templates/...
  *
  * `readme.md` files are maintainer notes in the governance repository and are
  * not published. The submodule is never edited from this repository.
+ *
+ * `rootDocs` holds the governance repository's code of conduct and contributing
+ * guide, which src/pages/code-of-conduct.astro and contributing.astro render.
  */
 export const collections = {
 	docs: defineCollection({
 		loader: glob({
 			base: './src/content/docs',
-			pattern: ['index.md', 'agreements/**/*.md', 'policies/**/*.md', '!**/readme.md', '!**/README.md'],
+			pattern: [
+				'index.md',
+				'agreements/**/*.md',
+				'policies/**/*.md',
+				'proposals/templates/*.md',
+				'!**/readme.md',
+				'!**/README.md',
+			],
 		}),
 		schema: docsSchema(),
+	}),
+	rootDocs: defineCollection({
+		loader: glob({
+			base: './src/content/governance',
+			pattern: ['CODE_OF_CONDUCT.md', 'CONTRIBUTING.md'],
+			generateId: ({ entry }) => (entry === 'CODE_OF_CONDUCT.md' ? 'code-of-conduct' : 'contributing'),
+		}),
+		schema: z.object({ title: z.string(), description: z.string().optional() }),
 	}),
 };

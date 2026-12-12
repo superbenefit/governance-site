@@ -33,7 +33,9 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` 
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
 - `src/loaders/governance.ts`: the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path (`test/loader.test.mjs` enforces this).
 - `src/governance/`: pure TypeScript behind the pages (Node tests import these files directly).
-- `src/pages/`: the on-demand routes, each with `export const prerender = false`.
+- `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered `/code-of-conduct` and `/contributing` pages.
+- `src/plugins/governance-links.mjs`: a Sätteri Markdown plugin that points links between governance files at site pages, or at GitHub for files the site doesn't publish.
+- `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered.
 - `src/sidebar.mjs`: the fixed sidebar (`test/helpers.mjs` holds the expected one).
 - `src/styles/`: design tokens and the Starlight theme mapping.

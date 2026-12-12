@@ -83,3 +83,21 @@ test('the sidebar shows exactly Governance, Proposals, Members, Agreements, Poli
 		assert.deepEqual(topLevelSidebarLabels(html), SIDEBAR, path);
 	}
 });
+
+test('every proposal template in the submodule is prerendered to HTML', () => {
+	const dir = join(submodule, 'proposals', 'templates');
+	const templates = existsSync(dir) ? markdownFiles(dir) : [];
+	for (const file of templates) {
+		const page = join(client, urlPathFor(file), 'index.html');
+		assert.ok(existsSync(page), `missing ${page} for ${file}`);
+	}
+});
+
+test('no published page links to a relative .md file', () => {
+	const pages = readdirSync(client, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.html'));
+	for (const name of pages) {
+		const hrefs = [...readFileSync(join(client, name), 'utf8').matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+		const relative = hrefs.filter((href) => !/^[a-z]+:/i.test(href) && /\.md(#|$)/i.test(href));
+		assert.deepEqual(relative, [], `${name} links to ${relative.join(', ')}`);
+	}
+});

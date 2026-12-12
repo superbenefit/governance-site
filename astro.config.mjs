@@ -4,6 +4,9 @@ import starlight from '@astrojs/starlight';
 import cloudflare from '@astrojs/cloudflare';
 import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 import { sidebar } from './src/sidebar.mjs';
+import { legacyRedirects } from './src/legacy-redirects.mjs';
+import { satteri } from '@astrojs/markdown-satteri';
+import { governanceLinks } from './src/plugins/governance-links.mjs';
 
 // Static output (Astro's default): agreements and policies are prerendered,
 // and routes that set `export const prerender = false` render on request in
@@ -32,6 +35,12 @@ export default defineConfig({
 		'/members': { maxAge: 43200 },
 		'/members/[address]': { maxAge: 43200 },
 	},
+	// The old site's proposal URLs (src/legacy-redirects.mjs).
+	redirects: legacyRedirects,
+	// Links between governance documents point at site pages
+	// (src/plugins/governance-links.mjs). Sätteri is Astro's default Markdown
+	// processor; Starlight adds its own plugins to it.
+	markdown: { processor: satteri({ mdastPlugins: [governanceLinks] }) },
 	integrations: [
 		starlight({
 			title: 'SuperBenefit Governance',

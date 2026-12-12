@@ -828,3 +828,30 @@ test('no governance page shows a data age or a stale-sync warning', async () => 
 		assert.ok(!html.includes('Data as of block') && !html.includes('Data may be out of date'), path);
 	}
 });
+
+test("each of the old site's 16 proposal URLs redirects permanently to its legacy proposal page", async () => {
+	const { legacyRedirects } = await import('../src/legacy-redirects.mjs');
+	const entries = Object.entries(legacyRedirects);
+	assert.equal(entries.length, 16);
+	for (const [from, to] of entries) {
+		for (const path of [from, `${from}/`]) {
+			const res = await fetch(`${origin}${path}`, { redirect: 'manual' });
+			assert.equal(res.status, 301, path);
+			assert.equal(new URL(res.headers.get('Location') ?? '', origin).pathname, to, path);
+		}
+	}
+	const page = await fetch(`${origin}/proposals/1-L/`);
+	assert.equal(page.status, 200);
+});
+
+test('/code-of-conduct and /contributing render the governance repository files', async () => {
+	for (const [path, file] of [
+		['/code-of-conduct/', 'CODE_OF_CONDUCT.md'],
+		['/contributing/', 'CONTRIBUTING.md'],
+	]) {
+		const res = await fetch(`${origin}${path}`);
+		assert.equal(res.status, 200, path);
+		const title = readFileSync(join(root, 'src', 'content', 'governance', file), 'utf8').match(/^title:\s*(.+)$/m)?.[1].trim();
+		assert.ok(title && text(await res.text()).includes(title), `${path} shows ${title}`);
+	}
+});

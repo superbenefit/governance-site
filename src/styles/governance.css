@@ -76,7 +76,10 @@ body { background: var(--color-cream); }
 .prow .slug { font-weight:700; }
 .prow .sum { font-size: var(--text-sm); line-height:1.5; }
 .prow .side-meta { display:flex; flex-wrap:wrap; gap:.35rem var(--space-md); align-items:center; }
-@media (min-width:900px){ .prow { grid-template-columns: 6.5rem minmax(0,1fr) 12rem; align-items:start; } .prow .side-meta { flex-direction:column; align-items:flex-start; } }
+/* Cards lay out in three columns only where their list is wide enough, so a
+   list in a body page's narrow column stacks as it does on a phone. */
+.plist { container-type: inline-size; }
+@container (min-width: 640px) { .prow { grid-template-columns: 6.5rem minmax(0,1fr) 12rem; align-items:start; } .prow .side-meta { flex-direction:column; align-items:flex-start; } }
 .plist__label { padding-block: .9rem .6rem; }
 
 /* Outcome badges add to .status */
@@ -230,3 +233,17 @@ a.code { text-decoration: none; }
 .permissions { margin: .75rem 0 0; padding-left: 1.25rem; display: grid; gap: .5rem; max-width: 70ch; }
 .evidence { font-size: var(--text-sm); white-space: nowrap; }
 .evidence a { color: inherit; }
+
+/* The header holds eight links (the kit's had six), so the inline nav is set
+   tighter and shows from 1200px, where the page reaches its full width;
+   narrower screens use the Menu button. The lockup never shrinks. */
+.hd__bar > .lock { flex: 0 0 auto; }
+.hd__nav { gap: 0; }
+.hd__nav a { padding-inline: 0.45rem; font-size: 0.8125rem; letter-spacing: 0.04em; white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .hd__nav { display: none; }
+  .hd__menu { display: inline-flex; }
+}
+
+/* Space between the breadcrumbs and the page head, which the kit set flush. */
+.crumbs + .dhead { margin-top: var(--space-md); }

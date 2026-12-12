@@ -62,6 +62,16 @@ export function isIndex(link: Pick<DocLink, 'path'>): boolean {
 	return /(^|\/)index\.md$/.test(link.path);
 }
 
+/**
+ * Whether a document is only a listing of its folder, and so left out of
+ * lists that already show the folder's documents. A folder index under
+ * `agreements/` is an agreement in its own right (the Community Agreements,
+ * the DAO agreements), so it is never just a listing.
+ */
+export function isFolderListing(link: Pick<DocLink, 'path'>): boolean {
+	return isIndex(link) && !link.path.startsWith('agreements/');
+}
+
 /** The proposal, voting and dispute policies: rules every body follows. */
 export const SHARED_RULES = [
 	'policies/metagovernance/proposal-policy.md',

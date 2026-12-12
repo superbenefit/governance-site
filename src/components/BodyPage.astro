@@ -21,7 +21,7 @@ import { addressOf, etherscanAddress, memberPath, shortAddress } from '../govern
 import { decidesLine, findBody, siteBodyByKey } from '../site/bodies.ts';
 import { delegateRows, voteRows } from '../site/body-page.ts';
 import { sideCounts } from '../site/counts.ts';
-import { docLinks, isIndex, SHARED_RULES } from '../site/docs.ts';
+import { docLinks, isFolderListing, SHARED_RULES } from '../site/docs.ts';
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
 
@@ -63,7 +63,7 @@ const shown = own ? [...open, ...own.filter((p) => !open.includes(p))].slice(0, 
 const sectionDocs = docs.filter((d) => d.section === site.section);
 // A folder's index page is left out when the folder's own documents are listed.
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
-const ownDocs = sectionDocs.filter((d) => !isIndex(d) || !sectionDocs.some((o) => o !== d && folderOf(o.path) === folderOf(d.path)));
+const ownDocs = sectionDocs.filter((d) => !isFolderListing(d) || !sectionDocs.some((o) => o !== d && folderOf(o.path) === folderOf(d.path)));
 const sharedDocs = SHARED_RULES.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
 const DELEGATES_SHOWN = 10;
 
@@ -130,7 +130,7 @@ const toc = [
 					<h2 id="proposals" class="h3">Proposals</h2>
 					{own && own.length > 0 && (
 						<a class="more" href={`/proposals/?body=${bodyKey}`}>
-							All {own.length} proposals <Icon name="right" />
+							{own.length === 1 ? 'In the proposals list' : `All ${own.length} proposals`} <Icon name="right" />
 						</a>
 					)}
 				</div>

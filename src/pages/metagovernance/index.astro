@@ -62,7 +62,7 @@ const CATEGORIES = [
 ];
 
 const toc = [
-	{ slug: 'changes', text: 'How governance changes' },
+	{ slug: 'changes', text: 'Changing agreements and policies' },
 	{ slug: 'setup', text: 'On-chain setup' },
 	{ slug: 'admin', text: 'Admins', sub: true },
 	{ slug: 'repository', text: 'The governance repository' },
@@ -80,7 +80,7 @@ const toc = [
 		</p>
 	</div>
 
-	<h2 id="changes" class="h3" style="margin-top: 2.5rem">How governance changes</h2>
+	<h2 id="changes" class="h3" style="margin-top: 2.5rem">Changing agreements and policies</h2>
 	<div class="prose" style="margin-top: 1rem">
 		<p>
 			The <a href={doc('policies/metagovernance/amendment-policy.md')?.href}>Amendment Policy</a> sorts changes into major and minor ones.
@@ -149,7 +149,7 @@ const toc = [
 						</div>
 						<div>
 							<dt class="caps">Installed at block</dt>
-							<dd>{body.installedBlock}</dd>
+							<dd>{Number.isFinite(Number(body.installedBlock)) ? Number(body.installedBlock).toLocaleString('en-US') : body.installedBlock}</dd>
 						</div>
 						{site.key === 'admin' && people && (
 							<div>

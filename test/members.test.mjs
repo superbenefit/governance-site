@@ -131,9 +131,9 @@ describe('memberships', () => {
 		assert.deepEqual(
 			views.map((v) => [v.bodyName, v.roleLabel, v.bodyHref]),
 			[
-				[ADMIN.name, 'Admin', '/governance/admin/'],
-				[GCP.name, 'Signer', '/governance/gcp/'],
-				[SBP.name, 'Token holder', '/governance/sbp/'],
+				['Admin', 'Admin', '/administration/#admin'],
+				['General Circle', 'Signer', '/administration/'],
+				['SuperBenefit Community', 'Token holder', '/community/'],
 			],
 		);
 		views.forEach((v, i) => {
@@ -162,7 +162,7 @@ describe('memberships', () => {
 	test('without the bodies document a membership still links to its body by address', () => {
 		const views = membershipViews({ address: THREE_BODIES, memberships: [{ body: GCP.id, role: 'signer', evidence: { tx: '0x1', logIndex: 1 } }] });
 		assert.equal(views[0].bodyName, '0x05e7…6020');
-		assert.equal(views[0].bodyHref, `/governance/${GCP.id.split(':')[2].toLowerCase()}/`);
+		assert.equal(views[0].bodyHref, '/administration/');
 	});
 
 	test('role labels', () => {

@@ -181,6 +181,11 @@ describe('rewriteGovernanceLink', () => {
 		assert.equal(rewriteGovernanceLink('index.md', '/agreements/'), undefined);
 		assert.equal(rewriteGovernanceLink('index.md', 'https://example.org/a.md'), undefined);
 		assert.equal(rewriteGovernanceLink('index.md', '../other.md'), undefined);
-		assert.equal(rewriteGovernanceLink('index.md', 'agreements/'), undefined);
+	});
+
+	test('a link to a folder goes to the site page for that folder', () => {
+		assert.equal(rewriteGovernanceLink('CONTRIBUTING.md', 'agreements/'), '/agreements/');
+		assert.equal(rewriteGovernanceLink('CONTRIBUTING.md', 'policies/'), '/policies/');
+		assert.equal(rewriteGovernanceLink('index.md', 'agreements/'), '/agreements/');
 	});
 });

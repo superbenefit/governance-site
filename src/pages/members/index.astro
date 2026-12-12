@@ -123,7 +123,7 @@ const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 10
 										const p = power(m);
 										const names = [...new Set(keysOf(m).map((b) => b?.name).filter(Boolean))];
 										return (
-											<tr>
+											<tr data-address={m.address}>
 												<td>
 													<a class={m.ensName ? undefined : 'mono'} href={memberPath(m.address)}>
 														{m.ensName ?? shortAddress(m.address)}

@@ -33,8 +33,12 @@ test('the server has documents, with agreements, policies and proposal templates
 	}
 });
 
+// The home page and the Policies index are pages of their own, so the
+// repository's index.md and policies/index.md are not published.
+const OWN_PAGES = new Set(['index.md', 'policies/index.md']);
+
 test('every governance document is prerendered to HTML with its title', () => {
-	for (const doc of documents) {
+	for (const doc of documents.filter((d) => !OWN_PAGES.has(d.path))) {
 		const page = join(client, urlForGovernanceFile(doc.path), 'index.html');
 		assert.ok(existsSync(page), `missing ${page} for ${doc.path}`);
 		assert.match(readFileSync(page, 'utf8'), new RegExp(`<h1[^>]*>${escapeRegExp(escapeHtml(doc.title))}</h1>`), doc.path);
@@ -68,20 +72,31 @@ test('the built Worker binds the governance server as a fetch service binding an
 });
 
 test('the on-demand governance routes are not prerendered', () => {
-	assert.equal(existsSync(join(client, 'governance')), false);
-	assert.equal(existsSync(join(client, 'governance.html')), false);
+	for (const dir of ['community', 'dao', 'administration', 'metagovernance', 'search', 'members']) {
+		assert.equal(existsSync(join(client, dir, 'index.html')), false, dir);
+	}
+	assert.equal(existsSync(join(client, 'index.html')), false, 'home page');
 	// ...but they are in the Worker bundle.
 	const chunks = readdirSync(join(server, 'chunks')).map((name) => readFileSync(join(server, 'chunks', name), 'utf8'));
 	for (const [page, marker] of [
-		['/governance', 'For other tools'],
-		['/governance/[body]', 'Who can do what'],
+		['/metagovernance', 'Repository Update Policy'],
+		['/community', 'Community governance'],
 	]) {
 		assert.ok(chunks.some((code) => code.includes(marker)), `${page} is in the server bundle`);
 	}
 });
 
-test('the sidebar shows exactly Governance, Proposals, Members, Agreements, Policies', () => {
-	for (const path of ['/', '/agreements/', '/policies/metagovernance/voting-policy/']) {
+test('the Policies index lists the documents, and has the proposal templates', () => {
+	const html = readFileSync(join(client, 'policies', 'index.html'), 'utf8');
+	assert.match(html, /<h1[^>]*>Agreements and policies<\/h1>/);
+	assert.match(html, /id="templates"/);
+	for (const doc of documents.filter((d) => d.path.startsWith('proposals/templates/'))) {
+		assert.ok(html.includes(`href="${urlForGovernanceFile(doc.path)}"`), doc.path);
+	}
+});
+
+test('the sidebar shows the six groups', () => {
+	for (const path of ['/agreements/', '/policies/', '/policies/metagovernance/voting-policy/', '/code-of-conduct/']) {
 		const html = readFileSync(join(client, path, 'index.html'), 'utf8');
 		assert.deepEqual(topLevelSidebarLabels(html), SIDEBAR, path);
 	}

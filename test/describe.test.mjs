@@ -91,7 +91,7 @@ describe('permissions in plain language', () => {
 		const lines = page(body('ADMIN')).permissions.filter((l) => l.permission.permission === 'EXECUTE_PROPOSAL_PERMISSION');
 		assert.equal(lines.length, 2);
 		for (const line of lines) {
-			assert.match(line.sentence, /^0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4} can create and execute proposals through ADMIN on their own/);
+			assert.match(line.sentence, /^0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4} can create and execute proposals through Admin on their own/);
 			assert.match(line.who.href, /^\/members\/0x[0-9a-fA-F]{40}\/$/);
 		}
 	});

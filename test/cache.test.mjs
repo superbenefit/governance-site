@@ -27,7 +27,7 @@ const { AstroCache, isCacheActive } = await import(join(runtime, 'cache.js'));
 const { compileCacheRoutes, matchCacheRoute } = await import(join(runtime, 'route-matching.js'));
 const { default: cloudflareProvider } = await import('@astrojs/cloudflare/cache/provider');
 
-const ROUTES = ['/governance', '/governance/[body]', '/proposals', '/proposals/[slug]', '/members', '/members/[address]'];
+const ROUTES = ['/', '/community', '/dao', '/administration', '/metagovernance', '/proposals', '/proposals/[slug]', '/members', '/members/[address]'];
 
 const fixture = (name) => JSON.parse(readFileSync(join(root, 'test', 'fixtures', 'governance', `${name}.json`), 'utf8'));
 const DOCUMENTS = {
@@ -86,10 +86,10 @@ describe('configuration', () => {
 	});
 
 	test('the rules match the governance pages, with or without a trailing slash, and nothing else', () => {
-		for (const path of ['/governance', '/governance/', '/governance/gcp/', '/proposals/', '/proposals/GCP-1', '/proposals/1-L/', '/members/', '/members/0xAbC/']) {
+		for (const path of ['/', '/community/', '/dao', '/administration/', '/metagovernance/', '/proposals/', '/proposals/GCP-1', '/proposals/1-L/', '/members/', '/members/0xAbC/']) {
 			assert.deepEqual(matchCacheRoute(path, compiled), { maxAge: 43200 }, path);
 		}
-		for (const path of ['/', '/agreements/dao/operating-agreement/', '/proposals/GCP-1/votes', '/governanceX']) {
+		for (const path of ['/agreements/dao/operating-agreement/', '/policies/', '/search/', '/proposals/GCP-1/votes', '/communityX']) {
 			assert.equal(matchCacheRoute(path, compiled), null, path);
 		}
 	});
@@ -132,7 +132,7 @@ describe('cachePage', () => {
 	});
 
 	test('merges several results: tags accumulate', async () => {
-		const cache = cacheFor('/governance/');
+		const cache = cacheFor('/administration/');
 		cachePage(cache, [await getLiveEntry('bodies', 'gcp'), { cacheHint: { tags: ['members'] } }]);
 		assert.deepEqual(cache.tags, ['bodies', 'body:gcp', 'members']);
 		assert.equal(cache.options.maxAge, 43200);
@@ -141,12 +141,12 @@ describe('cachePage', () => {
 	test('a loader error turns caching off for the page, route rule included', async () => {
 		serverUp = false;
 		try {
-			const cache = cacheFor('/governance/');
+			const cache = cacheFor('/administration/');
 			const bodies = await getLiveEntry('bodies', 'gcp');
 			assert.ok(bodies.error);
 			cachePage(cache, [bodies], true);
 			assert.equal(isCacheActive(cache), false);
-			assert.equal(headersFor(cache, '/governance/'), null);
+			assert.equal(headersFor(cache, '/administration/'), null);
 		} finally {
 			serverUp = true;
 		}

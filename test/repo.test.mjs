@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { sidebar } from '../src/sidebar.mjs';
+import { SIDEBAR as SITE_SIDEBAR } from '../src/site/nav.ts';
 import { SIDEBAR, root } from './helpers.mjs';
 
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n');
@@ -23,16 +23,26 @@ test('the proof of concept is gone', () => {
 		'src/components/starlight/PageFrame.astro',
 		'src/pages/debug-collections.astro',
 		'src/pages/nav-test.astro',
+		'src/sidebar.mjs',
+		'src/components/Head.astro',
+		'src/pages/governance/index.astro',
 	]) {
 		assert.ok(!tracked.includes(path), `${path} is still tracked`);
 	}
 });
 
-test('the sidebar config has the five fixed top-level entries', () => {
+test('the sidebar config has the six fixed groups', () => {
 	assert.deepEqual(
-		sidebar?.map((item) => (typeof item === 'string' ? item : item.label)),
+		SITE_SIDEBAR.map((group) => group.label),
 		SIDEBAR,
 	);
+});
+
+test('the site is plain Astro: Starlight is not a dependency', () => {
+	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+	assert.ok(!('@astrojs/starlight' in { ...pkg.dependencies, ...pkg.devDependencies }));
+	const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
+	assert.ok(!Object.keys(lock.packages).some((path) => path.endsWith('node_modules/@astrojs/starlight')));
 });
 
 test('the site has no governance submodule: the documents come from the server', () => {

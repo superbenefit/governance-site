@@ -179,7 +179,7 @@ const DOCUMENTS = /** @type {Record<string, string>} */ ({
 	'/api/v1/proposals/1-L': fixture('proposals_1-L'),
 	...detailVariants(),
 });
-/** The server's daoURI, which /governance links to. */
+/** The server's daoURI, which /metagovernance/ links to. */
 const DAO_URI = 'https://governance.superbenefit.org/api/v1/dao';
 const BODIES = JSON.parse(DOCUMENTS['/api/v1/bodies']).bodies;
 const PROPOSALS = JSON.parse(DOCUMENTS['/api/v1/proposals']).proposals;
@@ -195,52 +195,10 @@ const governance = createHttpServer((req, res) => {
 	res.writeHead(200, { 'Content-Type': 'application/json' }).end(doc);
 });
 
-/** The page's main content as text, without tags. */
+/** The page's main content as text, without tags (no space before punctuation that followed a tag). */
 function text(/** @type {string} */ html) {
 	const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-	return main.replace(/<[^>]*>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
-}
-
-/**
- * The proposal table's rows: slug, source, the cells' text and every link.
- * @param {string} html
- */
-function proposalRows(html) {
-	const body = html.match(/<table class="governance-proposals"[^>]*>[\s\S]*?<tbody[^>]*>([\s\S]*?)<\/tbody>/)?.[1] ?? '';
-	return [...body.matchAll(/<tr data-slug="([^"]+)" data-source="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => ({
-		slug: m[1],
-		source: m[2],
-		cells: [...m[3].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1].replace(/<[^>]*>/g, '').trim()),
-		links: [...m[3].matchAll(/href="([^"]+)"/g)].map((l) => l[1]),
-	}));
-}
-
-/**
- * Submits the proposal filter form as a browser without JavaScript does: a GET
- * to the form's action with each select's name and the chosen option's value.
- * @param {string} html the page holding the form
- * @param {Record<string, string>} choices option value per select name
- */
-function submitFilterForm(html, choices) {
-	const form = html.match(/<form\b([^>]*class="proposal-filters"[^>]*)>([\s\S]*?)<\/form>/);
-	assert.ok(form, 'the page has the filter form');
-	assert.match(form[1], /method="get"/);
-	const action = form[1].match(/action="([^"]+)"/)?.[1] ?? '';
-	assert.ok(/<button type="submit"/.test(form[2]), 'the form has a submit button');
-	const params = new URLSearchParams();
-	for (const [, name, options] of form[2].matchAll(/<select name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
-		const values = [...options.matchAll(/<option value="([^"]*)"/g)].map((o) => o[1].replace(/&#x2F;|&#47;/g, '/'));
-		const value = choices[name] ?? '';
-		assert.ok(values.includes(value), `${name} offers ${value}: ${values}`);
-		params.append(name, value);
-	}
-	return `${origin}${action}?${params}`;
-}
-
-/** The <li> items of the permissions list. */
-function permissionItems(/** @type {string} */ html) {
-	const list = html.match(/<ul class="governance-permissions"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
-	return list.split(/<li\b/).slice(1);
+	return main.replace(/<[^>]*>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/ ([,.;:])/g, '$1');
 }
 
 /**
@@ -294,99 +252,90 @@ after(async () => {
 	governance.close();
 });
 
-test('/governance renders inside Starlight on request', async () => {
-	const before = serverRequests;
-	const first = await fetch(`${origin}/governance/`);
-	assert.equal(first.status, 200);
-	const html = await first.text();
-	assert.match(html, /<title>Governance \| SuperBenefit Governance<\/title>/);
-	assert.match(html, /<h1[^>]*>Governance<\/h1>/);
-	assert.deepEqual(topLevelSidebarLabels(html), SIDEBAR);
-	assert.ok(html.includes('aria-current="page"'), 'Governance is marked as the current page');
-	// Rendered per request from the server (bodies), not served from a static file.
-	assert.equal(serverRequests, before + 1);
-	await (await fetch(`${origin}/governance/`)).text();
-	assert.equal(serverRequests, before + 2);
-});
+/** Every explorer link in a fragment of HTML, as [explorer, tx]. */
+function explorerLinks(/** @type {string} */ html) {
+	return [...html.matchAll(/href="https:\/\/(etherscan\.io|eth\.blockscout\.com)\/tx\/(0x[0-9a-f]{64})(?:#eventlog|\?tab=logs)"[^>]*>\s*(?:Etherscan|Blockscout)/g)].map((m) => [m[1], m[2]]);
+}
 
-test('/governance lists every body and links to the server daoURI', async () => {
-	const html = await (await fetch(`${origin}/governance/`)).text();
-	const links = [...html.matchAll(/<li><a href="(\/governance\/[^"]+\/)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
-	assert.deepEqual(
-		links,
-		BODIES.map((/** @type {any} */ b) => [`/governance/${(b.slug ?? b.id.split(':')[2]).toLowerCase()}/`, b.name]),
-	);
-	assert.match(DAO_URI, /^https:\/\/[^/]+\/api\/v1\/dao$/);
-	assert.ok(html.includes(`<a href="${DAO_URI}" class="dao-uri">${DAO_URI}</a>`), 'links to /api/v1/dao');
-});
+/** The rows of a table with the given class, as [attributes, inner HTML]. */
+function tableRows(/** @type {string} */ html, /** @type {string} */ cls) {
+	const body = html.match(new RegExp(`<table class="${cls}"[^>]*>[\\s\\S]*?<tbody[^>]*>([\\s\\S]*?)<\\/tbody>`))?.[1] ?? '';
+	return [...body.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)].map((m) => [m[1], m[2]]);
+}
 
-test('/governance is cached for 12 hours with the loader cacheHints', async () => {
-	const res = await fetch(`${origin}/governance/`);
-	assert.equal(res.status, 200);
-	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
-	const tags = res.headers.get('Cache-Tag')?.split(',');
-	assert.ok(tags?.includes('bodies') && tags.includes('body:gcp'), String(tags));
-});
+/** No script is loaded inside the page's content: it works without JavaScript. */
+function noScriptsInMain(/** @type {string} */ html) {
+	return !/<script\b(?![^>]*type="application\/ld\+json")[^>]*src=/.test(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
+}
 
-test('the GCP page shows 3 of 6, its six members and its permissions in the HTML (no JavaScript)', async () => {
-	const res = await fetch(`${origin}/governance/gcp/`);
-	assert.equal(res.status, 200);
-	const html = await res.text();
-	assert.match(html, /<h1[^>]*>General Circle<\/h1>/);
-	const page = text(html);
-	assert.ok(page.includes('Approvals needed 3 of 6 signers'), 'settings');
-	assert.ok(page.includes('Anyone can execute a proposal in General Circle once it has passed.'), 'permissions');
-	assert.match(page.toLowerCase(), /anyone can/);
-	assert.ok(page.includes('Its condition currently allows only the listed signers of General Circle.'));
-	const rows = html.match(/<table class="governance-members"[^>]*>[\s\S]*?<\/table>/)?.[0] ?? '';
-	assert.equal((rows.match(/<tr\b/g) ?? []).length - 1, 6, 'six member rows');
-	assert.ok(page.includes('6 signers.'));
-	const tags = res.headers.get('Cache-Tag')?.split(',');
-	assert.ok(tags?.includes('body:gcp') && tags.includes('members'), String(tags));
-});
+/** The site's page for each body in the fixture, by its server slug (the DAO's body has none). */
+const BODY_PAGE = /** @type {Record<string, string>} */ ({ SBP: '/community/', GCP: '/administration/', ADMIN: '/metagovernance/' });
+const pageOf = (/** @type {any} */ b) => BODY_PAGE[b.slug] ?? '/dao/';
+/** The site key of each body, as the Metagovernance page marks its permission lists. */
+const KEY_OF = /** @type {Record<string, string>} */ ({ SBP: 'community', GCP: 'administration', ADMIN: 'admin' });
+const keyOf = (/** @type {any} */ b) => KEY_OF[b.slug] ?? 'dao';
 
-test('the SBP page states that its condition currently allows only setMetadata', async () => {
-	const page = text(await (await fetch(`${origin}/governance/sbp/`)).text());
-	assert.ok(page.includes('Community Governance can make the DAO execute actions. Its condition currently allows only setMetadata on the DAO.'));
-	assert.ok(page.includes('57 token holders.'));
-});
+// ---------------------------------------------------------------------------
+// The governing bodies' pages
 
-test('every permission shown has one Etherscan and one Blockscout link built from its evidence', async () => {
-	for (const body of BODIES) {
-		const key = (body.slug ?? body.id.split(':')[2]).toLowerCase();
-		const items = permissionItems(await (await fetch(`${origin}/governance/${key}/`)).text());
-		assert.equal(items.length, body.permissions.length, key);
-		const evidence = new Set(body.permissions.map((/** @type {any} */ p) => `${p.evidence.tx}:${p.evidence.logIndex}`));
-		for (const item of items) {
-			const etherscan = [...item.matchAll(/href="https:\/\/etherscan\.io\/tx\/(0x[0-9a-f]{64})#eventlog"[^>]*>Etherscan \(log (\d+)\)/g)];
-			const blockscout = [...item.matchAll(/href="https:\/\/eth\.blockscout\.com\/tx\/(0x[0-9a-f]{64})\?tab=logs"[^>]*>Blockscout \(log (\d+)\)/g)];
-			assert.equal(etherscan.length, 1, `${key}: one Etherscan link`);
-			assert.equal(blockscout.length, 1, `${key}: one Blockscout link`);
-			assert.deepEqual(etherscan[0].slice(1), blockscout[0].slice(1));
-			assert.ok(evidence.delete(`${etherscan[0][1]}:${etherscan[0][2]}`), `${key}: the link is a permission's evidence`);
-		}
-		assert.equal(evidence.size, 0, `${key}: every permission is linked`);
+test('the three body pages render on request, each with its name and the six sidebar groups', async () => {
+	for (const [path, name] of [
+		['/community/', 'SuperBenefit Community'],
+		['/dao/', 'SuperBenefit DAO'],
+		['/administration/', 'General Circle'],
+	]) {
+		const before = serverRequests;
+		const res = await fetch(`${origin}${path}`);
+		assert.equal(res.status, 200, path);
+		const html = await res.text();
+		assert.match(html, new RegExp(`<h1[^>]*>${name}</h1>`), path);
+		assert.deepEqual(topLevelSidebarLabels(html), SIDEBAR, path);
+		assert.ok(noScriptsInMain(html), path);
+		assert.ok(serverRequests > before, `${path} is rendered from the server's data`);
+		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200', path);
+		const tags = res.headers.get('Cache-Tag')?.split(',');
+		assert.ok(tags?.includes('bodies') && tags.includes('members') && tags.includes('proposals'), `${path}: ${tags}`);
 	}
 });
 
-test('an unknown body returns 404 and is not cached', async () => {
-	const res = await fetch(`${origin}/governance/no-such-body/`);
-	assert.equal(res.status, 404);
-	const page = text(await res.text());
-	assert.ok(page.includes('There is no governance body called') && page.includes('no-such-body'), page);
-	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
+test('the General Circle page shows its six signers and that any 3 can approve', async () => {
+	const html = await (await fetch(`${origin}/administration/`)).text();
+	const page = text(html);
+	assert.ok(page.includes('6 signers; any 3 can approve'), page);
+	const gcp = BODIES.find((/** @type {any} */ b) => b.slug === 'GCP').id.toLowerCase();
+	const signers = MEMBERS.filter((/** @type {any} */ m) => m.memberships.some((/** @type {any} */ ms) => ms.body.toLowerCase() === gcp));
+	const rows = tableRows(html, 'tbl body-signers');
+	assert.equal(rows.length, 6);
+	assert.deepEqual(
+		rows.map(([, cells]) => cells.match(/href="(\/members\/[^"]+\/)"/)?.[1]).sort(),
+		signers.map((/** @type {any} */ m) => `/members/${m.address}/`).sort(),
+	);
+	// Its proposals link to the filtered list.
+	assert.ok(html.includes('href="/proposals/?body=administration"'));
 });
 
-test('with the server down, the pages show "data unavailable" and are not cached', async () => {
+test('the SuperBenefit DAO page shows its two signers, who must both approve', async () => {
+	const html = await (await fetch(`${origin}/dao/`)).text();
+	assert.ok(text(html).includes('2 signers; both must approve'), text(html));
+	assert.equal(tableRows(html, 'tbl body-signers').length, 2);
+});
+
+test('the SuperBenefit Community page shows its 57 token holders and links to its members', async () => {
+	const html = await (await fetch(`${origin}/community/`)).text();
+	const page = text(html);
+	assert.ok(page.includes('Token holders 57'), page);
+	assert.ok(page.includes('Voted on by SPRB token holders'), page);
+	assert.ok(html.includes('href="/members/?body=community"'));
+});
+
+test('with the server down, the body pages show "data unavailable" and are not cached', async () => {
 	serverUp = false;
 	try {
-		for (const path of ['/governance/', '/governance/gcp/']) {
+		for (const path of ['/community/', '/dao/', '/administration/', '/metagovernance/', '/']) {
 			const res = await fetch(`${origin}${path}`);
 			assert.equal(res.status, 200, path);
-			const page = text(await res.text());
-			assert.ok(page.includes('Data unavailable'), path);
-			assert.ok(page.includes('Governance data is unavailable right now'), path);
-			assert.ok(!page.includes('Approvals needed'), path);
+			const html = await res.text();
+			assert.ok(html.includes('Data unavailable'), path);
 			assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store', path);
 			assert.equal(res.headers.get('Cache-Tag'), null, path);
 		}
@@ -395,173 +344,193 @@ test('with the server down, the pages show "data unavailable" and are not cached
 	}
 });
 
-test('/proposals lists every proposal with its slug, title, body, status and type, each linked', async () => {
-	const res = await fetch(`${origin}/proposals/`);
+// ---------------------------------------------------------------------------
+// Metagovernance
+
+test('/metagovernance/ links to the server daoURI and covers changes, setup, the repository, standards and the API', async () => {
+	const res = await fetch(`${origin}/metagovernance/`);
+	assert.equal(res.status, 200);
+	const html = await res.text();
+	assert.match(html, /<h1[^>]*>Metagovernance<\/h1>/);
+	assert.match(DAO_URI, /^https:\/\/[^/]+\/api\/v1\/dao$/);
+	assert.ok(html.includes(`href="${DAO_URI}"`), 'links to /api/v1/dao');
+	for (const id of ['changes', 'setup', 'admin', 'repository', 'standards', 'api']) assert.ok(html.includes(`id="${id}"`), id);
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
+});
+
+test('every permission on /metagovernance/ has one Etherscan and one Blockscout link built from its evidence', async () => {
+	const html = await (await fetch(`${origin}/metagovernance/`)).text();
+	for (const body of BODIES) {
+		const key = keyOf(body);
+		const list = html.match(new RegExp(`<ul class="permissions" data-body="${key}"[^>]*>([\\s\\S]*?)<\\/ul>`))?.[1] ?? '';
+		const items = list.split(/<li\b/).slice(1);
+		assert.equal(items.length, body.permissions.length, key);
+		const evidence = new Set(body.permissions.map((/** @type {any} */ p) => p.evidence.tx));
+		for (const item of items) {
+			const links = explorerLinks(item);
+			assert.deepEqual(links.map((l) => l[0]), ['etherscan.io', 'eth.blockscout.com'], key);
+			assert.equal(links[0][1], links[1][1], key);
+			assert.ok(evidence.has(links[0][1]), `${key}: the link is a permission's evidence`);
+		}
+	}
+	const page = text(html);
+	assert.ok(page.includes('Its condition currently allows only setMetadata on the DAO.'), 'the community body can only set metadata');
+	assert.ok(page.includes('An admin can act alone, without a vote.'));
+});
+
+// ---------------------------------------------------------------------------
+// Proposals
+
+/**
+ * The proposal cards on a page: slug, source, links and the card's text.
+ * @param {string} html
+ */
+function proposalCards(html) {
+	const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+	return main
+		.split(/<div class="prow"/)
+		.slice(1)
+		.map((card) => {
+			const head = card.slice(0, card.indexOf('>'));
+			return {
+				slug: head.match(/data-slug="([^"]+)"/)?.[1] ?? '',
+				source: head.match(/data-source="([^"]+)"/)?.[1] ?? '',
+				links: [...card.matchAll(/href="([^"]+)"/g)].map((l) => l[1]),
+				status: card.match(/<span class="status [^"]*"><i><\/i>([^<]+)<\/span>/)?.[1] ?? '',
+				text: text(`<main>${card}</main>`).trim(),
+			};
+		});
+}
+
+test('/proposals/?all=1 lists every proposal as a card linking to its page', async () => {
+	const res = await fetch(`${origin}/proposals/?all=1`);
 	assert.equal(res.status, 200);
 	const html = await res.text();
 	assert.match(html, /<h1[^>]*>Proposals<\/h1>/);
-	const rows = proposalRows(html);
-	assert.deepEqual(rows.map((r) => r.slug).sort(), PROPOSALS.map((/** @type {any} */ p) => p.slug).sort());
-	for (const row of rows) {
-		const p = PROPOSALS.find((/** @type {any} */ q) => q.slug === row.slug);
-		assert.deepEqual(row.links, [`/proposals/${row.slug}/`, `/proposals/${row.slug}/`], row.slug);
-		assert.equal(row.cells[0], p.slug);
-		assert.equal(row.cells[1], p.name.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
-		assert.equal(row.cells[4], p['proposal-type'] ?? '', row.slug);
-		for (const cell of row.cells) assert.ok(!/\b(null|undefined)\b/.test(cell), `${row.slug}: ${cell}`);
+	assert.ok(noScriptsInMain(html));
+	const cards = proposalCards(html);
+	assert.deepEqual(cards.map((c) => c.slug).sort(), PROPOSALS.map((/** @type {any} */ p) => p.slug).sort());
+	for (const card of cards) {
+		assert.deepEqual(card.links, [`/proposals/${card.slug}/`], card.slug);
+		assert.ok(card.status, `${card.slug} has a status`);
+		assert.ok(!/\b(null|undefined)\b/.test(card.text), card.text);
 	}
-	assert.deepEqual(rows.find((r) => r.slug === 'GCP-1')?.cells.slice(2), ['General Circle', 'Open', 'metagov/small-change']);
+	assert.ok(cards.find((c) => c.slug === 'GCP-2')?.text.includes('General Circle'));
+	assert.ok(cards.find((c) => c.slug === 'SBP-1')?.text.includes('SuperBenefit Community'));
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-1') && tags.includes('bodies'), String(tags));
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
 });
 
-test('all 16 legacy proposals are listed, each labelled "Legacy (off-chain)"', async () => {
-	const rows = proposalRows(await (await fetch(`${origin}/proposals/`)).text());
-	const legacy = rows.filter((r) => r.source === 'snapshot');
-	assert.equal(legacy.length, 16);
-	for (const row of legacy) {
-		assert.match(row.slug, /^\d+-L$/);
-		assert.equal(row.cells[2], 'Legacy (off-chain)');
-	}
-	assert.ok(rows.filter((r) => r.source === 'aragon').every((r) => r.cells[2] !== 'Legacy (off-chain)'));
-});
-
-test('a proposal without a type shows an empty type cell', async () => {
-	const rows = proposalRows(await (await fetch(`${origin}/proposals/`)).text());
-	const untyped = rows.filter((r) => !PROPOSALS.find((/** @type {any} */ p) => p.slug === r.slug)['proposal-type']);
-	assert.ok(untyped.length >= 17, 'GCP-3 and the legacy proposals have no type');
-	for (const row of untyped) assert.equal(row.cells[4], '', row.slug);
-});
-
-test('without JavaScript, submitting the form for body GCP and status EXECUTED lists only those', async () => {
-	const url = submitFilterForm(await (await fetch(`${origin}/proposals/`)).text(), { body: 'gcp', status: 'EXECUTED' });
-	assert.equal(new URL(url).search, '?body=gcp&status=EXECUTED&type=');
-	const res = await fetch(url);
-	assert.equal(res.status, 200);
-	const html = await res.text();
-	const rows = proposalRows(html);
-	assert.deepEqual(rows.map((r) => r.slug).sort(), ['GCP-2', 'GCP-3']);
-	for (const row of rows) assert.deepEqual(row.cells.slice(2, 4), ['General Circle', 'Executed']);
-	// The form shows the filter that was applied.
-	assert.match(html, /<option value="gcp" selected[^>]*>General Circle<\/option>/);
-	assert.match(html, /<option value="EXECUTED" selected[^>]*>Executed<\/option>/);
-	assert.ok(text(html).includes('2 proposals match these filters'));
-});
-
-test('the status filter offers open and the outcomes; open lists only proposals with status OPEN', async () => {
+test('/proposals shows four of the 16 legacy votes, with a link to show the rest', async () => {
 	const html = await (await fetch(`${origin}/proposals/`)).text();
-	const select = html.match(/<select name="status"[^>]*>([\s\S]*?)<\/select>/)?.[1] ?? '';
-	assert.deepEqual([...select.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]), ['', 'OPEN', 'EXECUTED', 'EXPIRED', 'ACCEPTED', 'REJECTED']);
-	const rows = proposalRows(await (await fetch(submitFilterForm(html, { status: 'OPEN' }))).text());
-	assert.deepEqual(
-		rows.map((r) => r.slug).sort(),
-		PROPOSALS.filter((/** @type {any} */ p) => p.status === 'OPEN').map((/** @type {any} */ p) => p.slug).sort(),
-	);
-	assert.ok(rows.length > 0 && rows.every((r) => r.cells[3] === 'Open'));
+	const cards = proposalCards(html);
+	assert.equal(cards.filter((c) => c.source === 'snapshot').length, 4);
+	assert.equal(cards.filter((c) => c.source !== 'snapshot').length, PROPOSALS.filter((/** @type {any} */ p) => p.source !== 'snapshot').length);
+	assert.ok(html.includes('href="/proposals/?all=1#legacy"') && text(html).includes('Show 12 more legacy votes'));
 });
 
-test('filtering by treasury/grant lists only proposals of that type', async () => {
-	const url = submitFilterForm(await (await fetch(`${origin}/proposals/`)).text(), { type: 'treasury/grant' });
-	const rows = proposalRows(await (await fetch(url)).text());
-	assert.deepEqual(rows.map((r) => r.slug).sort(), ['GCP-2', 'GCP-4', 'SBP-1']);
-	for (const row of rows) assert.equal(row.cells[4], 'treasury/grant');
+test('the legacy filter lists the 16 legacy votes, each labelled Legacy; the old off-chain key still works', async () => {
+	for (const body of ['legacy', 'off-chain']) {
+		const cards = proposalCards(await (await fetch(`${origin}/proposals/?body=${body}`)).text());
+		assert.equal(cards.length, 16, body);
+		for (const card of cards) {
+			assert.equal(card.source, 'snapshot');
+			assert.match(card.slug, /^\d+-L$/);
+			assert.ok(card.text.includes('Legacy'), card.text);
+		}
+	}
 });
 
-test('filtering by Legacy (off-chain) lists the 16 legacy proposals; no match says so', async () => {
-	const legacy = proposalRows(await (await fetch(`${origin}/proposals/?body=off-chain`)).text());
-	assert.equal(legacy.length, 16);
-	assert.ok(legacy.every((r) => r.source === 'snapshot'));
-	const none = await (await fetch(`${origin}/proposals/?body=off-chain&type=treasury%2Fgrant`)).text();
-	assert.equal(proposalRows(none).length, 0);
+test('without JavaScript, the body and status chips are links that filter the list', async () => {
+	const html = await (await fetch(`${origin}/proposals/`)).text();
+	for (const href of ['/proposals/?body=community', '/proposals/?body=dao', '/proposals/?body=administration', '/proposals/?body=legacy', '/proposals/?status=open', '/proposals/?status=passed']) {
+		assert.ok(html.includes(`href="${href}"`), href);
+	}
+	for (const url of ['/proposals/?body=administration&status=passed', '/proposals/?body=gcp&status=passed']) {
+		const filtered = await (await fetch(`${origin}${url}`)).text();
+		const cards = proposalCards(filtered);
+		assert.deepEqual(cards.map((c) => c.slug).sort(), ['GCP-2', 'GCP-3'], url);
+		for (const card of cards) assert.equal(card.status, 'Carried out', url);
+		assert.match(filtered, /<a class="chip" href="[^"]*" aria-current="true">\s*General Circle/, `${url}: the chip shows the filter`);
+	}
+});
+
+test('the open filter lists only proposals whose voting is still open', async () => {
+	const cards = proposalCards(await (await fetch(`${origin}/proposals/?status=open`)).text());
+	const now = Math.floor(Date.now() / 1000);
+	const expected = PROPOSALS.filter((/** @type {any} */ p) => p.status === 'OPEN' && (p.endDate ?? Infinity) > now).map((/** @type {any} */ p) => p.slug);
+	assert.ok(expected.includes('GCP-5'));
+	assert.deepEqual(cards.map((c) => c.slug).sort(), expected.sort());
+	assert.ok(cards.every((c) => c.status === 'Open'));
+});
+
+test('the search box finds proposals by title; no match says so', async () => {
+	const cards = proposalCards(await (await fetch(`${origin}/proposals/?q=signer`)).text());
+	assert.ok(cards.length > 0 && cards.every((c) => /signer/i.test(c.text)));
+	const none = await (await fetch(`${origin}/proposals/?body=legacy&status=open`)).text();
+	assert.equal(proposalCards(none).length, 0);
 	assert.ok(text(none).includes('No proposals match these filters.'));
 });
 
 test('with the server down, /proposals shows "data unavailable" and is not cached', async () => {
 	serverUp = false;
 	try {
-		const res = await fetch(`${origin}/proposals/?body=gcp`);
+		const res = await fetch(`${origin}/proposals/?body=administration`);
 		assert.equal(res.status, 200);
 		const html = await res.text();
-		assert.ok(text(html).includes('Governance data is unavailable right now'));
-		assert.equal(proposalRows(html).length, 0);
+		assert.ok(html.includes('Data unavailable'));
+		assert.equal(proposalCards(html).length, 0);
 		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
 	} finally {
 		serverUp = true;
 	}
 });
 
-/** Every explorer link in a fragment of HTML, as [explorer, tx, log index]. */
-function explorerLinks(/** @type {string} */ html) {
-	return [...html.matchAll(/href="https:\/\/(etherscan\.io|eth\.blockscout\.com)\/tx\/(0x[0-9a-f]{64})(?:#eventlog|\?tab=logs)"[^>]*>\s*(?:Etherscan|Blockscout)(?: \(log (\d+)\))?/g)].map((m) => [m[1], m[2], m[3]]);
-}
-
-/** The <dl> of a proposal page as "label value" pairs, and its view. */
+/** A proposal page, its text and its view (open, archived or legacy). */
 async function proposalPage(/** @type {string} */ slug) {
 	const res = await fetch(`${origin}/proposals/${slug}/`);
 	const html = await res.text();
-	return { res, html, page: text(html), view: html.match(/<dl class="governance-proposal"[^>]*data-view="([^"]+)"/)?.[1] };
+	return { res, html, page: text(html), view: html.match(/class="dhead governance-proposal"[^>]*data-view="([^"]+)"/)?.[1] };
 }
 
-test('an open proposal shows its basic information, who can vote and its creation evidence, and no tally or votes (no JavaScript)', async () => {
+test('an open proposal shows who decides, who proposed it, its creation record, and no votes (no JavaScript)', async () => {
 	const { res, html, page, view } = await proposalPage('GCP-1');
 	assert.equal(res.status, 200);
 	assert.equal(view, 'open');
-	assert.ok(!/<script\b(?![^>]*type="application\/ld\+json")[^>]*src=/.test(html.slice(html.indexOf('<main'), html.indexOf('</main>'))), 'no scripts in the content');
-	assert.match(html, /<h1[^>]*>GCP-1: Switch rather(&#39;|')s GC signer addresses<\/h1>/);
-	assert.ok(page.includes('Body General Circle'), page);
-	assert.ok(page.includes('Proposal type metagov/small-change (derived from its actions)'));
-	assert.ok(page.includes('Voting 2026-11-30 20:27 UTC to 2026-12-09 20:26 UTC'), 'start and end dates');
-	assert.ok(page.includes('Proposer 0x0427…A0f7'), 'proposer');
+	assert.ok(noScriptsInMain(html), 'no scripts in the content');
+	assert.match(html, /<h1[^>]*>Switch rather(&#39;|')s GC signer addresses<\/h1>/);
+	assert.ok(page.includes('Decided by General Circle, 3 of its 6 signers must approve'), page);
+	assert.ok(page.includes('Proposed by 0x0427…A0f7'), page);
 	assert.ok(page.includes(GCP1_DETAIL.summary), 'summary');
-	// Who can vote: General Circle's six signers, each linking to their member page.
-	assert.ok(page.includes('6 signers of General Circle can approve this proposal.'), page);
-	const voters = html.match(/<ul class="proposal-voters"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
-	const gcp = BODIES.find((/** @type {any} */ b) => b.slug === 'GCP').id;
-	const signers = MEMBERS.filter((/** @type {any} */ m) => m.memberships.some((/** @type {any} */ ms) => ms.body === gcp)).map((/** @type {any} */ m) => `/members/${m.address}/`);
-	assert.deepEqual([...voters.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).sort(), signers.sort());
-	// Its creation evidence, by its proposer.
-	const evidence = html.match(/<ul class="proposal-evidence"[\s\S]*?<\/ul>/)?.[0] ?? '';
-	assert.deepEqual(explorerLinks(evidence), [
-		['etherscan.io', GCP1_DETAIL.evidence.created.tx, String(GCP1_DETAIL.evidence.created.logIndex)],
-		['eth.blockscout.com', GCP1_DETAIL.evidence.created.tx, String(GCP1_DETAIL.evidence.created.logIndex)],
+	assert.ok(page.includes('Where it stands'));
+	const record = html.slice(html.indexOf('id="record"'));
+	assert.deepEqual(explorerLinks(record.slice(0, record.indexOf('</dl>'))), [
+		['etherscan.io', GCP1_DETAIL.evidence.created.tx],
+		['eth.blockscout.com', GCP1_DETAIL.evidence.created.tx],
 	]);
-	assert.ok(text(`<main>${evidence}</main>`).includes('Created by 0x0427…A0f7'));
-	// No tally, votes, actions or description: those come with the final record.
-	for (const absent of ['id="tally"', 'id="votes"', 'id="actions"', 'class="proposal-tally', 'class="proposal-votes', 'class="proposal-actions', 'class="proposal-description']) {
-		assert.ok(!html.includes(absent), absent);
-	}
-	assert.ok(!page.includes('Legacy (off-chain)'));
-	// An open page keeps the route's 12 hours.
+	for (const absent of ['id="votes"', 'id="actions"', 'class="tbl proposal-votes', 'class="tally"']) assert.ok(!html.includes(absent), absent);
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
 });
 
-test('"Open in Aragon" links to the proposal\'s Aragon URL: to view or vote while open, to view once voting has ended', async () => {
-	for (const [slug, status, purpose] of [
-		['GCP-5', 'Open', 'to view it or vote.'],
-		['GCP-6', 'Voting ended, final record pending', 'to view it.'],
+test('the Aragon button says Vote while voting is open, and Open once it has ended', async () => {
+	for (const [slug, label, status] of [
+		['GCP-5', 'Vote in Aragon', 'Open'],
+		['GCP-6', 'Open in Aragon', 'Voting ended, result pending'],
 	]) {
-		const { html, page, view } = await proposalPage(slug);
+		const { html, view } = await proposalPage(slug);
 		assert.equal(view, 'open', slug);
-		assert.ok(page.includes(`Status ${status} `), `${slug}: ${page}`);
-		const links = [...html.matchAll(/<a href="([^"]+)" class="open-in-aragon"[^>]*>\s*Open in Aragon\s*<\/a>/g)].map((m) => m[1]);
-		assert.deepEqual(links, [JSON.parse(DOCUMENTS[`/api/v1/proposals/${slug}`]).links.aragon], slug);
-		assert.ok(page.includes(`Open in Aragon ${purpose}`), slug);
-		assert.ok(!html.includes('id="tally"') && !html.includes('proposal-votes'), slug);
+		assert.ok(html.includes(`<i></i>${status}</span>`), `${slug}: ${status}`);
+		const links = [...html.matchAll(/<a class="btn btn--ink open-in-aragon" href="([^"]+)"[^>]*>\s*([^<]+?)\s*</g)].map((m) => [m[1], m[2]]);
+		assert.deepEqual(links, [[JSON.parse(DOCUMENTS[`/api/v1/proposals/${slug}`]).links.aragon, label]], slug);
 	}
-	assert.ok(!(await proposalPage('GCP-5')).page.includes('Voting ended'));
 });
 
-test('an archived proposal shows its outcome, final tally, approvals, actions and the description as markup', async () => {
+test('an archived proposal shows its result, approvals, actions and the description as markup', async () => {
 	const { res, html, page, view } = await proposalPage('GCP-2');
 	assert.equal(res.status, 200);
 	assert.equal(view, 'archived');
-	assert.ok(page.includes('Body General Circle'));
-	assert.ok(page.includes('Outcome Executed'), page);
-	assert.ok(page.includes('Proposal type treasury/grant'));
-	assert.ok(page.includes('Proposer 0x0427…A0f7'));
-	assert.ok(page.includes('Approvals 3 of 3 needed'), 'tally');
-	assert.ok(page.includes('2 votes count'), 'approvals');
+	assert.ok(page.includes('Carried out with 3 approvals of the 3 required'), page);
 	assert.equal([...html.matchAll(/<tr data-counts="true"[^>]*>[\s\S]*?Approved/g)].length, 2);
 	assert.ok(page.includes('multisig.addAddresses') && page.includes('multisig.removeAddresses'), 'actions');
 	assert.ok(page.includes('0x3fad8bcd2aea732d02a203c156b19205253f2a06'), 'action arguments');
@@ -569,75 +538,65 @@ test('an archived proposal shows its outcome, final tally, approvals, actions an
 	// The sanitized description is rendered as HTML, not escaped.
 	assert.ok(html.includes(GCP1_DETAIL.description), 'description markup');
 	assert.ok(!html.includes('&lt;p&gt;'), 'not escaped');
-	assert.ok(page.includes('Executed 2026-12-02 08:26 UTC') && page.includes('Etherscan (log 12)'));
-	const links = [...html.matchAll(/<a href="([^"]+)" class="open-in-aragon"[^>]*>\s*Open in Aragon\s*<\/a>/g)].map((m) => m[1]);
+	assert.ok(page.includes('Carried out in Transaction'), 'the execution record');
+	const links = [...html.matchAll(/<a class="btn btn--ink open-in-aragon" href="([^"]+)"/g)].map((m) => m[1]);
 	assert.deepEqual(links, ['https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth/proposals/GCP-2']);
-	assert.ok(!page.includes('to view it'), 'no open-proposal wording');
-	assert.ok(!html.includes('proposal-voters'));
-});
-
-test('every evidence entry on a proposal page has one Etherscan and one Blockscout link', async () => {
-	for (const slug of ['GCP-1', 'GCP-2', 'SBP-2']) {
-		const doc = JSON.parse(DOCUMENTS[`/api/v1/proposals/${slug}`]);
-		const html = await (await fetch(`${origin}/proposals/${slug}/`)).text();
-		const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-		const entries = main.split(/<span class="evidence"/).slice(1).map((s) => s.slice(0, s.indexOf('</span>')));
-		const expected = [
-			doc.evidence.created,
-			...(doc.evidence.executed ? [doc.evidence.executed] : []),
-			...(doc.activities ?? []).filter((/** @type {any} */ a) => a.kind === 'vote' || a.kind === 'approval'),
-		].map((/** @type {any} */ e) => `${e.tx}:${e.logIndex}`);
-		assert.equal(entries.length, expected.length, slug);
-		for (const entry of entries) {
-			const links = explorerLinks(entry);
-			assert.deepEqual(links.map((l) => l[0]), ['etherscan.io', 'eth.blockscout.com'], slug);
-			assert.deepEqual(links[0].slice(1), links[1].slice(1), slug);
-		}
-		assert.deepEqual(entries.map((e) => explorerLinks(e)[0].slice(1).join(':')).sort(), expected.sort(), slug);
-	}
-});
-
-test('an ACCEPTED token-voting proposal shows its tally; only current votes count', async () => {
-	const { res, html, page, view } = await proposalPage('SBP-2');
-	assert.equal(view, 'archived');
-	assert.ok(page.includes('Outcome Accepted '), page);
-	assert.ok(page.includes('Body Community Governance'));
-	assert.ok(page.includes('Yes 12,000 voting power'), 'token tally');
-	const rows = [...html.matchAll(/<tr data-counts="(true|false)"[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => [m[1], text(`<main>${m[2]}</main>`).trim()]);
-	assert.equal(rows.length, 2);
-	assert.equal(rows[0][0], 'false');
-	assert.match(rows[0][1], /^0x4F17…dAE2 No 12,000 Replaced by a later vote/);
-	assert.equal(rows[1][0], 'true');
-	assert.match(rows[1][1], /^0x4F17…dAE2 Yes 12,000 Counts/);
-	assert.ok(page.includes('1 vote counts'));
-	// An archived proposal never changes: 30 days.
-	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
-});
-
-test('an archived proposal is cached for 30 days, with its tags', async () => {
-	const res = await fetch(`${origin}/proposals/GCP-2/`);
-	assert.equal(res.status, 200);
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('proposals') && tags.includes('proposal:GCP-2') && tags.includes('bodies'), String(tags));
 });
 
-test('a legacy proposal is labelled "Legacy (off-chain)", links to Snapshot, not Aragon, and is cached for 30 days', async () => {
+test('every on-chain record on a proposal page has one Etherscan and one Blockscout link', async () => {
+	for (const slug of ['GCP-1', 'GCP-2', 'SBP-2']) {
+		const doc = JSON.parse(DOCUMENTS[`/api/v1/proposals/${slug}`]);
+		const { html, view } = await proposalPage(slug);
+		const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+		const entries = main.split(/<span class="evidence"/).slice(1).map((s) => s.slice(0, s.indexOf('</span>')));
+		const expected = [
+			doc.evidence.created,
+			...(doc.evidence.executed ? [doc.evidence.executed] : []),
+			...(view === 'open' ? [] : (doc.activities ?? []).filter((/** @type {any} */ a) => a.kind === 'vote' || a.kind === 'approval')),
+		].map((/** @type {any} */ e) => e.tx);
+		assert.equal(entries.length, expected.length, slug);
+		for (const entry of entries) {
+			const links = explorerLinks(entry);
+			assert.deepEqual(links.map((l) => l[0]), ['etherscan.io', 'eth.blockscout.com'], slug);
+			assert.equal(links[0][1], links[1][1], slug);
+		}
+		assert.deepEqual(entries.map((e) => explorerLinks(e)[0][1]).sort(), expected.sort(), slug);
+	}
+});
+
+test('an accepted token-voting proposal shows its tally; a replaced vote is struck through and does not count', async () => {
+	const { res, html, page, view } = await proposalPage('SBP-2');
+	assert.equal(view, 'archived');
+	assert.ok(page.includes('Decided by SuperBenefit Community, a vote of SPRB token holders'), page);
+	assert.ok(page.includes('12,000'), 'token tally');
+	const rows = tableRows(html, 'tbl proposal-votes');
+	assert.deepEqual(
+		rows.map(([attrs]) => attrs.match(/data-counts="(true|false)"/)?.[1]),
+		['false', 'true'],
+	);
+	assert.ok(rows[0][1].includes('<s>No</s>'), rows[0][1]);
+	assert.ok(text(`<main>${rows[1][1]}</main>`).includes('0x4F17…dAE2 Yes 12,000'), rows[1][1]);
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
+});
+
+test('a legacy vote links to Snapshot, not Aragon, shows its tally and is cached for 30 days', async () => {
 	const { res, html, page, view } = await proposalPage('1-L');
 	assert.equal(res.status, 200);
 	assert.equal(view, 'legacy');
-	assert.ok(page.includes('Body Legacy (off-chain)'));
-	assert.ok(page.includes('Status Closed'));
-	assert.ok(html.includes(`<a href="${LEGACY_DETAIL.links.snapshot}" class="open-in-snapshot"`));
-	assert.ok(!html.includes('Open in Aragon') && !html.includes('app.aragon.org'));
-	assert.ok(page.includes('For 100,000') && page.includes('Abstain 25,000'), 'tally');
+	assert.ok(page.includes('Legacy votes'), 'the crumbs name the legacy votes');
+	assert.ok(html.includes(`<a class="btn btn--ink open-in-snapshot" href="${LEGACY_DETAIL.links.snapshot}"`));
+	assert.ok(!html.includes('app.aragon.org'));
+	assert.ok(page.includes('100,000') && page.includes('25,000'), 'tally');
 	assert.ok(html.includes(LEGACY_DETAIL.description), 'description markup');
 	assert.equal([...html.matchAll(/<tr data-counts="true"/g)].length, LEGACY_DETAIL.activities.length);
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=2592000');
 });
 
-test('voters and creators link to a member page only when they are current members, otherwise to Etherscan', async () => {
-	const members = new Set(JSON.parse(DOCUMENTS['/api/v1/members']).members.map((/** @type {any} */ m) => m.address.toLowerCase()));
+test('voters and proposers link to a member page only when they are current members, otherwise to Etherscan', async () => {
+	const members = new Set(MEMBERS.map((/** @type {any} */ m) => m.address.toLowerCase()));
 	const former = FORMER_MEMBER.split(':').pop() ?? '';
 	assert.ok(!members.has(former.toLowerCase()));
 	for (const slug of ['GCP-1', 'GCP-2', 'GCP-3', 'SBP-2', '1-L', '4-L']) {
@@ -645,15 +604,14 @@ test('voters and creators link to a member page only when they are current membe
 		assert.equal(res.status, 200, slug);
 		const html = await res.text();
 		const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-		// Every link whose text is an address: voters and the creator.
-		const links = [...main.matchAll(/<a href="([^"]+)"[^>]*>\s*<code[^>]*>0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4}<\/code>/g)].map((m) => m[1]);
+		// Every link whose text is a short address.
+		const links = [...main.matchAll(/<a class="mono" href="([^"]+)"[^>]*>\s*0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4}\s*<\/a>/g)].map((m) => m[1]);
 		assert.ok(links.length > 0, slug);
 		for (const href of links) {
 			const member = href.match(/^\/members\/([^/]+)\/$/)?.[1];
 			if (member) assert.ok(members.has(member.toLowerCase()), `${slug}: ${href} is not a member page that exists`);
 			else assert.match(href, /^https:\/\/etherscan\.io\/address\/0x[0-9a-fA-F]{40}$/, slug);
 		}
-		// Every member page linked from the proposal answers 200.
 		for (const href of new Set(links.filter((h) => h.startsWith('/members/')))) {
 			assert.equal((await fetch(`${origin}${href}`)).status, 200, `${slug}: ${href}`);
 		}
@@ -662,9 +620,6 @@ test('voters and creators link to a member page only when they are current membe
 			assert.ok(!main.includes(`/members/${former}/`), slug);
 		}
 	}
-	// GCP-3's creator (a removed signer) links to Etherscan, in the evidence list.
-	const evidence = (await (await fetch(`${origin}/proposals/GCP-3/`)).text()).match(/<ul class="proposal-evidence"[\s\S]*?<\/ul>/)?.[0] ?? '';
-	assert.ok(evidence.includes(`href="https://etherscan.io/address/${former}"`), evidence);
 });
 
 test('/proposals/NOPE-999 returns 404 and is not cached', async () => {
@@ -679,45 +634,43 @@ test('with the server down, a proposal page shows "data unavailable" and is not 
 	try {
 		const res = await fetch(`${origin}/proposals/GCP-1/`);
 		assert.equal(res.status, 200);
-		assert.ok(text(await res.text()).includes('Governance data is unavailable right now'));
+		assert.ok((await res.text()).includes('Data unavailable'));
 		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
 	} finally {
 		serverUp = true;
 	}
 });
 
+// ---------------------------------------------------------------------------
+// Members
 
-/** The rows of a table with the given class, as [attributes, inner HTML]. */
-function tableRows(/** @type {string} */ html, /** @type {string} */ cls) {
-	const body = html.match(new RegExp(`<table class="${cls}"[^>]*>[\\s\\S]*?<tbody[^>]*>([\\s\\S]*?)<\\/tbody>`))?.[1] ?? '';
-	return [...body.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)].map((m) => [m[1], m[2]]);
-}
-
-test('/members lists every member, including 57 token holders, with ENS names or addresses (no JavaScript)', async () => {
-	const res = await fetch(`${origin}/members/`);
+test('/members/?all=1 lists every member with ENS names or addresses (no JavaScript)', async () => {
+	const res = await fetch(`${origin}/members/?all=1`);
 	assert.equal(res.status, 200);
 	const html = await res.text();
-	assert.ok(!/<script\b(?![^>]*type="application\/ld\+json")[^>]*src=/.test(html.slice(html.indexOf('<main'), html.indexOf('</main>'))), 'no scripts in the content');
+	assert.ok(noScriptsInMain(html), 'no scripts in the content');
 	assert.match(html, /<h1[^>]*>Members<\/h1>/);
-	const rows = tableRows(html, 'governance-member-list');
+	const rows = tableRows(html, 'tbl governance-member-list');
 	assert.equal(rows.length, MEMBERS.length);
 	assert.deepEqual(new Set(rows.map(([attrs]) => attrs.match(/data-address="([^"]+)"/)?.[1])), new Set(MEMBERS.map((/** @type {any} */ m) => m.address)));
-	const page = text(html);
-	assert.ok(page.includes('61 members: 2 admins, 8 signers, 57 token holders.'), page);
-	// ENS names first: the named member is the first row and shows its name, not its address.
-	assert.ok(rows[0][0].includes(MEMBER));
-	assert.ok(rows[0][1].includes(`href="/members/${MEMBER}/"`) && rows[0][1].includes(MEMBER_ENS));
-	assert.ok(!text(`<main>${rows[0][1]}</main>`).includes(MEMBER));
-	for (const [attrs, cells] of rows.slice(1)) {
-		const address = attrs.match(/data-address="([^"]+)"/)?.[1];
-		assert.ok(cells.includes(`<code>${address}</code>`), `${address} shows its address`);
-	}
-	const holders = rows.filter(([, cells]) => cells.includes('(token holder)'));
-	assert.equal(holders.length, 57);
-	assert.ok(rows[0][1].includes('href="/governance/gcp/"') && rows[0][1].includes('General Circle'));
+	// The named member shows its name, not its address, and the bodies it takes part in.
+	const named = rows.find(([attrs]) => attrs.includes(MEMBER));
+	assert.ok(named && named[1].includes(`href="/members/${MEMBER}/"`) && named[1].includes(MEMBER_ENS));
+	assert.ok(named && text(`<main>${named[1]}</main>`).includes('Admin, General Circle, SuperBenefit Community'), named?.[1]);
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('members') && tags.includes(`member:${MEMBER.toLowerCase()}`) && tags.includes('bodies'), String(tags));
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
+});
+
+test('/members shows the first ten members, and its body chips filter the list', async () => {
+	const html = await (await fetch(`${origin}/members/`)).text();
+	assert.equal(tableRows(html, 'tbl governance-member-list').length, 10);
+	assert.ok(text(html).includes(`Show ${MEMBERS.length - 10} more`), text(html));
+	assert.ok(html.includes('href="/members/?body=administration"'));
+	for (const body of ['administration', 'gcp']) {
+		const rows = tableRows(await (await fetch(`${origin}/members/?body=${body}`)).text(), 'tbl governance-member-list');
+		assert.equal(rows.length, 6, body);
+	}
 });
 
 test("a member's page shows the ENS name and each membership with one Etherscan and one Blockscout link", async () => {
@@ -725,22 +678,21 @@ test("a member's page shows the ENS name and each membership with one Etherscan 
 	assert.equal(res.status, 200);
 	const html = await res.text();
 	assert.match(html, new RegExp(`<h1[^>]*>${MEMBER_ENS}</h1>`));
-	assert.ok(text(html).includes(MEMBER), 'the address is shown too');
+	assert.ok(html.includes(MEMBER), 'the address is shown too');
 	const member = MEMBERS.find((/** @type {any} */ m) => m.address === MEMBER);
-	const rows = tableRows(html, 'governance-memberships');
+	const rows = tableRows(html, 'tbl governance-memberships');
 	assert.equal(rows.length, member.memberships.length);
 	assert.ok(rows.length >= 2, 'a member of several bodies');
 	rows.forEach(([, cells], i) => {
-		const { tx, logIndex } = member.memberships[i].evidence;
-		const links = explorerLinks(cells);
-		assert.deepEqual(links, [
-			['etherscan.io', tx, String(logIndex)],
-			['eth.blockscout.com', tx, String(logIndex)],
+		const { tx } = member.memberships[i].evidence;
+		assert.deepEqual(explorerLinks(cells), [
+			['etherscan.io', tx],
+			['eth.blockscout.com', tx],
 		]);
 	});
 	assert.deepEqual(
-		rows.map(([, cells]) => text(`<main>${cells}</main>`).trim().split(' Evidence')[0]),
-		['ADMIN Admin', 'General Circle Signer', `Community Governance Token holder 0 21,529.07 ${MEMBER_DELEGATE}`],
+		rows.map(([, cells]) => text(`<main>${cells}</main>`).trim().split(' Etherscan')[0]),
+		['Admin Admin', 'General Circle Signer', 'SuperBenefit Community Token holder 0 21,529.07 0x4F17…dAE2'],
 	);
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes(`member:${MEMBER.toLowerCase()}`) && tags.includes('activities'), String(tags));
@@ -749,12 +701,12 @@ test("a member's page shows the ENS name and each membership with one Etherscan 
 test("a token holder's page shows voting power, balance and delegate together", async () => {
 	const holder = MEMBERS.find((/** @type {any} */ m) => m.address !== MEMBER && m.memberships.length === 1 && m.memberships[0].role === 'holder');
 	const html = await (await fetch(`${origin}/members/${holder.address}/`)).text();
-	assert.match(html, /<th scope="col">Voting power<\/th>\s*<th scope="col">Balance<\/th>\s*<th scope="col">Delegate<\/th>/);
-	const [[, cells]] = tableRows(html, 'governance-memberships');
+	assert.match(html, /<th scope="col" class="num">Voting power<\/th>\s*<th scope="col" class="num">Balance<\/th>\s*<th scope="col">Delegate<\/th>/);
+	const [[, cells]] = tableRows(html, 'tbl governance-memberships');
 	const cellText = [...cells.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => text(`<main>${c[1]}</main>`).trim());
 	const ms = holder.memberships[0];
 	const tokens = (/** @type {string} */ v) => (Number(BigInt(v) / 10n ** 14n) / 1e4).toLocaleString('en-US', { maximumFractionDigits: 4 });
-	assert.deepEqual(cellText.slice(1, 5), ['Token holder', tokens(ms.weight), tokens(ms.balance), 'Self']);
+	assert.deepEqual(cellText.slice(1, 5), ['Token holder', tokens(ms.weight), tokens(ms.balance), 'Themselves']);
 });
 
 test("a member's page lists exactly its vote and approval activities, each linking to its proposal", async () => {
@@ -763,7 +715,7 @@ test("a member's page lists exactly its vote and approval activities, each linki
 			(/** @type {any} */ a) => (a.kind === 'vote' || a.kind === 'approval') && a.member.id.split(':')[2].toLowerCase() === member.address.toLowerCase(),
 		);
 		const html = await (await fetch(`${origin}/members/${member.address}/`)).text();
-		const rows = tableRows(html, 'member-votes');
+		const rows = tableRows(html, 'tbl member-votes');
 		assert.deepEqual(
 			rows.map(([attrs]) => attrs.match(/data-activity="([^"]+)"/)?.[1]?.replace(/&amp;/g, '&')).sort(),
 			expected.map((/** @type {any} */ a) => a.id).sort(),
@@ -775,13 +727,12 @@ test("a member's page lists exactly its vote and approval activities, each linki
 		}
 		if (expected.length === 0) assert.ok(text(html).includes('has not voted on or approved any proposal'));
 	}
-	const html = await (await fetch(`${origin}/members/${MEMBER}/`)).text();
-	const rows = tableRows(html, 'member-votes');
+	const rows = tableRows(await (await fetch(`${origin}/members/${MEMBER}/`)).text(), 'tbl member-votes');
 	assert.equal(rows.length, 6);
 	const approval = rows.find(([attrs]) => attrs.includes('data-slug="GCP-2"'));
 	assert.ok(approval && text(`<main>${approval[1]}</main>`).includes('Approved'));
 	assert.equal(explorerLinks(approval[1]).length, 2, 'the approval has evidence');
-	assert.equal(rows.filter(([, cells]) => cells.includes('Off-chain (Snapshot)')).length, 5, 'legacy votes have no evidence');
+	assert.equal(rows.filter(([, cells]) => /<td>\s*Snapshot\s*<\/td>/.test(cells)).length, 5, 'legacy votes have no on-chain record');
 });
 
 test('a lowercase address resolves to the same member', async () => {
@@ -794,7 +745,7 @@ test('an unknown address returns 404 and is not cached', async () => {
 	for (const address of ['0x0000000000000000000000000000000000000001', 'not-an-address']) {
 		const res = await fetch(`${origin}/members/${address}/`);
 		assert.equal(res.status, 404, address);
-		assert.ok(text(await res.text()).includes('is not a member of any governance body'), address);
+		assert.ok(text(await res.text()).includes('is not a member of any governing body'), address);
 		assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store', address);
 	}
 });
@@ -805,12 +756,32 @@ test('with the server down, the member pages show "data unavailable" and are not
 		for (const path of ['/members/', `/members/${MEMBER}/`]) {
 			const res = await fetch(`${origin}${path}`);
 			assert.equal(res.status, 200, path);
-			assert.ok(text(await res.text()).includes('Governance data is unavailable right now'), path);
+			assert.ok((await res.text()).includes('Data unavailable'), path);
 			assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store', path);
 		}
 	} finally {
 		serverUp = true;
 	}
+});
+
+// ---------------------------------------------------------------------------
+// The home page, search, documents and redirects
+
+test('the home page links to each governing body and lists recent proposals', async () => {
+	const res = await fetch(`${origin}/`);
+	assert.equal(res.status, 200);
+	const html = await res.text();
+	for (const path of ['/community/', '/dao/', '/administration/', '/metagovernance/', '/proposals/', '/policies/']) assert.ok(html.includes(`href="${path}"`), path);
+	assert.ok(proposalCards(html).length > 0, 'recent proposals');
+	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');
+});
+
+test('/search/ finds proposals, members and documents', async () => {
+	const proposals = await fetch(`${origin}/search/?q=signer`);
+	assert.equal(proposals.status, 200);
+	assert.ok((await proposals.text()).includes('href="/proposals/GCP-1/"'));
+	assert.ok((await (await fetch(`${origin}/search/?q=${MEMBER_ENS}`)).text()).includes(`href="/members/${MEMBER}/"`));
+	assert.ok((await (await fetch(`${origin}/search/?q=operating%20agreement`)).text()).includes('href="/agreements/dao/operating-agreement/"'));
 });
 
 test('an agreement page is served with its content in the HTML', async () => {
@@ -823,25 +794,26 @@ test('an agreement page is served with its content in the HTML', async () => {
 });
 
 test('no governance page shows a data age or a stale-sync warning', async () => {
-	for (const path of ['/governance/', '/governance/gcp/', '/proposals/', '/proposals/GCP-1/', '/members/', `/members/${MEMBER}/`]) {
+	for (const path of ['/', '/community/', '/administration/', '/metagovernance/', '/proposals/', '/proposals/GCP-1/', '/members/', `/members/${MEMBER}/`]) {
 		const html = await (await fetch(`${origin}${path}`)).text();
 		assert.ok(!html.includes('Data as of block') && !html.includes('Data may be out of date'), path);
 	}
 });
 
-test("each of the old site's 16 proposal URLs redirects permanently to its legacy proposal page", async () => {
+test("the old site's 16 proposal URLs and the old body pages redirect permanently to their new pages", async () => {
 	const { legacyRedirects } = await import('../src/legacy-redirects.mjs');
 	const entries = Object.entries(legacyRedirects);
-	assert.equal(entries.length, 16);
+	assert.equal(entries.filter(([, to]) => /^\/proposals\/\d+-L$/.test(to)).length, 16);
 	for (const [from, to] of entries) {
 		for (const path of [from, `${from}/`]) {
 			const res = await fetch(`${origin}${path}`, { redirect: 'manual' });
 			assert.equal(res.status, 301, path);
-			assert.equal(new URL(res.headers.get('Location') ?? '', origin).pathname, to, path);
+			const location = new URL(res.headers.get('Location') ?? '', origin);
+			assert.equal(location.pathname + location.hash, to, path);
 		}
 	}
-	const page = await fetch(`${origin}/proposals/1-L/`);
-	assert.equal(page.status, 200);
+	assert.equal(legacyRedirects['/governance/gcp'], '/administration/');
+	assert.equal((await fetch(`${origin}/proposals/1-L/`)).status, 200);
 });
 
 test('/code-of-conduct and /contributing render the governance repository files', async () => {
@@ -855,4 +827,14 @@ test('/code-of-conduct and /contributing render the governance repository files'
 		const title = documents.find((doc) => doc.path === file)?.title;
 		assert.ok(title && text(await res.text()).includes(title), `${path} shows ${title}`);
 	}
+});
+
+test("CONTRIBUTING's links to the agreements and policies folders lead to pages that exist", async () => {
+	const html = await (await fetch(`${origin}/contributing/`)).text();
+	const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+	for (const path of ['/agreements/', '/policies/']) {
+		assert.ok(main.includes(`href="${path}"`), path);
+		assert.equal((await fetch(`${origin}${path}`)).status, 200, path);
+	}
+	assert.ok(!main.includes('href="/contributing/agreements/"') && !main.includes('href="/contributing/policies/"'));
 });

@@ -30,27 +30,12 @@ export async function builtDocuments() {
 	return (await response.json()).documents;
 }
 
-/** Labels of the top-level sidebar entries, in order, from a Starlight page. */
+/** The headings of the sidebar's groups, in order, from a built page (src/components/Side.astro). */
 export function topLevelSidebarLabels(html) {
-	const start = html.indexOf('<ul class="top-level"');
-	if (start === -1) throw new Error('no Starlight sidebar in page');
-	const tag = /<(\/?)(ul|li)\b[^>]*>/g;
-	tag.lastIndex = start;
-	const labels = [];
-	let depth = 0;
-	let m;
-	while ((m = tag.exec(html))) {
-		const closing = m[1] === '/';
-		if (m[2] === 'ul') {
-			depth += closing ? -1 : 1;
-			if (depth === 0) break;
-		} else if (!closing && depth === 1) {
-			const label = html.slice(tag.lastIndex).match(/class="large"[^>]*>(?:<span[^>]*>)?([^<]+)</);
-			if (!label) throw new Error('top-level sidebar entry without a label');
-			labels.push(label[1].trim());
-		}
-	}
-	return labels;
+	const nav = html.match(/<nav class="side"[^>]*>([\s\S]*?)<\/nav>/);
+	if (!nav) throw new Error('no sidebar in page');
+	return [...nav[1].matchAll(/<h2 class="caps"[^>]*>([^<]+)<\/h2>/g)].map((m) => m[1].trim());
 }
 
-export const SIDEBAR = ['Governance', 'Proposals', 'Members', 'Agreements', 'Policies'];
+/** The sidebar's groups (SIDEBAR in src/site/nav.ts). */
+export const SIDEBAR = ['Community', 'DAO', 'Administration', 'Rules for every body', 'Metagovernance', 'Records'];

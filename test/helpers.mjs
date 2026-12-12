@@ -4,13 +4,19 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
-export const client = join(root, 'dist', 'client');
-export const server = join(root, 'dist', 'server');
+/** The Worker in the Build Output that `astro build` writes. */
+export const worker = join(root, '.cloudflare', 'output', 'v1', 'workers', 'default');
+/** Static assets: the prerendered pages. */
+export const client = join(worker, 'assets');
+/** The Worker's code. */
+export const server = join(worker, 'bundle');
+/** The Worker's config as built: name, compatibility, bindings, cache. */
+export const workerConfigPath = join(worker, 'worker.config.json');
 export const submodule = join(root, 'src', 'content', 'governance');
 
 export function assertBuilt() {
-	if (!existsSync(client) || !existsSync(server)) {
-		throw new Error('dist/ is missing: run `npm run build` before `npm test`.');
+	if (!existsSync(client) || !existsSync(server) || !existsSync(workerConfigPath)) {
+		throw new Error('.cloudflare/output/ is missing: run `npm run build` before `npm test`.');
 	}
 }
 

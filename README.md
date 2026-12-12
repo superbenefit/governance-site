@@ -34,8 +34,8 @@ Visit `http://localhost:4321` to see the site.
 
 ```bash
 npm run check   # astro check
-npm run build   # build the Worker and the static pages into dist/
-npm test        # check dist/, including running the Worker locally with wrangler dev
+npm run build   # build the Worker and the static pages into .cloudflare/output/
+npm test        # check the build, including running the Worker locally in Miniflare
 ```
 
 ## Documentation
@@ -98,7 +98,7 @@ governance-site/
 ├── test/                     # Unit, loader and Worker tests (npm test)
 ├── types/                    # Generated API types (npm run api:types)
 ├── public/                   # Static assets
-├── wrangler.jsonc            # Worker settings
+├── cloudflare.config.ts      # Worker settings
 ├── CONTRIBUTING.md           # Contribution guidelines
 ├── AGENTS.md                 # Guidance for coding agents
 └── README.md                 # This file

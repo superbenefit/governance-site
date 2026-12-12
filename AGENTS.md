@@ -8,7 +8,8 @@ SuperBenefit DAO's governance site: Astro 7 and Starlight, built as a Cloudflare
 ## Stack
 
 - Node 26.15.0 (`.node-version`), npm 11.21.3 (`packageManager`)
-- astro 7.5.1, @astrojs/starlight 0.43.3, @astrojs/cloudflare 14.4.11, wrangler 4.173.1, TypeScript 6.0.3
+- astro 7.5.1, @astrojs/starlight 0.43.3, @astrojs/cloudflare 15.0.0, cf 1.1.0 (the Cloudflare CLI), TypeScript 6.0.3
+- Worker config is `cloudflare.config.ts` (read by the adapter and `cf`). There is no Wrangler config and no Wrangler.
 - `astro` and `@astrojs/cloudflare` are pinned to exact versions because the Cloudflare cache provider is experimental (`test/cache.test.mjs` checks this). Upgrade them together.
 
 ## Commands
@@ -18,8 +19,8 @@ git submodule update --init   # the build needs the governance content
 npm ci
 npm run dev        # dev server at localhost:4321
 npm run check      # astro check
-npm run build      # dist/client (static pages) and dist/server (the Worker)
-npm test           # node:test suites; run after npm run build
+npm run build      # Build Output in .cloudflare/output/v1/: assets (static pages) and bundle (the Worker)
+npm test           # node:test suites; run after npm run build (runs the built Worker in Miniflare)
 npm run api:types  # regenerate types/governance-api.d.ts from the server's OpenAPI document
 ```
 
@@ -49,7 +50,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` 
 
 ## Deploy
 
-- Workers Builds deploys the site when a change merges to the production branch (`main`). Never run `wrangler deploy` or upload versions by hand.
-- Domains and routes are set by a person in the Cloudflare dashboard, not in config. `wrangler.jsonc` still commits an `account_id` and a custom domain; don't add more.
-- `vars` hold non-secret values only. Secrets are set as Worker secrets.
-- The Worker's only binding besides `ASSETS` is `GOVERNANCE`, a service binding to the `governance-server` Worker.
+- Workers Builds deploys the site when a change merges to the production branch (`main`): build command `npx cf build`, deploy command `npx cf deploy --prebuilt`. Never run `cf deploy` or upload versions by hand.
+- Domains and routes are set by a person in the Cloudflare dashboard, not in config. `cloudflare.config.ts` still commits an `accountId` and a custom domain; don't add more.
+- `bindings.text()` holds non-secret values only. Secrets are declared with `bindings.secret()` and set as Worker secrets.
+- The Worker's only binding besides `ASSETS` is `GOVERNANCE`, a service binding to the `governance-server` Worker. `GOVERNANCE_URL` is declared only in `development` mode (`astro dev`).

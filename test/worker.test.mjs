@@ -1,21 +1,21 @@
-// Runs the built Worker locally with `wrangler dev` (workerd, no account, no
-// deploy) and fetches pages as a browser without JavaScript would.
-// Run `npm run build` first.
+// Runs the built Worker from the Build Output locally in Miniflare (workerd,
+// no account, no deploy) and fetches pages as a browser without JavaScript
+// would. Run `npm run build` first.
 //
 // The governance server is a local Node HTTP server answering from
-// test/fixtures/governance/, reached through GOVERNANCE_URL; a test can take
-// it down. Local workerd does not emulate the Workers Cache in front of the
-// Worker, so these tests check the cache headers the Worker sends, not hits.
+// test/fixtures/governance/, reached through the Worker's GOVERNANCE service
+// binding; a test can take it down. Local workerd does not emulate the Workers
+// Cache in front of the Worker, so these tests check the cache headers the
+// Worker sends, not hits.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
-import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { SIDEBAR, assertBuilt, root, server, topLevelSidebarLabels } from './helpers.mjs';
+import { Miniflare } from 'miniflare';
+import { SIDEBAR, assertBuilt, client, root, server, topLevelSidebarLabels, workerConfigPath } from './helpers.mjs';
 
-/** @type {import('node:child_process').ChildProcess | undefined} */
+/** @type {Miniflare | undefined} */
 let worker;
 let origin = '';
 
@@ -243,45 +243,54 @@ function permissionItems(/** @type {string} */ html) {
 	return list.split(/<li\b/).slice(1);
 }
 
-function freePort() {
-	return new Promise((resolve, reject) => {
-		const s = createServer().listen(0, '127.0.0.1', () => {
-			const { port } = /** @type {import('node:net').AddressInfo} */ (s.address());
-			s.close(() => resolve(port));
-		});
-		s.on('error', reject);
-	});
+/**
+ * The built Worker's modules, read from the bundle directory: the Build
+ * Output's manifest is partial and lists only the entry module and the Wasm.
+ */
+function bundleModules() {
+	/** @type {Record<string, { type: 'esm' | 'wasm', contents: string | Uint8Array }>} */
+	const modules = {};
+	for (const name of readdirSync(server, { recursive: true, encoding: 'utf8' })) {
+		const path = join(server, name);
+		if (name.endsWith('.mjs')) modules[name] = { type: 'esm', contents: readFileSync(path, 'utf8') };
+		else if (name.endsWith('.wasm')) modules[name] = { type: 'wasm', contents: new Uint8Array(readFileSync(path)) };
+	}
+	return modules;
 }
 
 before(async () => {
 	assertBuilt();
 	await new Promise((r) => governance.listen(0, '127.0.0.1', () => r(undefined)));
 	const { port: governancePort } = /** @type {import('node:net').AddressInfo} */ (governance.address());
-	const port = await freePort();
-	origin = `http://127.0.0.1:${port}`;
-	worker = spawn(
-		join(root, 'node_modules', '.bin', 'wrangler'),
-		['dev', '--config', join(server, 'wrangler.json'), '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'warn', '--var', `GOVERNANCE_URL:http://127.0.0.1:${governancePort}`],
-		{ cwd: root, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: 'true' }, stdio: ['ignore', 'pipe', 'pipe'] },
-	);
-	let output = '';
-	worker.stdout?.on('data', (d) => (output += d));
-	worker.stderr?.on('data', (d) => (output += d));
-	const deadline = Date.now() + 60_000;
-	for (;;) {
-		if (worker.exitCode !== null) throw new Error(`wrangler dev exited:\n${output}`);
-		try {
-			await fetch(`${origin}/`);
-			return;
-		} catch {
-			if (Date.now() > deadline) throw new Error(`wrangler dev did not start:\n${output}`);
-			await new Promise((r) => setTimeout(r, 250));
-		}
-	}
+	const { manifest, env, domains: _domains, ...config } = JSON.parse(readFileSync(workerConfigPath, 'utf8'));
+	worker = new Miniflare({
+		workers: [
+			{
+				config: {
+					...config,
+					manifest: { mainModule: manifest.mainModule, modulesRoot: server, modules: bundleModules() },
+					// Static assets first, then the Worker, as on Cloudflare.
+					assets: { directory: client, hasUserWorker: true },
+					env: {
+						...env,
+						// The service binding, answered by the local server: same path and query.
+						GOVERNANCE: {
+							type: 'fetcher',
+							handler: (/** @type {Request} */ request) => {
+								const url = new URL(request.url);
+								return fetch(`http://127.0.0.1:${governancePort}${url.pathname}${url.search}`, { headers: request.headers });
+							},
+						},
+					},
+				},
+			},
+		],
+	});
+	origin = (await worker.ready).origin;
 });
 
-after(() => {
-	worker?.kill('SIGTERM');
+after(async () => {
+	await worker?.dispose();
 	governance.close();
 });
 

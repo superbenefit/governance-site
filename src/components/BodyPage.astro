@@ -14,8 +14,8 @@ import Icon from './Icon.astro';
 import Callout from './Callout.astro';
 import ProposalCard from './ProposalCard.astro';
 import DataUnavailable from './DataUnavailable.astro';
-import { getCollection, getLiveCollection } from 'astro:content';
-import { cachePage } from '../cache.ts';
+import { getCollection } from 'astro:content';
+import type { BodyPageData } from '../site/body-data.ts';
 import { membershipsIn } from '../governance/describe.ts';
 import { addressOf, etherscanAddress, memberPath, shortAddress } from '../governance/links.ts';
 import { decidesLine, findBody, siteBodyByKey } from '../site/bodies.ts';
@@ -32,16 +32,17 @@ interface Props {
 	kicker: string;
 	/** One-sentence page description, short enough for Open Graph. */
 	description: string;
+	/**
+	 * The live collections, loaded by the page itself so that the page can
+	 * set its caching before the response headers go out (`Astro.cache` set
+	 * in a component comes too late).
+	 */
+	live: BodyPageData;
 }
 const { bodyKey, kicker, description } = Astro.props;
 const site = siteBodyByKey(bodyKey)!;
 
-const [bodies, proposals, members] = await Promise.all([
-	getLiveCollection('bodies'),
-	getLiveCollection('proposals'),
-	getLiveCollection('members'),
-]);
-cachePage(Astro.cache, [bodies, proposals, members]);
+const [bodies, proposals, members] = Astro.props.live;
 const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
 
 const now = Math.floor(Date.now() / 1000);

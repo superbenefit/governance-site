@@ -351,7 +351,7 @@ test('/metagovernance/ links to the server daoURI and covers changes, setup, the
 	const res = await fetch(`${origin}/metagovernance/`);
 	assert.equal(res.status, 200);
 	const html = await res.text();
-	assert.match(html, /<h1[^>]*>Metagovernance<\/h1>/);
+	assert.match(html, /<h1[^>]*>How governance changes<\/h1>/);
 	assert.match(DAO_URI, /^https:\/\/[^/]+\/api\/v1\/dao$/);
 	assert.ok(html.includes(`href="${DAO_URI}"`), 'links to /api/v1/dao');
 	for (const id of ['changes', 'setup', 'admin', 'repository', 'standards', 'api']) assert.ok(html.includes(`id="${id}"`), id);

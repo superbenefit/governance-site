@@ -74,7 +74,7 @@ governance-site/
 │   ├── content/
 │   │   ├── governance/        # Git submodule (governance repo) - never edit here
 │   │   └── docs -> governance # Symlink: Starlight's docs directory
-│   ├── components/            # DataUnavailable, EvidenceLinks
+│   ├── components/            # DataUnavailable, EvidenceLinks, Head (fonts)
 │   ├── governance/            # Pure functions behind the governance pages:
 │   │                          #   describe.ts (bodies, plain language),
 │   │                          #   links.ts (paths, explorer links), members.ts,
@@ -87,7 +87,7 @@ governance-site/
 │   │   └── members/           # /members, /members/[address]
 │   ├── cache.ts               # cachePage(): route caching for governance pages
 │   ├── styles/
-│   │   ├── design-tokens.css  # SuperBenefit design tokens
+│   │   ├── tokens.css         # SuperBenefit design tokens, copied from design-system
 │   │   └── custom.css         # Maps the tokens onto Starlight's theme
 │   ├── sidebar.mjs            # The fixed sidebar
 │   ├── content.config.ts      # The docs collection

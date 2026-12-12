@@ -107,8 +107,9 @@ There is still no purge.
 
 ## Styling
 
-- `src/styles/design-tokens.css`: SuperBenefit's design tokens (`--sb-*`).
-- `src/styles/custom.css`: maps the tokens onto Starlight's CSS variables.
+- `src/styles/tokens.css`: SuperBenefit's design tokens, copied unchanged from `tokens.css` in superbenefit/design-system, which copies them from the relaunch of superbenefit.org. Don't edit values here; copy the file again to update it.
+- `src/styles/custom.css`: maps the tokens onto Starlight's CSS variables for the light and dark themes. No colour or font value is defined outside `tokens.css`.
+- Fonts: Playfair Display and Inter come from Astro's fonts config in `astro.config.mjs`, as in the relaunch. `src/components/Head.astro` adds them to Starlight's head, and `tokens.css` reads them as `--font-playfair` and `--font-inter`.
 
 ## Worker
 

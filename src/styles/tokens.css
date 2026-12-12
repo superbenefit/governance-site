@@ -1,0 +1,101 @@
+/*
+ * SuperBenefit design tokens
+ *
+ * Copied unchanged from the :root block of src/styles/global.css in
+ * superbenefit/sb-website, branch feature/relaunch, commit 839afa7.
+ * The relaunch is the source of truth. Do not edit values here: change them
+ * in the relaunch, then copy the :root block again and update this commit.
+ *
+ * Other repos copy this file as it is.
+ *
+ * Fonts: --font-serif and --font-sans read --font-playfair and --font-inter.
+ * In the relaunch those come from Astro's fonts config in astro.config.mjs
+ * (Playfair Display, weights 400 to 900, normal and italic; Inter, weights
+ * 100 to 900; both from Google Fonts). A consumer that does not use Astro's
+ * fonts config must define --font-playfair and --font-inter itself, as
+ * colors_and_type.css in this repo does.
+ */
+
+:root {
+  /* Brand Colors — from SB_Palette.png */
+  --color-cream: #edddc8;
+  --color-cream-light: #f5ede0;
+  --color-charcoal: #2d2d2d;
+  --color-black: #1a1a1a;
+  --color-orange: #f5872c;
+  --color-orange-dark: #e06b10;
+  --color-red: #c4401a;
+  --color-red-deep: #8f3b24; /* the mockups' #a83215, toned down (owner, 2026-11-23) */
+  --color-green: #7a9a4e;
+  --color-green-sage: #8dad5c;
+  --color-gold: #d4a843;
+
+  /* RGB channel variants for alpha compositing via rgb(var(--color-*-rgb) / alpha) */
+  --color-cream-rgb: 237 221 200;
+  --color-cream-light-rgb: 245 237 224;
+  --color-charcoal-rgb: 45 45 45;
+  --color-black-rgb: 26 26 26;
+  --color-orange-rgb: 245 135 44;
+  --color-orange-dark-rgb: 224 107 16;
+  --color-red-rgb: 196 64 26;
+  --color-red-deep-rgb: 143 59 36;
+  --color-green-rgb: 122 154 78;
+  --color-green-sage-rgb: 141 173 92;
+  --color-gold-rgb: 212 168 67;
+
+  /* Gradients */
+  --gradient-rainbow: conic-gradient(
+    from 180deg,
+    var(--color-gold),
+    var(--color-orange),
+    var(--color-red),
+    var(--color-green),
+    var(--color-gold)
+  );
+  --gradient-warm: linear-gradient(135deg, var(--color-orange), var(--color-red), var(--color-gold));
+
+  /* Typography — references the CSS variables set by the `fonts` config in astro.config.mjs */
+  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-inter);
+
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.375rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+  --text-2xl: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+  --text-3xl: clamp(2.5rem, 1.8rem + 3.5vw, 4.5rem);
+  --text-hero: clamp(3rem, 2rem + 5vw, 6rem);
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 2rem;
+  --space-xl: 4rem;
+  --space-2xl: 8rem;
+
+  /* Layout */
+  --max-width: 1200px;
+  --header-height: 4rem;
+
+  /* Relaunch tokens (docs/relaunch/mockups/mockups.css, :root) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 50px;
+  --space-xl-half: 3rem;
+  --rule: 2px solid var(--color-charcoal);
+  --rule-dark: 2px solid var(--color-cream);
+  --stripe: linear-gradient(to bottom, var(--color-red) 0 25%, var(--color-orange) 25% 50%, var(--color-gold) 50% 75%, var(--color-green) 75% 100%);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-medium: 300ms ease;
+  --transition-slow: 600ms ease-out;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.2);
+  --shadow-glow: 0 0 20px rgba(245, 135, 44, 0.3);
+}

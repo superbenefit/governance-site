@@ -656,7 +656,7 @@ test('/members/?all=1 lists every member with ENS names or addresses (no JavaScr
 	// The named member shows its name, not its address, and the bodies it takes part in.
 	const named = rows.find(([attrs]) => attrs.includes(MEMBER));
 	assert.ok(named && named[1].includes(`href="/members/${MEMBER}/"`) && named[1].includes(MEMBER_ENS));
-	assert.ok(named && text(`<main>${named[1]}</main>`).includes('Admin, General Circle, SuperBenefit Community'), named?.[1]);
+	assert.ok(named && text(`<main>${named[1]}</main>`).includes('SuperBenefit Community, General Circle, Admin'), named?.[1]);
 	const tags = res.headers.get('Cache-Tag')?.split(',');
 	assert.ok(tags?.includes('members') && tags.includes(`member:${MEMBER.toLowerCase()}`) && tags.includes('bodies'), String(tags));
 	assert.equal(res.headers.get('Cloudflare-CDN-Cache-Control'), 'public, max-age=43200');

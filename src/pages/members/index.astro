@@ -121,7 +121,8 @@ const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 10
 								<tbody>
 									{shown.map((m) => {
 										const p = power(m);
-										const names = [...new Set(keysOf(m).map((b) => b?.name).filter(Boolean))];
+										const keys = keysOf(m).map((b) => b?.key);
+										const names = SITE_BODIES.filter((b) => keys.includes(b.key)).map((b) => b.name);
 										return (
 											<tr data-address={m.address}>
 												<td>

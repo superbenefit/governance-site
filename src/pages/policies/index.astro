@@ -2,16 +2,17 @@
 /**
  * /policies/: every agreement, policy and proposal template, grouped by the
  * section it belongs to (DOC_OWNERS in src/site/nav.ts). The kit has no
- * screen for it; it uses the kit's document rows (spec2). Folder index pages
- * are left out because their documents are listed here. Prerendered, like
+ * screen for it; it uses the kit's document rows (spec2). Policy folder index
+ * pages are left out because their documents are listed here; the agreements'
+ * folder pages are agreements, so they stay. Prerendered, like
  * the documents.
  */
 import Docs from '../../layouts/Docs.astro';
 import { getCollection } from 'astro:content';
-import { docLinks, isIndex, SHARED_RULES } from '../../site/docs.ts';
+import { docLinks, isFolderListing, SHARED_RULES } from '../../site/docs.ts';
 import type { DocLink } from '../../site/docs.ts';
 
-const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs')).filter((d) => !isIndex(d));
+const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs')).filter((d) => !isFolderListing(d));
 const shared = new Set<string>(SHARED_RULES);
 const GROUPS: { id: string; title: string; href?: string; text: string; test: (d: DocLink) => boolean }[] = [
 	{ id: 'community', title: 'SuperBenefit Community', href: '/community/', text: 'Agreements and standards for everyone in the SuperBenefit community.', test: (d) => d.section === 'Community' },

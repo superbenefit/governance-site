@@ -284,6 +284,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The governance documents */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Extension: the agreements, policies, proposal templates and guides of the governance repository, as Markdown. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Documents"];
+                    };
+                };
+                /** @description The data could not be read. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contracts": {
         parameters: {
             query?: never;
@@ -488,6 +533,11 @@ export interface components {
              * @description Extension: the sync status document.
              */
             statusURI: string;
+            /**
+             * Format: uri
+             * @description Extension: the governance documents.
+             */
+            documentsURI: string;
             /**
              * Format: uri
              * @description Extension: the governance site.
@@ -768,6 +818,34 @@ export interface components {
             name?: string;
             activities: components["schemas"]["Activity"][];
         };
+        Documents: {
+            /** @enum {string} */
+            "@context": "https://www.daostar.org/schemas";
+            /**
+             * Format: uri
+             * @description The governance repository on GitHub.
+             */
+            repository: string;
+            /** @description The commit the documents came from; omitted before the first load. */
+            commit?: string;
+            /** @description Sorted by path; empty before the first load. */
+            documents: components["schemas"]["Document"][];
+        };
+        Document: {
+            /**
+             * @description Path in the governance repository.
+             * @example policies/metagovernance/voting-policy.md
+             */
+            path: string;
+            title: string;
+            description?: string;
+            /** @description The document's whole front matter, title and description included. */
+            frontmatter: {
+                [key: string]: unknown;
+            };
+            /** @description The Markdown after the front matter. Links between documents are relative repository paths. */
+            body: string;
+        };
         Contracts: {
             /** @enum {string} */
             "@context": "https://www.daostar.org/schemas";
@@ -887,6 +965,15 @@ export interface components {
                 /** @description The declared value, lowercased. */
                 value: string;
             }[];
+            /** @description The governance documents' load (/api/v1/documents). */
+            documents: {
+                /** @description The governance repository commit of the served documents; omitted before the first load. */
+                commit?: string;
+                /** @description When the documents were last checked, Unix seconds; omitted before the first check. */
+                checked_at?: number;
+                /** @description The last check's error, or a site rebuild request that failed; omitted when there is none. */
+                error?: string;
+            };
             /** @description §6 Registration: whether the DAO's daoURI points at this server. */
             registration: {
                 /** @description The DAO's on-chain daoURI; omitted while it is empty. */

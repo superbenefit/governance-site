@@ -35,10 +35,11 @@ test('the sidebar config has the five fixed top-level entries', () => {
 	);
 });
 
-test('the docs collection reads the submodule through the src/content/docs symlink', () => {
-	const mode = execFileSync('git', ['ls-files', '-s', 'src/content/docs'], { cwd: root, encoding: 'utf8' });
-	assert.match(mode, /^120000 /, 'src/content/docs is a symlink');
-	assert.equal(execFileSync('git', ['cat-file', '-p', mode.split(/\s+/)[1]], { cwd: root, encoding: 'utf8' }), 'governance');
+test('the site has no governance submodule: the documents come from the server', () => {
+	for (const path of ['.gitmodules', 'src/content/governance', 'src/content/docs', '.github/workflows/update-submodule.yml']) {
+		assert.ok(!tracked.some((file) => file === path || file.startsWith(`${path}/`)), `${path} is still tracked`);
+	}
+	assert.doesNotMatch(readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8'), /submodules/);
 });
 
 test('CI runs on every push and pull request and fails on a check, build or test error', () => {

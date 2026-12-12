@@ -11,7 +11,7 @@ Thank you for your interest in contributing to the SuperBenefit Governance Site!
 If you want to contribute governance content:
 - Visit the [superbenefit/governance](https://github.com/superbenefit/governance) repository
 - Follow the contribution guidelines there
-- Governance content changes will be pulled into this site via git submodule
+- Governance content changes reach this site on their own: the governance server loads each change and starts a site build
 
 ### Site Contributions
 
@@ -29,7 +29,7 @@ Contributions to this repository should focus on:
 
 - **Node.js** 26 (the version in `.node-version`)
 - **npm** or your preferred package manager
-- **Git** with submodule support
+- **Git**
 - A GitHub account
 
 ### Development Setup
@@ -37,7 +37,7 @@ Contributions to this repository should focus on:
 1. Fork and clone the repository:
 
 ```bash
-git clone --recurse-submodules https://github.com/YOUR_USERNAME/governance-site.git
+git clone https://github.com/YOUR_USERNAME/governance-site.git
 cd governance-site
 ```
 
@@ -105,7 +105,6 @@ npm run preview
 3. Verify all pages load correctly
 4. Test navigation and links
 5. Check responsive design on mobile devices
-6. Test with the governance submodule at different commits
 
 ### Commit Messages
 
@@ -211,26 +210,15 @@ git push origin feature/your-feature-name
 4. Ensure markdown formatting is correct
 5. Submit PR
 
-### Working with the Governance Submodule
+### Working with Different Governance Content
 
-If you need to test with different governance content:
-
-```bash
-cd src/content/governance
-git checkout <specific-commit-or-branch>
-cd ../..
-npm run dev
-```
-
-Remember to reset before committing:
+The site reads the governance documents from the governance server at build time. To try other content, run the [governance server](https://github.com/superbenefit/governance-server) locally, load the commit you want into it, and point the site at it:
 
 ```bash
-cd src/content/governance
-git checkout main
-cd ../..
+GOVERNANCE_URL=http://localhost:8787 npm run dev
 ```
 
-See [.docs/CONTENT.md](.docs/CONTENT.md) for detailed submodule instructions.
+See [.docs/CONTENT.md](.docs/CONTENT.md) for how the content reaches the site.
 
 ## Code Review Standards
 

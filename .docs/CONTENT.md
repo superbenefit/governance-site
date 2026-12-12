@@ -1,108 +1,36 @@
 # Content Management
 
-This guide explains how governance content is organized and managed through the git submodule system.
+This guide explains where the governance content comes from and how it becomes pages on the site.
 
 ## Content Source
 
-The governance documentation content is maintained in a **separate repository**: [superbenefit/governance](https://github.com/superbenefit/governance)
+The governance documents are maintained in a separate repository, [superbenefit/governance](https://github.com/superbenefit/governance). Change them there, through its review process, never in this repository.
 
-This content is integrated into the site using a **git submodule** located at `src/content/governance/`. This approach maintains a single source of truth for governance content while Starlight prerenders one page per file at build time.
+The [governance server](https://github.com/superbenefit/governance-server) loads the repository's published documents and serves them at `https://governance.superbenefit.org/api/v1/documents`. The site reads them from there when it is built. The design is in the [system plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md) (§4 Documents, §7).
 
-## Content Structure
+## How a Change Reaches the Site
 
-The governance submodule contains three main directories:
+1. A change merges into the governance repository's `main` branch.
+2. GitHub sends the push to the governance server's webhook. The server downloads that commit's documents and stores them. If GitHub's delivery is missed, the server's 12-hour run loads `main` too.
+3. When the documents changed, the server starts a build of this site through its Workers Builds deploy hook.
+4. Workers Builds builds the site, which reads the documents from the server, and deploys it.
 
-```
-src/content/governance/
-├── agreements/           # Relational foundations and core agreements
-│   ├── index.md         # Agreements landing page content
-│   └── dao/             # DAO-specific agreements
-├── policies/            # Coordination mechanisms by domain
-│   ├── index.md         # Policies landing page content
-│   ├── metagovernance/  # Meta-governance policies
-│   ├── operations/      # Operational policies
-│   └── platforms/       # Platform-specific policies
-└── proposals/           # (Not published - proposals come from the governance server)
-    └── index.md         # Proposals landing page content
-```
+`/api/v1/status` on the server shows the commit it loaded last and any error. If a build can't read the documents, it fails and the live site stays as it was.
 
-## First-Time Setup
+## What Is Published
 
-When cloning this repository for the first time, you need to initialize the submodule.
+| Repository file | URL |
+|---|---|
+| `index.md` | `/` |
+| `agreements/**/*.md` | `/agreements/...` |
+| `policies/**/*.md` | `/policies/...` |
+| `proposals/templates/*.md` | `/proposals/templates/...` |
+| `CODE_OF_CONDUCT.md` | `/code-of-conduct/` |
+| `CONTRIBUTING.md` | `/contributing/` |
 
-### Option 1: Clone with Submodules
+`readme.md` files are maintainer notes and are not published. Proposals themselves come from the server's governance data, not from these files.
 
-Clone the repository with submodules in one step:
-
-```bash
-git clone --recurse-submodules https://github.com/superbenefit/governance-site.git
-```
-
-### Option 2: Initialize After Cloning
-
-If you've already cloned the repository:
-
-```bash
-cd governance-site
-git submodule init
-git submodule update
-```
-
-## Updating Governance Content
-
-Updates happen without a manual step. When the governance repository's `main` branch changes, its `notify-site.yml` sends a `governance-updated` repository dispatch to this repository. `.github/workflows/update-submodule.yml` then moves the submodule to the latest commit, opens a pull request and merges it into `main`, where Workers Builds builds and deploys the site. The same workflow also runs every 12 hours, in case a dispatch doesn't arrive, and can be started by hand from the Actions tab.
-
-To pull the latest governance content by hand:
-
-```bash
-git submodule update --remote src/content/governance
-```
-
-This updates the submodule to the latest commit from the governance repository's main branch.
-
-After updating, you'll need to commit the new submodule reference:
-
-```bash
-git add src/content/governance
-git commit -m "Update governance submodule to latest"
-```
-
-## Important Rules
-
-### Do NOT Edit Submodule Files Directly
-
-**Never edit files in `src/content/governance/` directly** in this repository. This directory contains the submodule, and changes here won't be tracked properly.
-
-### Where to Make Changes
-
-- **Governance content** (agreements, policies, etc.) → Make changes in the [governance repository](https://github.com/superbenefit/governance)
-- **Site functionality** (pages, components, styles) → Make changes in this repository
-
-## Checking Submodule Status
-
-To see the current state of the submodule:
-
-```bash
-git submodule status
-```
-
-This shows:
-- The current commit hash the submodule is pointing to
-- Whether the submodule has uncommitted changes
-- The submodule path
-
-Example output:
-```
- a1b2c3d4 src/content/governance (heads/main)
-```
-
-To see if the submodule is behind the remote:
-
-```bash
-cd src/content/governance
-git fetch
-git status
-```
+For example, `agreements/dao/operating-agreement.md` is published at `/agreements/dao/operating-agreement/`.
 
 ## Content Schema
 
@@ -115,123 +43,22 @@ description: A brief description of this document
 ---
 ```
 
-`readme.md` files are maintainer notes and are not published, so they need no frontmatter.
+The server refuses a set of documents in which any file has no `title`, and keeps serving the last good set; `/api/v1/status` shows the error.
 
-## How Content Becomes Pages
+## How Documents Become Pages
 
-1. **Docs collection** - Starlight's `docs` collection reads `index.md`, `agreements/` and `policies/` through `src/content/docs`, a symlink to the submodule (`src/content.config.ts`).
-2. **Schema validation** - Each file is validated against Starlight's docs schema; a missing `title` fails the build.
-3. **Prerendering** - Starlight prerenders one page per file at build time.
-4. **Navigation** - The Agreements and Policies sidebar groups list the pages automatically.
+1. **Collections:** `src/content.config.ts` fills Starlight's `docs` collection, and `rootDocs` for the code of conduct and contributing guide, with `documentsLoader` from `src/loaders/governance.ts`.
+2. **Validation:** each document is checked against Starlight's docs schema.
+3. **Prerendering:** Starlight prerenders one page per document.
+4. **Navigation:** the Agreements and Policies sidebar groups list their pages automatically.
+5. **Links:** links between documents, written for GitHub (`../voting-policy.md`), are pointed at the site's pages by `src/plugins/governance-links.mjs`. A link to a file the server doesn't publish goes to that file on GitHub.
 
-### URL Mapping
+## Working with Different Content
 
-| File Path | URL |
-|-----------|-----|
-| `index.md` | `/` |
-| `agreements/index.md` | `/agreements/` |
-| `agreements/dao/operating-agreement.md` | `/agreements/dao/operating-agreement/` |
-| `policies/operations/authority-delegation.md` | `/policies/operations/authority-delegation/` |
-
-## Troubleshooting
-
-### Submodule Appears Empty
-
-If `src/content/governance/` is empty after cloning:
+To build the site from other content, run the governance server locally, load the commit you want into it, and set `GOVERNANCE_URL` in your shell:
 
 ```bash
-git submodule update --init --recursive
+GOVERNANCE_URL=http://localhost:8787 npm run dev
 ```
 
-### Submodule Shows Uncommitted Changes
-
-This usually means you accidentally edited files in the submodule. To reset:
-
-```bash
-cd src/content/governance
-git reset --hard
-git clean -fd
-cd ../..
-```
-
-### Can't Pull Latest Submodule Content
-
-If `git submodule update --remote` fails:
-
-```bash
-cd src/content/governance
-git fetch origin
-git checkout main
-git pull origin main
-cd ../..
-git add src/content/governance
-```
-
-### Build Fails After Submodule Update
-
-Check that all governance content has valid frontmatter:
-
-```bash
-npm run astro check
-```
-
-Look for schema validation errors and fix them in the governance repository.
-
-### Merge Conflicts with Submodule
-
-If you see a merge conflict in `.gitmodules` or `src/content/governance`:
-
-```bash
-# Accept incoming changes
-git checkout --theirs src/content/governance
-git add src/content/governance
-
-# Or accept your changes
-git checkout --ours src/content/governance
-git add src/content/governance
-
-# Then complete the merge
-git commit
-```
-
-## Working with Both Repositories
-
-If you're actively developing both the site and governance content:
-
-1. Keep both repositories cloned separately
-2. Make governance changes in the standalone governance repo
-3. Push those changes to the governance repository
-4. Update the submodule in the site repository
-5. Test locally with `npm run dev`
-6. Commit the submodule reference update
-
-This workflow ensures governance content changes go through proper review in the governance repository.
-
-## Advanced: Changing Submodule Branch
-
-By default, the submodule tracks the `main` branch. To track a different branch:
-
-```bash
-cd src/content/governance
-git checkout feature-branch
-cd ../..
-git add src/content/governance
-git commit -m "Track feature-branch in governance submodule"
-```
-
-To switch back:
-
-```bash
-cd src/content/governance
-git checkout main
-cd ../..
-git add src/content/governance
-git commit -m "Switch governance submodule back to main"
-```
-
-## Further Reading
-
-- [ARCHITECTURE.md](./ARCHITECTURE.md#content) - How content becomes pages
-- [DEVELOPMENT.md](./DEVELOPMENT.md#project-structure) - Project structure overview
-- [Git Submodules Documentation](https://git-scm.com/book/en/v2/Git-Tools-Submodules)
-- [Governance Repository](https://github.com/superbenefit/governance)
+See the governance server's README for running it locally.

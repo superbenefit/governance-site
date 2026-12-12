@@ -100,7 +100,7 @@ governance-site/
 ├── public/                   # Static assets
 ├── wrangler.jsonc            # Worker settings
 ├── CONTRIBUTING.md           # Contribution guidelines
-├── CLAUDE.md                 # AI assistant guidance
+├── AGENTS.md                 # Guidance for coding agents
 └── README.md                 # This file
 ```
 

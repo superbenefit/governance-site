@@ -27,7 +27,7 @@ Contributions to this repository should focus on:
 
 ### Prerequisites
 
-- **Node.js** v18 or higher
+- **Node.js** 26 (the version in `.node-version`)
 - **npm** or your preferred package manager
 - **Git** with submodule support
 - A GitHub account
@@ -115,11 +115,7 @@ We follow conventional commit message format:
 type(scope): brief description
 
 Longer description if needed, explaining the why and any context.
-
-Co-authored-by: rathermercurial <rathermercurial@protonmail.com>
 ```
-
-**Important:** All commits MUST include the `Co-authored-by` line crediting the project maintainer. This is collaborative work.
 
 #### Commit Types
 
@@ -138,34 +134,18 @@ Co-authored-by: rathermercurial <rathermercurial@protonmail.com>
 # New feature
 git commit -m "feat(sidebar): Add mobile hamburger menu
 
-Implements collapsible navigation for mobile devices.
-
-Co-authored-by: rathermercurial <rathermercurial@protonmail.com>"
+Implements collapsible navigation for mobile devices."
 
 # Bug fix
 git commit -m "fix(routes): Correct proposal URL generation
 
-Fixes issue where proposals with special characters in IDs failed to load.
-
-Co-authored-by: rathermercurial <rathermercurial@protonmail.com>"
+Fixes issue where proposals with special characters in IDs failed to load."
 
 # Documentation
 git commit -m "docs: Update architecture documentation
 
-Adds a section on the rendering mode.
-
-Co-authored-by: rathermercurial <rathermercurial@protonmail.com>"
+Adds a section on the rendering mode."
 ```
-
-### Commit Message Template
-
-You can configure git to use a commit message template:
-
-```bash
-git config commit.template .gitmessage
-```
-
-The `.gitmessage` file in the repository root provides a pre-formatted template with the co-author line.
 
 ## Submitting Changes
 
@@ -195,7 +175,6 @@ git push origin feature/your-feature-name
 - Keep PRs focused on a single feature or fix
 - Include clear description of changes
 - Reference any related issues
-- Ensure all commits include co-author attribution
 - Update documentation if needed
 - Test thoroughly before submitting
 

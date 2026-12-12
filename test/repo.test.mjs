@@ -49,7 +49,13 @@ test('CI runs on every push and pull request and fails on a check, build or test
 	assert.doesNotMatch(ci, /^\s+(branches|branches-ignore|paths|paths-ignore):/m, 'CI is not limited to some branches or paths');
 	// The gates, in order, and none of them allowed to fail.
 	const runs = [...ci.matchAll(/^\s+run:\s*(.+)$/gm)].map((m) => m[1].trim());
-	assert.deepEqual(runs, ['npm ci', 'npm run check', 'npm run build', 'npm test']);
+	assert.deepEqual(runs, [
+		`npm install -g "$(node -p "require('./package.json').packageManager")"`,
+		'npm ci',
+		'npm run check',
+		'npm run build',
+		'npm test',
+	]);
 	assert.doesNotMatch(ci, /continue-on-error|\|\|\s*true|if:\s*always\(\)/, 'no step is allowed to fail');
 	// The scripts the gates call are the real ones.
 	const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));

@@ -4,7 +4,7 @@ Day-to-day development for the SuperBenefit Governance Site.
 
 ## Prerequisites
 
-- **Node.js** 22.23.4 or newer (see `.nvmrc`; Astro 7 requires it)
+- **Node.js** 26.15.0 (pinned in `.node-version`; Astro 7 needs 22.23.4 or newer)
 - **npm**
 - **Git** with submodule support
 

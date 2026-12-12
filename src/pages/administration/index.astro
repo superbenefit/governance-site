@@ -1,0 +1,36 @@
+---
+/**
+ * /administration/: the General Circle, which coordinates across
+ * SuperBenefit's governing bodies (BodyPage).
+ *
+ * Sources for "What it decides": the General Circle Policy ("facilitates
+ * coordination across SuperBenefit initiatives, particularly in matters
+ * affecting shared resources and cross-body collaboration"; "operates within
+ * authority explicitly delegated by governance bodies"; "accountability
+ * through regular reporting to the governance bodies that delegate its
+ * authority"; and its list of what the Circle may do).
+ */
+import BodyPage from '../../components/BodyPage.astro';
+
+export const prerender = false;
+---
+
+<BodyPage bodyKey="administration" kicker="Administration" description="The General Circle coordinates work across SuperBenefit's governing bodies, especially where shared resources are involved.">
+	<Fragment slot="decides">
+		<p>
+			The General Circle coordinates across SuperBenefit's governing bodies, especially on shared resources and work that involves more than one body. It acts only within authority the bodies delegate to it, and it reports to them.
+		</p>
+		<p>Within that authority, the General Circle can:</p>
+		<ul>
+			<li>pass information between the bodies about shared resources</li>
+			<li>carry out decisions that affect more than one body</li>
+			<li>prepare analysis and recommendations for the bodies to consider</li>
+			<li>handle administrative work the bodies have delegated to it</li>
+			<li>bring the bodies together to discuss shared infrastructure</li>
+			<li>act as arbitrator or security council of last resort, where no one else has that role</li>
+		</ul>
+		<p>
+			The <a href="/policies/metagovernance/general-circle-policy/">General Circle Policy</a> sets out its role in full.
+		</p>
+	</Fragment>
+</BodyPage>

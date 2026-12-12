@@ -1,151 +1,143 @@
 ---
 /**
- * /proposals: every Aragon proposal, open or archived, and every legacy
- * Snapshot proposal, rendered on request in the Worker (docs/PLAN.md §7
- * Proposal list, R3).
- *
- * The filters (body, status: open or an outcome, proposal type) are a plain
- * GET form, so they work without JavaScript (R8); the loader does the filtering
- * (`getLiveCollection('proposals', filter)`). Parameters and labels are in
- * src/governance/proposals.ts.
+ * /proposals: every proposal, as the kit's Proposals screen. Rendered on
+ * request. Body and status chips are plain links and the search box is a GET
+ * form, so filtering works without JavaScript (src/site/proposals.ts).
  */
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { getLiveCollection } from 'astro:content';
+import Docs from '../../layouts/Docs.astro';
+import Icon from '../../components/Icon.astro';
+import ProposalCard from '../../components/ProposalCard.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
+import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
-import { proposalPath } from '../../governance/links.ts';
+import { sideCounts } from '../../site/counts.ts';
 import {
-	bodyLabel,
-	bodyNames,
-	bodyOptions,
+	LEGACY_PREVIEW,
+	bodyChips,
+	bodyKeyOf,
+	firstMonth,
 	isFiltered,
-	isSelected,
-	parseProposalQuery,
-	proposalFilter,
-	sortProposals,
-	statusLabel,
-	statusOptions,
-	titleOf,
-	typeOf,
-	typeOptions,
-} from '../../governance/proposals.ts';
+	parseListQuery,
+	selectProposals,
+	showAllHref,
+	statusChips,
+	yearSpan,
+} from '../../site/proposals.ts';
 
 export const prerender = false;
 
-const query = parseProposalQuery(Astro.url.searchParams);
-const [proposals, bodies] = await Promise.all([
-	getLiveCollection('proposals', proposalFilter(query)),
+const query = parseListQuery(Astro.url.searchParams);
+const [proposals, bodies, members] = await Promise.all([
+	getLiveCollection('proposals'),
 	getLiveCollection('bodies'),
+	getLiveCollection('members'),
 ]);
-cachePage(Astro.cache, [proposals, bodies]);
+cachePage(Astro.cache, [proposals, bodies, members]);
 
+const now = Math.floor(Date.now() / 1000);
+const all = proposals.entries?.map((e) => e.data);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
-const names = bodyNames(bodyList);
-const rows = proposals.entries ? sortProposals(proposals.entries.map((e) => e.data)) : undefined;
+const counts = sideCounts(all, members.entries?.map((e) => e.data), now, bodyList);
 const filtered = isFiltered(query);
+const picked = all ? selectProposals(all, bodyList, query, now) : undefined;
+const legacyShown = picked && !filtered && !query.all ? picked.legacy.slice(0, LEGACY_PREVIEW) : picked?.legacy;
+const shown = picked ? picked.onChain.length + (legacyShown?.length ?? 0) : 0;
+const total = picked ? picked.onChain.length + picked.legacy.length : 0;
+const adminCount = all?.filter((p) => bodyKeyOf(p, bodyList) === 'admin').length ?? 0;
+const allOnChain = all?.filter((p) => p.source !== 'snapshot') ?? [];
+const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 ---
 
-<StarlightPage
-	frontmatter={{
-		title: 'Proposals',
-		description: "SuperBenefit DAO's proposals: on-chain Aragon proposals and the legacy Snapshot proposals.",
-	}}
-	headings={[]}
+<Docs
+	title="Proposals"
+	description="All proposals made by SuperBenefit's governing bodies, listed newest first."
+	section="Proposals"
+	counts={counts}
+	filters="filters"
 >
-	<p>
-		Every proposal of SuperBenefit DAO: those made on chain through its Aragon governance bodies, and the
-		earlier off-chain proposals from its retired Snapshot space, marked “Legacy (off-chain)”.
-	</p>
-
-	<form method="get" action="/proposals/" class="proposal-filters" role="search" aria-label="Filter proposals">
-		<label>
-			Body
-			<select name="body">
-				<option value="" selected={query.body === ''}>All bodies</option>
-				{bodyOptions(bodyList, query.body).map((o) => <option value={o.value} selected={isSelected(o, query.body)}>{o.label}</option>)}
-			</select>
-		</label>
-		<label>
-			Status
-			<select name="status">
-				<option value="" selected={query.status === ''}>Any status</option>
-				{statusOptions(query.status).map((o) => <option value={o.value} selected={isSelected(o, query.status)}>{o.label}</option>)}
-			</select>
-		</label>
-		<label>
-			Proposal type
-			<select name="type">
-				<option value="" selected={query.type === ''}>Any type</option>
-				{typeOptions(query.type).map((o) => <option value={o.value} selected={isSelected(o, query.type, true)}>{o.label}</option>)}
-			</select>
-		</label>
-		<button type="submit">Filter</button>
-		{filtered && <a href="/proposals/">Clear filters</a>}
-	</form>
-
+	<div class="dhead">
+		<p class="caps">Proposals</p>
+		<h1 class="display">Proposals</h1>
+		<p class="lede">All proposals made by SuperBenefit's governing bodies, listed newest first.</p>
+	</div>
 	{
-		!rows ? (
+		!all || !picked ? (
 			<DataUnavailable />
-		) : rows.length === 0 ? (
-			<p class="proposal-count">{filtered ? 'No proposals match these filters.' : 'There are no proposals yet.'}</p>
 		) : (
 			<>
-				<p class="proposal-count">
-					{rows.length} {rows.length === 1 ? 'proposal' : 'proposals'}
-					{filtered ? ' match these filters' : ''}, newest first.
-				</p>
-				<div class="proposal-table">
-					<table class="governance-proposals">
-						<thead>
-							<tr>
-								<th scope="col">Proposal</th>
-								<th scope="col">Title</th>
-								<th scope="col">Body</th>
-								<th scope="col">Status</th>
-								<th scope="col">Type</th>
-							</tr>
-						</thead>
-						<tbody>
-							{rows.map((p) => (
-								<tr data-slug={p.slug} data-source={p.source}>
-									<td>
-										<a href={proposalPath(p.slug)}>{p.slug}</a>
-									</td>
-									<td>
-										<a href={proposalPath(p.slug)}>{titleOf(p)}</a>
-									</td>
-									<td>{bodyLabel(p, names)}</td>
-									<td>{statusLabel(p)}</td>
-									<td>{typeOf(p) && <code>{typeOf(p)}</code>}</td>
-								</tr>
+				<form class="filters" id="filters" action="/proposals/" method="get" role="search" aria-label="Filter proposals">
+					<label class="search" for="q">
+						<Icon name="search" />
+						<input id="q" name="q" type="search" value={query.q} placeholder="Search titles and summaries" aria-label="Search proposals" />
+					</label>
+					{query.body && <input type="hidden" name="body" value={query.body} />}
+					{query.status && <input type="hidden" name="status" value={query.status} />}
+					<div class="group" role="group" aria-label="Body">
+						<span class="caps">Body</span>
+						{bodyChips(all, bodyList, query, now).map((chip) => (
+							<a class="chip" href={chip.href} aria-current={chip.pressed ? 'true' : undefined}>
+								{chip.label} <span class="n">{chip.count}</span>
+							</a>
+						))}
+					</div>
+					<div class="group" role="group" aria-label="Status">
+						<span class="caps">Status</span>
+						{statusChips(query).map((chip) => (
+							<a class="chip" href={chip.href} aria-current={chip.pressed ? 'true' : undefined}>
+								{chip.label}
+							</a>
+						))}
+					</div>
+				</form>
+				{total === 0 && (
+					<p class="proposal-count">
+						No proposals match these filters. <a href="/proposals/">Show all proposals</a>
+					</p>
+				)}
+				{picked.onChain.length > 0 && (
+					<>
+						<h2 id="on-chain" class="h3" style="margin-top: 1rem">
+							On-chain{firstMonth(allOnChain) && `, since ${firstMonth(allOnChain)}`} <span class="muted sec-count">· {picked.onChain.length}</span>
+						</h2>
+						<p style="margin: .5rem 0 1rem; max-width: 62ch">
+							These proposals were made in SuperBenefit's Aragon app on Ethereum.
+							{adminCount > 0 && ` The ${adminCount === 1 ? 'admin proposal was' : `${adminCount} admin proposals were`} used to set up the app.`}
+						</p>
+						<div class="plist">
+							{picked.onChain.map((p) => (
+								<ProposalCard proposal={p} bodies={bodyList} now={now} />
 							))}
-						</tbody>
-					</table>
-				</div>
+						</div>
+					</>
+				)}
+				{picked.legacy.length > 0 && legacyShown && (
+					<>
+						<h2 id="legacy" class="h3" style="margin-top: 3rem">
+							Legacy votes{yearSpan(allLegacy) && `, ${yearSpan(allLegacy)}`} <span class="muted sec-count">· {picked.legacy.length}</span>
+						</h2>
+						<p style="margin: .5rem 0 1rem; max-width: 62ch">
+							These votes were held on Snapshot before SuperBenefit moved its governance on-chain. Their numbers end in -L to set them apart.
+						</p>
+						<div class="plist">
+							{legacyShown.map((p) => (
+								<ProposalCard proposal={p} bodies={bodyList} now={now} />
+							))}
+						</div>
+					</>
+				)}
+				{total > 0 && (
+					<div class="row-gap" style="margin-top: 1.5rem">
+						{legacyShown && picked.legacy.length > legacyShown.length && (
+							<a class="btn btn--line" href={showAllHref(query)}>
+								Show {picked.legacy.length - legacyShown.length} more legacy votes
+							</a>
+						)}
+						<span class="muted proposal-count">
+							Showing {shown} of {total}
+						</span>
+					</div>
+				)}
 			</>
 		)
 	}
-</StarlightPage>
-
-<style>
-	.proposal-filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem 1rem;
-		align-items: end;
-	}
-	.proposal-filters label {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		font-size: var(--sl-text-sm);
-	}
-	.proposal-filters select,
-	.proposal-filters button {
-		font: inherit;
-		padding: 0.25rem 0.5rem;
-	}
-	.proposal-table {
-		overflow-x: auto;
-	}
-</style>
+</Docs>

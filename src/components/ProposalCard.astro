@@ -1,0 +1,29 @@
+---
+/** One proposal as a card in the kit's proposal list: slug, title, summary, status, body and date. */
+import StatusPill from './StatusPill.astro';
+import type { Body, Proposal } from '../loaders/governance.ts';
+import { proposalPath } from '../governance/links.ts';
+import { titleOf } from '../governance/proposals.ts';
+import { bodyNameOf } from '../site/proposals.ts';
+import { cardDate, statusOf } from '../site/status.ts';
+
+interface Props {
+	proposal: Proposal;
+	bodies: readonly Body[];
+	now: number;
+}
+const { proposal, bodies, now } = Astro.props;
+const date = cardDate(proposal, now);
+---
+
+<div class="prow" data-slug={proposal.slug} data-source={proposal.source}>
+	<p class="slug caps">{proposal.slug}</p>
+	<div>
+		<h3><a href={proposalPath(proposal.slug)}>{titleOf(proposal)}</a></h3>
+		{proposal.summary && <p class="sum">{proposal.summary}</p>}
+	</div>
+	<div class="side-meta">
+		<StatusPill status={statusOf(proposal, now)} />
+		<span class="caps muted">{bodyNameOf(proposal, bodies)}{date && ` · ${date}`}</span>
+	</div>
+</div>

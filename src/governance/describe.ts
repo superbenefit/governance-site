@@ -8,7 +8,8 @@
  * stripping can load it in tests.
  */
 import type { Body, Member } from '../loaders/governance.ts';
-import { addressOf, bodyPath, etherscanAddress, evidenceLinks, memberPath, shortAddress } from './links.ts';
+import { siteBody } from '../site/bodies.ts';
+import { addressOf, etherscanAddress, evidenceLinks, memberPath, shortAddress } from './links.ts';
 import type { ExplorerLink } from './links.ts';
 
 type Permission = Body['permissions'][number];
@@ -81,15 +82,10 @@ export function directoryFor(body: Body, members: readonly Member[] = []): Direc
 	const dao = daoAddress(body);
 	if (dao) names.set(dao, { label: 'the DAO', href: etherscanAddress(dao) });
 	for (const helper of body.helpers) {
-		names.set(addressKey(helper), { label: `the ${body.name} ${helperRole(body, helper)}`, href: etherscanAddress(helper) });
+		names.set(addressKey(helper), { label: `the ${siteBody(body).name} ${helperRole(body, helper)}`, href: etherscanAddress(helper) });
 	}
-	names.set(addressKey(body.id), { label: body.name, href: bodyPath(bodyKeyOf(body)) });
+	names.set(addressKey(body.id), { label: siteBody(body).name, href: siteBody(body).path });
 	return { body, dao, names };
-}
-
-/** Same as the loader's bodyKey(), kept local so this module needs no runtime import of it. */
-function bodyKeyOf(body: Pick<Body, 'id' | 'slug'>): string {
-	return lower(body.slug ?? addressOf(body.id));
 }
 
 /** The name of an account (CAIP-10 id, address or `ANY_ADDR`). */

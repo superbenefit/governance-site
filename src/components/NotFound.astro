@@ -1,0 +1,15 @@
+---
+/** The kit's error block, for a page or record that does not exist. */
+interface Props {
+	title: string;
+}
+const { title } = Astro.props;
+---
+
+<main class="err">
+	<div class="wrap">
+		<p class="err__code" aria-hidden="true">404</p>
+		<h1>{title}</h1>
+		<p class="msg"><slot /></p>
+	</div>
+</main>

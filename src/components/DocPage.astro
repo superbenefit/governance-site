@@ -1,0 +1,85 @@
+---
+/**
+ * One governance document, in the kit's policy layout (Gov-Policy): crumbs,
+ * kind, title and description, a draft note on policies, the document, a
+ * link to edit it on GitHub, and the previous and next documents of its
+ * section. Used by src/pages/[...slug].astro, code-of-conduct.astro and
+ * contributing.astro, which are prerendered: the documents change only when
+ * the governance server starts a new build, so the sidebar shows no live
+ * counts on these pages.
+ */
+import Docs from '../layouts/Docs.astro';
+import Callout from './Callout.astro';
+import Icon from './Icon.astro';
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { docLinks, docPath } from '../site/docs.ts';
+import { HEADER_NAV } from '../site/nav.ts';
+import { ROOT_DOCUMENTS } from '../loaders/governance.ts';
+
+interface Props {
+	entry: CollectionEntry<'docs'> | CollectionEntry<'rootDocs'>;
+}
+const { entry } = Astro.props;
+const root = entry.collection === 'rootDocs';
+
+const { Content, headings } = await render(entry);
+const path = root ? (Object.keys(ROOT_DOCUMENTS).find((p) => ROOT_DOCUMENTS[p] === entry.id) ?? docPath(entry)) : docPath(entry);
+const all = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+const self = all.find((d) => d.path === path);
+const section = self?.section ?? 'Policies';
+const sectionHref = HEADER_NAV.find((n) => n.label === section)?.href ?? '/policies/';
+const siblings = all.filter((d) => (d.section ?? 'Policies') === section);
+const at = siblings.findIndex((d) => d.path === path);
+const prev = at > 0 ? siblings[at - 1] : undefined;
+const next = at >= 0 && at < siblings.length - 1 ? siblings[at + 1] : undefined;
+const kind = self?.kind ?? 'Guide';
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ slug: h.slug, text: h.text, sub: h.depth === 3 }));
+const edit = `https://github.com/superbenefit/governance/blob/main/${path}`;
+---
+
+<Docs title={entry.data.title} description={entry.data.description ?? entry.data.title} section={section} toc={toc}>
+	<p class="crumbs caps">
+		<a href="/policies/">Policies</a>
+		{section !== 'Policies' && (
+			<>
+				<span aria-hidden="true">/</span>
+				<a href={sectionHref}>{section}</a>
+			</>
+		)}
+		<span aria-hidden="true">/</span>
+		<span>{entry.data.title}</span>
+	</p>
+	<div class="dhead">
+		<p class="caps">{kind}</p>
+		<h1 class="display">{entry.data.title}</h1>
+		{entry.data.description && <p class="lede">{entry.data.description}</p>}
+	</div>
+	{kind === 'Policy' && (
+		<Callout style="margin-top: 1.5rem">
+			<p>This policy is a draft and has not been ratified.</p>
+		</Callout>
+	)}
+	<div class="prose" style="margin-top: 2rem">
+		<Content />
+	</div>
+	<div class="row-gap" style="justify-content: space-between; margin-top: 3rem; padding-top: 1rem; border-top: var(--rule)">
+		<a class="more" href={edit} rel="external noopener">Edit this page on GitHub <Icon name="right" /></a>
+	</div>
+	{(prev || next) && (
+		<div class="row-gap" style="justify-content: space-between; margin-top: 1.5rem">
+			{prev ? (
+				<a class="more" href={prev.href}>
+					<Icon name="left" /> {prev.title}
+				</a>
+			) : (
+				<span />
+			)}
+			{next && (
+				<a class="more" href={next.href}>
+					{next.title} <Icon name="right" />
+				</a>
+			)}
+		</div>
+	)}
+</Docs>

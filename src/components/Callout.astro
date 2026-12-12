@@ -1,0 +1,15 @@
+---
+/** The kit's callout: an icon and a short note. */
+import Icon from './Icon.astro';
+interface Props {
+	icon?: 'info' | 'clock';
+	label?: string;
+	style?: string;
+}
+const { icon = 'info', label, style } = Astro.props;
+---
+
+<div class="callout" role={label ? 'note' : undefined} aria-label={label} style={style}>
+	<Icon name={icon} />
+	<slot />
+</div>

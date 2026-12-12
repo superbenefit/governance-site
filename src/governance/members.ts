@@ -18,6 +18,7 @@ import type { Activity, Body, Member } from '../loaders/governance.ts';
 import { bodyKey } from '../loaders/governance.ts';
 import { formatToken } from './describe.ts';
 import { addressOf, bodyPath, proposalPath, shortAddress } from './links.ts';
+import { siteBody } from '../site/bodies.ts';
 import type { Evidence } from './links.ts';
 import { evidenceOf, voteChoice, voteWeight } from './proposal.ts';
 
@@ -87,7 +88,7 @@ export interface MembershipView {
 	body: string;
 	/** The body's name, or a short address when the bodies document does not have it. */
 	bodyName: string;
-	/** `/governance/<key>/`: the body's entry id, or its lowercase address when the bodies document does not have it. */
+	/** The body's page on this site (`/community/`, `/dao/`, `/administration/`). */
 	bodyHref: string;
 	role: string;
 	roleLabel: string;
@@ -111,8 +112,8 @@ export function membershipViews(member: Pick<Member, 'address' | 'memberships'>,
 		const body = byId.get(ms.body.toLowerCase());
 		return {
 			body: ms.body,
-			bodyName: body?.name ?? shortAddress(ms.body),
-			bodyHref: bodyPath(body ? bodyKey(body) : addressOf(ms.body).toLowerCase()),
+			bodyName: body ? siteBody(body).name : shortAddress(ms.body),
+			bodyHref: body ? siteBody(body).path : bodyPath(addressOf(ms.body).toLowerCase()),
 			role: ms.role,
 			roleLabel: roleLabel(ms.role),
 			weight: ms.weight === undefined ? undefined : formatToken(ms.weight),

@@ -1,0 +1,15 @@
+---
+/** The kit's wave divider between two sections: `top` above, `bottom` below. */
+interface Props {
+	top: 'green' | 'cream' | 'paper' | 'black' | 'charcoal';
+	bottom: 'green' | 'cream' | 'paper' | 'black';
+}
+const { top, bottom } = Astro.props;
+---
+
+<div class={`dv bg-${top}`} aria-hidden="true">
+	<svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+		<path class={`f-${bottom}`} transform="translate(0,3)" d="M0,0 C360,80 1080,0 1440,60 L1440,400 L0,400 Z"></path>
+		<path class="dv__ink" transform="translate(0,3)" d="M0,0 C360,80 1080,0 1440,60"></path>
+	</svg>
+</div>

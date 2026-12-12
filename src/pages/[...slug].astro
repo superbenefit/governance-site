@@ -1,0 +1,24 @@
+---
+/**
+ * Every governance document but the home page and the two root documents:
+ * /agreements/..., /policies/... and /proposals/templates/..., at the routes
+ * Starlight gave them (entry ids from documentId in src/loaders/governance.ts).
+ * Prerendered: the governance server starts a new build when the documents
+ * change (its Workers Builds deploy hook).
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import DocPage from '../components/DocPage.astro';
+
+export const getStaticPaths = (async () => {
+	// The home page and /policies/ are pages of their own (src/pages), so the
+	// repository's index.md and policies/index.md are not published here.
+	const OWN_PAGES = new Set(['index', 'policies']);
+	const docs = await getCollection('docs');
+	return docs.filter((entry) => !OWN_PAGES.has(entry.id)).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+---
+
+<DocPage entry={entry} />

@@ -1,0 +1,60 @@
+---
+/**
+ * Every page: the document head (title, description, Open Graph, canonical
+ * URL, the relaunch fonts and styles), a skip link, the kit header and footer.
+ */
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/relaunch.css';
+import '../styles/governance.css';
+
+interface Props {
+	/** The page's own title; the site name is added after it. Omit on the home page. */
+	title?: string;
+	/** One or two short sentences, short enough for an Open Graph description. */
+	description: string;
+	/** The background of the last section, which the footer's wave meets. */
+	above?: 'cream' | 'paper' | 'green' | 'charcoal';
+	/** Ask search engines not to index the page (errors, search results). */
+	noindex?: boolean;
+	/** The header link to mark as current, by its label, when the URL alone can't tell (a document's body). */
+	section?: string;
+}
+
+const SITE_NAME = 'SuperBenefit governance';
+const { title, description, above = 'cream', noindex = false, section } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical.href} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:title" content={title ?? SITE_NAME} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical.href} />
+		<meta name="twitter:card" content="summary" />
+		{noindex && <meta name="robots" content="noindex" />}
+		<Font cssVariable="--font-playfair" preload />
+		<Font cssVariable="--font-inter" preload />
+	</head>
+	<body>
+		<a class="skip" href="#content">Skip to content</a>
+		<div class="page">
+			<Header section={section} />
+			<div id="content">
+				<slot />
+			</div>
+			<Footer above={above} />
+		</div>
+	</body>
+</html>

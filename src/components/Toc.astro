@@ -1,0 +1,18 @@
+---
+/** The kit's "On this page" list, beside the content on wide screens. */
+export interface TocEntry {
+	slug: string;
+	text: string;
+	/** Indent a third-level heading. */
+	sub?: boolean;
+}
+interface Props {
+	entries: readonly TocEntry[];
+}
+const { entries } = Astro.props;
+---
+
+<aside class="toc" aria-label="On this page">
+	<h2 class="caps">On this page</h2>
+	{entries.map((e, i) => <a href={`#${e.slug}`} class={e.sub ? 'sub' : undefined} aria-current={i === 0 ? 'true' : undefined}>{e.text}</a>)}
+</aside>

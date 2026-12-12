@@ -29,7 +29,22 @@ const snapshotIds = [
 	'0x404acde25b27aea2cc585bf9ddb5a01b386d5d120d57aaa4c300f088d37bab91',
 ];
 
+/**
+ * The governing bodies' pages before the relaunch, `/governance/` and
+ * `/governance/<server key>`, and where each body lives now. The DAO's body
+ * has no slug, so its old page used its plugin address.
+ */
+const bodyPages = {
+	'/governance': '/',
+	'/governance/sbp': '/community/',
+	'/governance/0xebfe24114b17c662181447ae7176063c09148bf7': '/dao/',
+	'/governance/gcp': '/administration/',
+	'/governance/admin': '/metagovernance/#admin',
+	'/proposals/templates': '/policies/#templates',
+};
+
 /** @type {Record<string, string>} */
-export const legacyRedirects = Object.fromEntries(
-	snapshotIds.map((id, index) => [`/proposals/${id}`, `/proposals/${index + 1}-L`]),
-);
+export const legacyRedirects = {
+	...Object.fromEntries(snapshotIds.map((id, index) => [`/proposals/${id}`, `/proposals/${index + 1}-L`])),
+	...bodyPages,
+};

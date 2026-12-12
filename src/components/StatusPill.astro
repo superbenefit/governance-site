@@ -1,0 +1,10 @@
+---
+/** The kit's status pill: a coloured dot and the status in capitals. */
+import type { StatusView } from '../site/status.ts';
+interface Props {
+	status: StatusView;
+}
+const { status } = Astro.props;
+---
+
+<span class={`status status--${status.tone} caps`}><i></i>{status.label}</span>

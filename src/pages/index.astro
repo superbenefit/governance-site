@@ -1,0 +1,149 @@
+---
+/**
+ * /: the home page, as the kit's "Governance overview" screen, reworked as
+ * the overview of the site's sections: the three governing bodies (each with
+ * its own page), recent proposals, the agreements and the rules every body
+ * follows, and a pointer to Metagovernance. The API moved to Metagovernance.
+ * Rendered on request, so the counts and the recent proposals are live.
+ */
+import Base from '../layouts/Base.astro';
+import Divider from '../components/Divider.astro';
+import Icon from '../components/Icon.astro';
+import ProposalCard from '../components/ProposalCard.astro';
+import DataUnavailable from '../components/DataUnavailable.astro';
+import { getCollection, getLiveCollection } from 'astro:content';
+import { cachePage } from '../cache.ts';
+import { membershipsIn } from '../governance/describe.ts';
+import { decidesLine, orderBodies, siteBody, siteBodyPath } from '../site/bodies.ts';
+import { newestFirst } from '../site/proposals.ts';
+import { statusOf } from '../site/status.ts';
+import { docLinks, SHARED_RULES } from '../site/docs.ts';
+
+export const prerender = false;
+
+const [bodies, proposals, members] = await Promise.all([
+	getLiveCollection('bodies'),
+	getLiveCollection('proposals'),
+	getLiveCollection('members'),
+]);
+cachePage(Astro.cache, [bodies, proposals, members]);
+
+const now = Math.floor(Date.now() / 1000);
+const bodyList = bodies.entries?.map((e) => e.data);
+const memberList = members.entries?.map((e) => e.data);
+const featured = bodyList ? orderBodies(bodyList).filter((b) => siteBody(b).featured) : undefined;
+const proposalList = proposals.entries?.map((e) => e.data);
+const recent = proposalList ? newestFirst(proposalList).slice(0, 3) : undefined;
+const openCount = proposalList?.filter((p) => statusOf(p, now).group === 'open').length ?? 0;
+
+const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
+// The documents every member is bound by, and the rules every body follows.
+const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
+const RULES = pick(SHARED_RULES);
+---
+
+<Base description="SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.">
+	<main>
+		<section class="ph ph--green">
+			<div class="wrap">
+				<h1 class="display">SuperBenefit governance</h1>
+				<p class="ph__intro">This site publishes SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.</p>
+				<div class="ph__actions">
+					<a class="btn btn--ink" href="/proposals/">Browse proposals <Icon name="right" /></a>
+					<a class="btn btn--line" href="/policies/">Agreements and policies</a>
+				</div>
+			</div>
+		</section>
+		<Divider top="green" bottom="cream" />
+		<section class="sec">
+			<div class="wrap">
+				<div class="sec__top">
+					<h2 class="h2">Governing bodies</h2>
+				</div>
+				<p class="lede intro">
+					SuperBenefit has three governing bodies. Each one's page shows what it decides, how it votes, its proposals, its people and its rules.
+				</p>
+				{
+					!featured || !memberList ? (
+						<DataUnavailable />
+					) : (
+						featured.map((body) => (
+							<div class="spec2 spec2--3">
+								<a class="doclink" href={siteBodyPath(body)}>{siteBody(body).name}</a>
+								<p>{siteBody(body).purpose ?? body.description}</p>
+								<p><span class="muted">{decidesLine(body, membershipsIn(body, memberList).length)}</span></p>
+							</div>
+						))
+					)
+				}
+			</div>
+		</section>
+		<Divider top="cream" bottom="paper" />
+		<section class="sec sec--alt">
+			<div class="wrap">
+				<div class="sec__top">
+					<h2 class="h2">Recent proposals</h2>
+					{proposalList && <a class="more" href="/proposals/">All {proposalList.length} proposals <Icon name="right" /></a>}
+				</div>
+				{
+					!recent || !bodyList ? (
+						<DataUnavailable />
+					) : (
+						<>
+							<p class="lede intro">
+								{openCount === 0
+									? 'No proposals are open for voting right now. These are the most recent ones.'
+									: `${openCount} ${openCount === 1 ? 'proposal is' : 'proposals are'} open for voting. These are the most recent proposals.`}
+							</p>
+							<div class="plist">
+								{recent.map((p) => (
+									<ProposalCard proposal={p} bodies={bodyList} now={now} />
+								))}
+							</div>
+						</>
+					)
+				}
+			</div>
+		</section>
+		<Divider top="paper" bottom="cream" />
+		<section class="sec">
+			<div class="wrap">
+				<div class="sec__top">
+					<h2 class="h2">Agreements and policies</h2>
+					<a class="more" href="/policies/">All agreements and policies <Icon name="right" /></a>
+				</div>
+				<p class="lede intro">
+					Agreements set out how members work together. Policies set out how decisions are made and how work gets done. Policies are drafts until they are ratified.
+				</p>
+				<div class="grid2">
+					<div>
+						<h3 class="h3" style="margin-bottom: 1rem">Agreements</h3>
+						{AGREEMENTS.map((d) => (
+							<div class="spec2 spec2--2">
+								<a class="doclink" href={d.href}>{d.title}</a>
+								<p>{d.description}</p>
+							</div>
+						))}
+					</div>
+					<div>
+						<h3 class="h3" style="margin-bottom: 1rem">Rules for every body</h3>
+						{RULES.map((d) => (
+							<div class="spec2 spec2--2">
+								<a class="doclink" href={d.href}>{d.title}</a>
+								<p>{d.description}</p>
+							</div>
+						))}
+					</div>
+				</div>
+				<div class="sec__top" style="margin-top: 4rem">
+					<h2 class="h2">Metagovernance</h2>
+					<a class="more" href="/metagovernance/">How governance changes <Icon name="right" /></a>
+				</div>
+				<p class="lede intro">
+					How governance itself works and changes: amending agreements and policies, how the bodies are set up on-chain, keeping the governance repository, standards for documents and proposals, and the public Governance API.
+				</p>
+			</div>
+		</section>
+	</main>
+</Base>

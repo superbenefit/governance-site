@@ -1,0 +1,43 @@
+---
+/**
+ * A page with the kit's docs layout: the sidebar, the content and, when the
+ * page has sections, "On this page". Under 1024px the sidebar and the table
+ * of contents become the two dropdowns of the bar above the content.
+ */
+import Base from './Base.astro';
+import Side from '../components/Side.astro';
+import Toc, { type TocEntry } from '../components/Toc.astro';
+import Mbar from '../components/Mbar.astro';
+import { currentGroup, currentItem, itemByHref, type SideCounts } from '../site/nav.ts';
+
+interface Props {
+	title: string;
+	description: string;
+	/** The sidebar group to show in the phone menu when no entry is the current page, and the header link it marks. */
+	section: string;
+	counts?: SideCounts;
+	toc?: readonly TocEntry[];
+	filters?: string;
+	noindex?: boolean;
+	/** The sidebar link to mark as current, when the URL alone can't tell (a proposal's body). */
+	sideHref?: string;
+}
+const { title, description, section, counts, toc = [], filters, noindex, sideHref } = Astro.props;
+const current = (sideHref && itemByHref(sideHref)) || currentItem(Astro.url);
+const group = currentGroup(current, section);
+---
+
+<Base title={title} description={description} noindex={noindex} section={section}>
+	<div class="sec" style="padding-block: 0">
+		<div class="wrap">
+			<Mbar group={group} current={current} counts={counts} toc={toc} filters={filters} />
+			<div class={toc.length ? 'docs docs--toc' : 'docs'}>
+				<Side current={current} counts={counts} />
+				<main>
+					<slot />
+				</main>
+				{toc.length > 0 && <Toc entries={toc} />}
+			</div>
+		</div>
+	</div>
+</Base>

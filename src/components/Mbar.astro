@@ -1,0 +1,53 @@
+---
+/**
+ * The bar above the content under 1024px (the kit's 390px screens): a
+ * dropdown of the section's pages, named for the section, and either an
+ * "On this page" dropdown or a link to the page's filters. Plain <details>,
+ * so it works without JavaScript.
+ */
+import Icon from './Icon.astro';
+import type { TocEntry } from './Toc.astro';
+import type { SideCounts, SideGroup, SideItem } from '../site/nav.ts';
+
+interface Props {
+	group: SideGroup;
+	current?: SideItem;
+	counts?: SideCounts;
+	toc?: readonly TocEntry[];
+	/** The id of the page's filter form, when it has one and no table of contents. */
+	filters?: string;
+}
+const { group, current, counts = {}, toc = [], filters } = Astro.props;
+---
+
+<div class="mbar">
+	<details class="mdrop">
+		<summary>{group.label} <Icon name="down" /></summary>
+		<ul>
+			{group.items.map((item) => (
+				<li class={item.sub ? 'sub' : undefined}>
+					<a href={item.href} aria-current={item === current ? 'page' : undefined}>
+						{item.label}
+						{item.count && counts[item.count] !== undefined && <span class="count">{counts[item.count]}</span>}
+					</a>
+				</li>
+			))}
+		</ul>
+	</details>
+	{
+		toc.length > 0 ? (
+			<details class="mdrop mdrop--end">
+				<summary>On this page <Icon name="down" /></summary>
+				<ul>
+					{toc.map((e) => (
+						<li class={e.sub ? 'sub' : undefined}>
+							<a href={`#${e.slug}`}>{e.text}</a>
+						</li>
+					))}
+				</ul>
+			</details>
+		) : (
+			filters && <a href={`#${filters}`}>Filters</a>
+		)
+	}
+</div>

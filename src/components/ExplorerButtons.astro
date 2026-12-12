@@ -1,0 +1,16 @@
+---
+/** Etherscan and Blockscout buttons for an on-chain record (a transaction and its log). */
+import { evidenceLinks, type Evidence } from '../governance/links.ts';
+interface Props {
+	evidence: Evidence;
+}
+const links = evidenceLinks(Astro.props.evidence);
+---
+
+{
+	links.map((link) => (
+		<a class="btn btn--line" href={link.href} data-explorer={link.explorer} rel="external noopener">
+			{link.explorer}
+		</a>
+	))
+}

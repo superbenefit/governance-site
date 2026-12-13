@@ -83,12 +83,15 @@ export function proposalFilter(query: ProposalQuery): ProposalFilter {
 	return filter;
 }
 
-/** Newest first by start date; proposals without one last; then by slug, highest number first. */
-export function sortProposals<T extends Pick<Proposal, 'slug' | 'startDate'>>(proposals: readonly T[]): T[] {
+/**
+ * Newest first, by the date a proposal's card shows: when its vote ended, or
+ * when it started if it has no end date; proposals with neither last. Ties go
+ * by slug, highest number first.
+ */
+export function sortProposals<T extends Pick<Proposal, 'slug' | 'startDate' | 'endDate'>>(proposals: readonly T[]): T[] {
+	const day = (p: T) => p.endDate ?? p.startDate ?? -Infinity;
 	return [...proposals].sort(
-		(a, b) =>
-			(b.startDate ?? -Infinity) - (a.startDate ?? -Infinity) ||
-			b.slug.localeCompare(a.slug, 'en', { numeric: true, sensitivity: 'base' }),
+		(a, b) => day(b) - day(a) || b.slug.localeCompare(a.slug, 'en', { numeric: true, sensitivity: 'base' }),
 	);
 }
 

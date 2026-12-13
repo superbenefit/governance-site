@@ -15,7 +15,7 @@
  * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Body, Proposal } from '../loaders/governance.ts';
-import { titleOf } from '../governance/proposals.ts';
+import { sortProposals, titleOf } from '../governance/proposals.ts';
 import { SITE_BODIES, siteBodyOf } from './bodies.ts';
 import { STATUS_GROUPS, statusOf, type StatusGroup } from './status.ts';
 
@@ -74,14 +74,8 @@ export function matchesText(proposal: Pick<Proposal, 'slug' | 'name' | 'summary'
 	return words.every((w) => text.includes(w));
 }
 
-/**
- * Newest first, by the date a proposal's card shows: when its vote ended,
- * or when it started if it has no end date. Ties go by slug.
- */
-export function newestFirst<T extends Pick<Proposal, 'slug' | 'startDate' | 'endDate'>>(proposals: readonly T[]): T[] {
-	const day = (p: T) => p.endDate ?? p.startDate ?? 0;
-	return [...proposals].sort((a, b) => day(b) - day(a) || b.slug.localeCompare(a.slug, 'en', { numeric: true }));
-}
+/** Newest first, by the date each card shows. */
+export const newestFirst = sortProposals;
 
 export interface Chip {
 	label: string;

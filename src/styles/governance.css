@@ -247,3 +247,10 @@ a.code { text-decoration: none; }
 
 /* Space between the breadcrumbs and the page head, which the kit set flush. */
 .crumbs + .dhead { margin-top: var(--space-md); }
+
+/* Keep a delegate's share bar and figure on one line in the narrow body column. */
+td:has(> .share) { white-space: nowrap; }
+
+/* A member's memberships table fits the body column: its record links may
+   wrap onto two lines instead of pushing the table wider than the page. */
+.governance-memberships .evidence { white-space: normal; }

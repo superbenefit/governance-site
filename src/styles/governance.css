@@ -254,3 +254,7 @@ td:has(> .share) { white-space: nowrap; }
 /* A member's memberships table fits the body column: its record links may
    wrap onto two lines instead of pushing the table wider than the page. */
 .governance-memberships .evidence { white-space: normal; }
+/* A vote's date and time stay on one line; the table scrolls instead. */
+td.when { white-space: nowrap; }
+/* A full address in a fact list wraps on a phone rather than running off the edge. */
+dd > a.mono { overflow-wrap: anywhere; }

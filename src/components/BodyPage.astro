@@ -218,7 +218,7 @@ const toc = [
 								<thead>
 									<tr>
 										<th scope="col" style="width: 50%">Signer</th>
-										<th scope="col">On Etherscan</th>
+										<th scope="col">Address record</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -230,8 +230,8 @@ const toc = [
 												</a>
 											</td>
 											<td>
-												<a class="mono" href={etherscanAddress(member.address)} rel="external noopener">
-													{shortAddress(member.address)}
+												<a href={etherscanAddress(member.address)} rel="external noopener" aria-label={`${member.ensName ?? shortAddress(member.address)} on Etherscan`}>
+													View on Etherscan
 												</a>
 											</td>
 										</tr>

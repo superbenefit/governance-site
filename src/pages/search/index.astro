@@ -4,7 +4,7 @@
  * package to add: the governance documents (title, description and text),
  * the sections' pages, the proposals (number, title and summary) and the
  * members (ENS name and address). A result matches when every word of the
- * query appears in it.
+ * query appears in it; documents with every word in their title are listed first.
  */
 import Docs from '../../layouts/Docs.astro';
 import Icon from '../../components/Icon.astro';
@@ -46,8 +46,11 @@ if (words.length) {
 	const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
 	hits = [
 		...PAGES.filter((p) => has(`${p.title} ${p.text}`)).map((p) => ({ ...p, kind: 'Section' })),
+		// Documents whose title holds every word come first, then those that
+		// match only in their description or text.
 		...docs
 			.filter((d) => has(`${d.title} ${d.description ?? ''} ${bodies.get(d.title) ?? ''}`))
+			.sort((a, b) => Number(has(b.title)) - Number(has(a.title)))
 			.map((d) => ({ title: d.title, href: d.href, kind: d.kind, text: d.description })),
 		...newestFirst((proposalList ?? []).filter((p) => matchesText(p, q))).map((p) => ({
 			title: titleOf(p),
@@ -65,7 +68,6 @@ const shown = hits.slice(0, 50);
 
 <Docs title={q ? `Search: ${q}` : 'Search'} description="Search SuperBenefit's governance: agreements, policies, proposals and members." section="Search" counts={counts} noindex={Boolean(q)}>
 	<div class="dhead">
-		<p class="caps">Search</p>
 		<h1 class="display">Search</h1>
 	</div>
 	<form action="/search/" method="get" role="search" style="margin-top: 1.5rem; max-width: 40rem">

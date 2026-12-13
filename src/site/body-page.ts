@@ -52,7 +52,7 @@ export function voteRows(body: Body, memberCount?: number): LedgerRow[] {
 		if (min !== undefined) {
 			rows.push({
 				label: 'To pass',
-				value: memberCount === undefined ? `${min} signers approve` : min === memberCount ? (memberCount === 2 ? 'Both of its signers approve' : `All ${memberCount} of its signers approve`) : `${min} of its ${memberCount} signers approve`,
+				value: memberCount === undefined ? `${min} signers approve` : Number(min) === memberCount ? (memberCount === 2 ? 'Both of its signers approve' : `All ${memberCount} of its signers approve`) : `${min} of its ${memberCount} signers approve`,
 			});
 		}
 		const onlyListed = body.settings?.onlyListed;

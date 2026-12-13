@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members</title>
+
+<link rel="stylesheet" href="/kit/base.css">
+<link rel="stylesheet" href="/kit/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&amp;display=swap">
+<style>
+body{margin:0;background:#edddc8}
+input::placeholder{color:#5c5249;opacity:1}
+.sheet-menu input::placeholder{color:rgba(237,221,200,.8)}
+.sheet-menu .search:focus-within{outline-color:#edddc8}
+input:focus{outline:none}
+.search:focus-within{outline:3px solid #2d2d2d;outline-offset:3px}
+</style>
+</helmet>
+<div class="page" style="width: 100%; font-family: Inter, -apple-system, system-ui, sans-serif">
+<style>@media (max-width: 699px) { .spec2 { grid-template-columns: 1fr !important; gap: .25rem !important; } } .plist { border-bottom: 0; display: grid; gap: 1rem; } .prow { border: var(--rule); border-radius: var(--radius-md); background: var(--color-cream-light); padding: 1.25rem 1.5rem; }</style>
+<style>
+.lock { gap: .85rem; }
+.lock .hd__brand, .lock .ft__brand { min-height: 2.75rem; line-height: 1; font-size: var(--text-lg); }
+.lock .sep { height: 1.6rem; align-self: center; }
+.lock .name { min-height: 2.75rem; font-size: .875rem; font-weight: 500; line-height: 1; padding-top: .12em; }
+</style>
+<header class="hd on-ink">
+<div class="wrap hd__bar">
+<div class="lock">
+<a class="hd__brand" href="https://superbenefit.org"><img src="/kit/sb-icon.jpg" alt="" width="36" height="36"><span>SuperBenefit</span></a>
+<span class="sep" aria-hidden="true"></span>
+<a class="name" href="https://governance.superbenefit.org">Governance</a>
+</div>
+<nav class="hd__nav" aria-label="Governance"><a href="https://governance.superbenefit.org/proposals">Proposals</a><a href="https://governance.superbenefit.org/governance">Bodies</a><a href="https://governance.superbenefit.org/members" aria-current="page">Members</a><a href="https://governance.superbenefit.org/agreements">Agreements</a><a href="https://governance.superbenefit.org/policies">Policies</a><a href="https://governance.superbenefit.org/search"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 1.1em; height: 1.1em; fill: none; stroke: currentcolor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; margin-right: 0.45em"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>Search</a></nav>
+<div class="hd__right"><a class="hd__menu" href="#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg> Menu</a></div>
+</div>
+<div class="stripe"></div>
+</header>
+<div class="sec" style="padding-block: 0">
+<div class="wrap">
+<style>
+.mdrop { position: relative; }
+.mdrop summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: 1rem; border: 2px solid var(--color-charcoal); border-radius: var(--radius-pill); font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; list-style: none; }
+.mdrop summary::-webkit-details-marker { display: none; }
+.mdrop[open] summary { background: var(--color-charcoal); color: var(--color-cream); }
+.mdrop[open] summary svg { transform: rotate(180deg); }
+.mdrop ul { position: absolute; z-index: 5; top: calc(100% + .5rem); left: 0; min-width: 17rem; margin: 0; padding: .5rem; list-style: none; background: var(--color-cream-light); border: var(--rule); border-radius: var(--radius-md); }
+.mdrop--end ul { left: auto; right: 0; }
+.mbar .mdrop ul a { display: flex; align-items: center; min-height: 2.5rem; padding-inline: .75rem; border: 0; border-radius: var(--radius-pill); font-size: .9375rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.mbar .mdrop ul .sub a { padding-left: 1.5rem; font-weight: 400; }
+.mbar .mdrop ul a[aria-current] { background: var(--color-charcoal); color: var(--color-cream); font-weight: 600; }
+.mbar .mdrop ul .count { margin-left: auto; padding-left: 1rem; font-size: .75rem; font-weight: 600; opacity: .7; }
+</style><div class="mbar"><details class="mdrop"><summary>Members <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary><ul><li><a href="https://governance.superbenefit.org/members" aria-current="page">All members<span class="count">61</span></a></li><li><a href="https://governance.superbenefit.org/members?sort=power">Delegates</a></li></ul></details><a href="#filters">Filters</a></div>
+<div class="docs">
+<nav class="side" aria-label="Governance site"><h2 class="caps">Bodies</h2><ul><li><a href="https://governance.superbenefit.org/governance">Overview</a></li><li class="sub"><a href="https://governance.superbenefit.org/governance/sbp">SuperBenefit Community</a></li><li class="sub"><a href="https://governance.superbenefit.org/governance/cell">SuperBenefit DAO</a></li><li class="sub"><a href="https://governance.superbenefit.org/governance/gcp">General Circle</a></li></ul><h2 class="caps">Proposals</h2><ul><li><a href="https://governance.superbenefit.org/proposals">All proposals<span class="count">21</span></a></li><li><a href="https://governance.superbenefit.org/proposals?status=open">Open now<span class="count">0</span></a></li><li><a href="https://governance.superbenefit.org/proposals?body=legacy">Legacy votes<span class="count">16</span></a></li></ul><h2 class="caps">Members</h2><ul><li><a href="https://governance.superbenefit.org/members" aria-current="page">All members<span class="count">61</span></a></li><li><a href="https://governance.superbenefit.org/members?sort=power">Delegates</a></li></ul><h2 class="caps">Agreements</h2><ul><li><a href="https://governance.superbenefit.org/agreements/community">Community agreement</a></li><li><a href="https://governance.superbenefit.org/agreements/dao/operating-agreement">Operating agreement</a></li><li><a href="https://governance.superbenefit.org/code-of-conduct">Code of conduct</a></li></ul><h2 class="caps">Policies</h2><ul><li><a href="https://governance.superbenefit.org/policies/metagovernance">Metagovernance</a></li><li class="sub"><a href="https://governance.superbenefit.org/policies/metagovernance/proposal-policy">Proposal policy</a></li><li class="sub"><a href="https://governance.superbenefit.org/policies/metagovernance/voting-policy">Voting policy</a></li><li><a href="https://governance.superbenefit.org/policies/operations">Operations</a></li><li><a href="https://governance.superbenefit.org/policies/platforms">Platforms</a></li></ul><h2 class="caps">Getting involved</h2><ul><li><a href="https://governance.superbenefit.org/contributing">How to contribute</a></li></ul></nav>
+<main><div class="dhead">
+<p class="caps">Members</p>
+<h1 class="display">Members</h1>
+<p class="lede">Everyone who belongs to one of SuperBenefit's governing bodies. Voting power applies to SuperBenefit Community votes.</p>
+</div>
+<form class="filters" id="filters" action="https://governance.superbenefit.org/members" method="get">
+<label class="search" for="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg><input id="m" name="q" type="search" placeholder="Address or ENS name" aria-label="Search members" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: inherit" /></label>
+<div class="group" role="group" aria-label="Body"><button class="chip" type="button" aria-pressed="true">All <span class="n">61</span></button><button class="chip" type="button" aria-pressed="false">SuperBenefit Community <span class="n">50</span></button><button class="chip" type="button" aria-pressed="false">SuperBenefit DAO <span class="n">2</span></button><button class="chip" type="button" aria-pressed="false">General Circle <span class="n">6</span></button><button class="chip" type="button" aria-pressed="false">Admin <span class="n">2</span></button></div>
+<span class="select">Sort: Voting power <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span>
+</form>
+<p class="muted" style="margin-bottom: 1rem">Members are shown by wallet address until they set an ENS name.</p>
+<div class="tbl-wrap"><table class="tbl" style="min-width: 40rem">
+<thead><tr><th scope="col" style="width: 26%">Member</th><th scope="col" style="width: 40%">Takes part in</th><th scope="col" class="num" style="width: 20%">Voting power</th><th scope="col" class="num" style="width: 14%">Share</th></tr></thead>
+<tbody><tr><td><a class="mono" href="#">0x731c…dD48</a></td><td>SuperBenefit Community</td><td class="num">130,000</td><td class="num">25.1%</td></tr><tr><td><a class="mono" href="#">0xfC46…5410</a></td><td>SuperBenefit Community, General Circle</td><td class="num">55,250</td><td class="num">10.7%</td></tr><tr><td><a class="mono" href="#">0x3C41…e5e6</a></td><td>SuperBenefit Community</td><td class="num">53,850</td><td class="num">10.4%</td></tr><tr><td><a class="mono" href="#">0x66Ab…8fF1</a></td><td>SuperBenefit Community, General Circle</td><td class="num">43,950</td><td class="num">8.5%</td></tr><tr><td><a class="mono" href="#">0x51fF…99cd</a></td><td>SuperBenefit Community</td><td class="num">27,100</td><td class="num">5.2%</td></tr><tr><td><a class="mono" href="#">0x4F17…dAE2</a></td><td>SuperBenefit Community</td><td class="num">25,350</td><td class="num">4.9%</td></tr><tr><td><a class="mono" href="#">0xB69c…483f</a></td><td>SuperBenefit Community</td><td class="num">25,000</td><td class="num">4.8%</td></tr><tr><td><a class="mono" href="#">0x6C7c…D41e</a></td><td>SuperBenefit Community, General Circle, Admin</td><td class="num">21,529.07</td><td class="num">4.2%</td></tr><tr><td><a class="mono" href="#">0xEFd9…E3D0</a></td><td>SuperBenefit Community</td><td class="num">20,000</td><td class="num">3.9%</td></tr><tr><td><a class="mono" href="#">0xE476…76F2</a></td><td>SuperBenefit Community</td><td class="num">20,000</td><td class="num">3.9%</td></tr></tbody></table></div>
+<div class="row-gap" style="margin-top: 1.5rem"><button class="btn btn--line" type="button">Show 51 more</button><span class="muted">Showing 10 of 61</span></div></main>
+
+</div>
+</div>
+</div>
+<div class="dv bg-cream" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path class="f-black" transform="translate(0,3)" d="M0,0 C360,80 1080,0 1440,60 L1440,400 L0,400 Z" /><path class="dv__ink" transform="translate(0,3)" d="M0,0 C360,80 1080,0 1440,60" /></svg></div>
+<style>
+.ft .lock .name { color: var(--color-cream); text-decoration: none; }
+.ft__base { flex-direction: column; justify-content: center; text-align: center; gap: .75rem; padding-block: 2rem; }
+</style>
+<style>
+.lock { gap: .85rem; }
+.lock .hd__brand, .lock .ft__brand { min-height: 2.75rem; line-height: 1; font-size: var(--text-lg); }
+.lock .sep { height: 1.6rem; align-self: center; }
+.lock .name { min-height: 2.75rem; font-size: .875rem; font-weight: 500; line-height: 1; padding-top: .12em; }
+</style>
+<footer class="ft ft--sub on-ink">
+<div class="wrap">
+<div class="ft__grid">
+<div>
+<div class="lock"><a class="ft__brand" href="https://superbenefit.org"><img src="/kit/sb-icon.jpg" alt="" width="40" height="40">SuperBenefit</a><span class="sep" aria-hidden="true"></span><a class="name" href="https://governance.superbenefit.org">Governance</a></div>
+<p class="ft__prop">Records of SuperBenefit's norms and governance activities.</p>
+</div>
+<nav aria-label="SuperBenefit sites"><h2 class="caps">SuperBenefit sites</h2><ul><li><a href="https://superbenefit.org">superbenefit.org</a></li><li><a href="https://knowledge.superbenefit.org">Knowledge</a></li></ul></nav>
+<nav aria-label="Connect"><h2 class="caps">Connect</h2><ul><li><a href="https://discord.gg/DMezXT7UAt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" /></svg> Discord</a></li><li><a href="https://x.com/SuperBenefitDAO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg> X</a></li><li><a href="https://github.com/superbenefit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" /></svg> GitHub</a></li><li><a href="https://superbenefit.org/contact/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z" fill="none" stroke="currentcolor" stroke-width="2" /><path d="M3 7l9 6 9-6" fill="none" stroke="currentcolor" stroke-width="2" /></svg> Contact</a></li></ul></nav>
+</div>
+<div class="stripe stripe--rule"></div>
+<div class="ft__base">
+<p>© 2026 SuperBenefit DAO LLC</p>
+<a href="https://ethereum.org"><img src="/kit/eth.webp" alt="Built on Ethereum" width="107" height="44"></a>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 2700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

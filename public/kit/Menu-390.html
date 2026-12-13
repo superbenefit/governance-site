@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governance menu, phone</title>
+
+<link rel="stylesheet" href="/kit/base.css">
+<link rel="stylesheet" href="/kit/kit.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&amp;display=swap">
+<style>
+body{margin:0;background:#edddc8}
+input::placeholder{color:#5c5249;opacity:1}
+.sheet-menu input::placeholder{color:rgba(237,221,200,.8)}
+.sheet-menu .search:focus-within{outline-color:#edddc8}
+input:focus{outline:none}
+.search:focus-within{outline:3px solid #2d2d2d;outline-offset:3px}
+</style>
+</helmet>
+<div class="page" style="width: 100%; font-family: Inter, -apple-system, system-ui, sans-serif">
+<style>
+.lock { gap: .85rem; }
+.lock .hd__brand, .lock .ft__brand { min-height: 2.75rem; line-height: 1; font-size: var(--text-lg); }
+.lock .sep { height: 1.6rem; align-self: center; }
+.lock .name { min-height: 2.75rem; font-size: .875rem; font-weight: 500; line-height: 1; padding-top: .12em; }
+</style>
+<header class="hd on-ink">
+<div class="wrap hd__bar">
+<div class="lock">
+<a class="hd__brand" href="https://superbenefit.org"><img src="/kit/sb-icon.jpg" alt="" width="36" height="36"><span>SuperBenefit</span></a>
+<span class="sep" aria-hidden="true"></span>
+<a class="name" href="https://governance.superbenefit.org">Governance</a>
+</div>
+<div class="hd__right"><a class="hd__menu" href="#close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg> Close</a></div>
+</div>
+<div class="stripe"></div>
+</header>
+<nav class="sheet-menu on-ink" aria-label="Governance">
+<div class="wrap">
+<form action="https://governance.superbenefit.org/search" role="search" style="margin-bottom: var(--space-lg)">
+<label class="search" for="mq" style="background: transparent; border-color: rgba(237,221,200,.6); color: var(--color-cream)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg><input id="mq" name="q" type="search" placeholder="Search governance" aria-label="Search governance" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: inherit" /></label>
+</form>
+<ul><li><a href="https://governance.superbenefit.org/proposals" aria-current="page">Proposals <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></li><li><a href="https://governance.superbenefit.org/governance">Bodies <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></li><li><a href="https://governance.superbenefit.org/members">Members <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></li><li><a href="https://governance.superbenefit.org/agreements">Agreements <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></li><li><a href="https://governance.superbenefit.org/policies">Policies <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></li></ul>
+</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 850}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

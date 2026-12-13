@@ -45,7 +45,7 @@ const toc = groups.map((g) => ({ slug: g.id, text: g.title }));
 					{g.href && (
 						<>
 							{' '}
-							<a href={g.href}>Go to {g.title}</a>
+							<a class="doclink" href={g.href}>Go to {g.title}</a>
 						</>
 					)}
 				</p>

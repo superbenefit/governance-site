@@ -98,7 +98,7 @@ export function delegateRows(body: Body, members: readonly Member[]): DelegateRo
 		return {
 			member,
 			power: formatToken(weight.toString()),
-			share: total === 0n ? '0%' : `${(Number((weight * 1000n) / total) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`,
+			share: total === 0n ? '0%' : `${(Number((weight * 10000n) / total) / 100).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`,
 			bar: top === 0n ? 0 : Math.max(1, Number((weight * 100n) / top)),
 			delegatedBy,
 		};

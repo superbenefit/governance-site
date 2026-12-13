@@ -208,7 +208,7 @@ const toc = [
 										</td>
 										<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
 										<td class="num">{vote.weight}</td>
-										<td>{formatTime(vote.time)}</td>
+										<td class="when">{formatTime(vote.time)}</td>
 										{anyOnChain && <td>{vote.evidence ? <EvidenceLinks evidence={vote.evidence} /> : 'Snapshot'}</td>}
 									</tr>
 								))}

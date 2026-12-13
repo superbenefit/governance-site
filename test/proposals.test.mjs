@@ -129,7 +129,8 @@ describe('filtering through the loader', () => {
 	test('the unfiltered list has every proposal, newest first', async () => {
 		const rows = await list('');
 		assert.equal(rows.length, DOCUMENTS['/api/v1/proposals'].proposals.length);
-		for (let i = 1; i < rows.length; i++) assert.ok((rows[i - 1].startDate ?? 0) >= (rows[i].startDate ?? 0));
+		const day = (/** @type {any} */ p) => p.endDate ?? p.startDate ?? 0;
+		for (let i = 1; i < rows.length; i++) assert.ok(day(rows[i - 1]) >= day(rows[i]));
 		assert.deepEqual(rows.slice(-3).map((p) => p.slug), ['3-L', '2-L', '1-L']);
 	});
 });

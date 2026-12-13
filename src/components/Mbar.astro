@@ -11,18 +11,20 @@ import type { SideCounts, SideGroup, SideItem } from '../site/nav.ts';
 
 interface Props {
 	group: SideGroup;
+	/** The dropdown's name, when it differs from the group's. */
+	label?: string;
 	current?: SideItem;
 	counts?: SideCounts;
 	toc?: readonly TocEntry[];
 	/** The id of the page's filter form, when it has one and no table of contents. */
 	filters?: string;
 }
-const { group, current, counts = {}, toc = [], filters } = Astro.props;
+const { group, label = group.label, current, counts = {}, toc = [], filters } = Astro.props;
 ---
 
 <div class="mbar">
 	<details class="mdrop">
-		<summary>{group.label} <Icon name="down" /></summary>
+		<summary>{label} <Icon name="down" /></summary>
 		<ul>
 			{group.items.map((item) => (
 				<li class={item.sub ? 'sub' : undefined}>

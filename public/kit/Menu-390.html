@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="/kit/kit.css">
 </head>
 <body>
-<x-dc>
-<helmet>
+<div data-xdc>
+<div hidden data-helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&amp;display=swap">
 <style>
 body{margin:0;background:#edddc8}
@@ -20,7 +20,7 @@ input::placeholder{color:#5c5249;opacity:1}
 input:focus{outline:none}
 .search:focus-within{outline:3px solid #2d2d2d;outline-offset:3px}
 </style>
-</helmet>
+</div>
 <div class="page" style="width: 100%; font-family: Inter, -apple-system, system-ui, sans-serif">
 <style>
 .lock { gap: .85rem; }
@@ -48,7 +48,7 @@ input:focus{outline:none}
 </div>
 </nav>
 </div>
-</x-dc>
+</div>
 <script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 850}}'>
 class Component extends DCLogic {
   renderVals() {

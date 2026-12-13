@@ -93,3 +93,53 @@ export function snapshotSpace(link: string | undefined): string | undefined {
 export function shortHash(hash: string): string {
 	return hash.length > 12 ? `${hash.slice(0, 6)}…${hash.slice(-4)}` : hash;
 }
+
+/**
+ * A legacy Snapshot description arrives from the server as paragraphs that
+ * still hold their Markdown: `<p>## Background</p>`, and list items joined
+ * with `<br>`. This turns those into headings and lists, so a legacy record
+ * reads like the kit's Record screen, and lifts an opening "Authors:" line out
+ * for the ledger. Nothing is added, dropped or reworded. HTML that isn't only
+ * paragraphs is returned as it came.
+ */
+export function legacyDescription(html: string): { authors?: string; html: string } {
+	if (html.replace(/<p>[\s\S]*?<\/p>/g, '').trim() !== '') return { html };
+	const blocks = [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1] ?? '');
+	let authors: string | undefined;
+	const out: string[] = [];
+	blocks.forEach((block, i) => {
+		const single = !/<br\s*\/?>/.test(block);
+		const heading = single ? /^(#{1,6})\s+(.+)$/.exec(block.trim()) : null;
+		if (heading) {
+			// The page's own h2 is "The proposal", so its sections start at h3.
+			const level = Math.min(Math.max(heading[1]!.length + 1, 3), 6);
+			out.push(`<h${level}>${heading[2]}</h${level}>`);
+			return;
+		}
+		const byline = i === 0 && single ? /^Authors?:\s*(.+)$/i.exec(block.trim()) : null;
+		if (byline) {
+			authors = byline[1];
+			return;
+		}
+		let para: string[] = [];
+		let list: string[] = [];
+		const flush = () => {
+			if (para.length) out.push(`<p>${para.join('<br>')}</p>`);
+			if (list.length) out.push(`<ul>${list.map((item) => `<li>${item}</li>`).join('')}</ul>`);
+			para = [];
+			list = [];
+		};
+		for (const line of block.split(/<br\s*\/?>/)) {
+			const item = /^\s*[-*]\s+(.+)$/.exec(line);
+			if (item) {
+				if (para.length) flush();
+				list.push(item[1]!);
+			} else {
+				if (list.length) flush();
+				para.push(line);
+			}
+		}
+		flush();
+	});
+	return { authors, html: out.join('') };
+}

@@ -18,7 +18,7 @@ import { getCollection } from 'astro:content';
 import type { BodyPageData } from '../site/body-data.ts';
 import { membershipsIn } from '../governance/describe.ts';
 import { addressOf, etherscanAddress, memberPath, shortAddress } from '../governance/links.ts';
-import { decidesLine, findBody, siteBodyByKey } from '../site/bodies.ts';
+import { findBody, siteBodyByKey, VOTING_TOKEN } from '../site/bodies.ts';
 import { delegateRows, voteRows } from '../site/body-page.ts';
 import { sideCounts } from '../site/counts.ts';
 import { docLinks, isFolderListing, SHARED_RULES } from '../site/docs.ts';
@@ -66,6 +66,9 @@ const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
 const ownDocs = sectionDocs.filter((d) => !isFolderListing(d) || !sectionDocs.some((o) => o !== d && folderOf(o.path) === folderOf(d.path)));
 const sharedDocs = SHARED_RULES.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
 const DELEGATES_SHOWN = 10;
+const KIND_NAMES: Record<string, string> = { tokenVoting: 'Aragon token voting', multisig: 'Aragon multisig', admin: 'Aragon admin' };
+// The voting token is the helper the DAO may mint: the plugin's other helper is its proposal condition.
+const token = tokenVoting ? body?.permissions.find((p) => p.permission === 'MINT_PERMISSION' && body.helpers.includes(p.where))?.where : undefined;
 
 const toc = [
 	{ slug: 'decides', text: 'What it decides' },
@@ -73,6 +76,7 @@ const toc = [
 	{ slug: 'proposals', text: 'Proposals' },
 	{ slug: 'people', text: tokenVoting ? 'Delegates' : 'Signers' },
 	{ slug: 'documents', text: 'Agreements and policies' },
+	{ slug: 'tech', text: 'Technical details' },
 ];
 ---
 
@@ -87,26 +91,6 @@ const toc = [
 			<DataUnavailable />
 		) : (
 			<>
-				<dl class="ledger">
-					<div>
-						<dt class="caps">How it decides</dt>
-						<dd>{decidesLine(body, signerCount)}</dd>
-					</div>
-					{holders !== undefined && (
-						<div>
-							<dt class="caps">Token holders</dt>
-							<dd>{holders}</dd>
-						</div>
-					)}
-					{own && (
-						<div>
-							<dt class="caps">Proposals</dt>
-							<dd>
-								{own.length}, {open.length === 0 ? 'none open now' : `${open.length} open now`}
-							</dd>
-						</div>
-					)}
-				</dl>
 
 				<h2 id="decides" class="h3" style="margin-top: 2.5rem">What it decides</h2>
 				<div class="prose" style="margin-top: 1rem">
@@ -270,12 +254,41 @@ const toc = [
 						</div>
 					</>
 				)}
-				<p class="muted" style="margin-top: 2rem; font-size: var(--text-sm)">
-					{site.name} runs on the Aragon contract{' '}
-					<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
-						{shortAddress(addressOf(body.id))}
-					</a>
-					. <a href="/metagovernance/#setup">How the bodies are set up on-chain</a>
+				<h2 id="tech" class="h3" style="margin-top: 2.5rem">Technical details</h2>
+				<dl class="ledger" style="margin-top: 1rem">
+					<div>
+						<dt class="caps">Contract</dt>
+						<dd>
+							{KIND_NAMES[body.kind] ?? 'Aragon plugin'}
+							{body.build && `, version ${body.build}`},{' '}
+							<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
+								{shortAddress(addressOf(body.id))}
+							</a>
+						</dd>
+					</div>
+					{token && (
+						<div>
+							<dt class="caps">Token</dt>
+							<dd>
+								{VOTING_TOKEN}
+								{holders !== undefined && `, held by ${holders} addresses`},{' '}
+								<a class="mono" href={etherscanAddress(token)} rel="external noopener">
+									{shortAddress(addressOf(token))}
+								</a>
+							</dd>
+						</div>
+					)}
+					{body.slug && (
+						<div>
+							<dt class="caps">Proposal numbers</dt>
+							<dd>
+								{body.slug}-1, {body.slug}-2 and so on
+							</dd>
+						</div>
+					)}
+				</dl>
+				<p style="margin-top: 1rem">
+					<a class="doclink" href="/metagovernance/#setup">How the bodies are set up on-chain</a>
 				</p>
 			</>
 		)

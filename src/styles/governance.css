@@ -211,7 +211,7 @@ button.hd__menu { background: transparent; color: inherit; font: inherit; font-s
 .calldata { display: block; word-break: break-all; }
 .actions-list { display: grid; gap: 1rem; margin-top: 1rem; }
 .actions-list > li { padding: 1rem 1.25rem; border: var(--rule); border-radius: var(--radius-md); background: var(--color-cream-light); }
-.actions-list dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: .25rem 1rem; margin-top: .5rem; font-size: var(--text-sm); }
+.actions-list dl { margin-top: .5rem; font-size: var(--text-sm); } /* a .ledger: its rows set their own two columns */
 .actions-list dd { word-break: break-all; }
 .actions-list summary { margin-top: .5rem; font-size: var(--text-sm); cursor: pointer; }
 s { opacity: .7; }

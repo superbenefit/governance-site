@@ -34,6 +34,9 @@ const at = siblings.findIndex((d) => d.path === path);
 const prev = at > 0 ? siblings[at - 1] : undefined;
 const next = at >= 0 && at < siblings.length - 1 ? siblings[at + 1] : undefined;
 const kind = self?.kind ?? 'Guide';
+// A policy inside a group folder (policies/metagovernance/...) takes that group in its crumbs, as in the kit.
+const folder = /^policies\/([^/]+)\/[^/]+$/.exec(path)?.[1];
+const group = folder ? all.find((d) => d.href === `/policies/${folder}/` && d.path !== path) : undefined;
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ slug: h.slug, text: h.text, sub: h.depth === 3 }));
 const edit = `https://github.com/superbenefit/governance/blob/main/${path}`;
 ---
@@ -45,6 +48,12 @@ const edit = `https://github.com/superbenefit/governance/blob/main/${path}`;
 			<>
 				<span aria-hidden="true">/</span>
 				<a href={sectionHref}>{section}</a>
+			</>
+		)}
+		{group && (
+			<>
+				<span aria-hidden="true">/</span>
+				<a href={group.href}>{group.title}</a>
 			</>
 		)}
 		<span aria-hidden="true">/</span>
@@ -64,7 +73,7 @@ const edit = `https://github.com/superbenefit/governance/blob/main/${path}`;
 		<Content />
 	</div>
 	<div class="row-gap" style="justify-content: space-between; margin-top: 3rem; padding-top: 1rem; border-top: var(--rule)">
-		<a class="more" href={edit} rel="external noopener">Edit this page on GitHub <Icon name="right" /></a>
+		<a class="more" href={edit} rel="external noopener">Edit this page on GitHub <Icon name="ext" /></a>
 	</div>
 	{(prev || next) && (
 		<div class="row-gap" style="justify-content: space-between; margin-top: 1.5rem">

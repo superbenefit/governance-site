@@ -25,9 +25,9 @@ interface Props {
 const { title, description, section, counts, toc = [], filters, noindex, sideHref } = Astro.props;
 const current = (sideHref && itemByHref(sideHref)) || currentItem(Astro.url);
 const group = currentGroup(current, section);
-// The phone dropdown is named for the section: the Records group holds the
-// proposals, policies and members lists and search, so on those pages it takes their name.
-const barLabel = group.label === 'Records' && ['Proposals', 'Policies', 'Members', 'Search'].includes(section) ? section : group.label;
+// The phone dropdown is named for the group it lists, as in the kit; search
+// isn't a section and takes its plain name.
+const barLabel = section === 'Search' ? 'Search' : group.label;
 ---
 
 <Base title={title} description={description} noindex={noindex} section={section}>

@@ -3,7 +3,8 @@
  * /: the home page, as the kit's "Governance overview" screen, reworked as
  * the overview of the site's sections: the three governing bodies (each with
  * its own page), recent proposals, the agreements and the rules every body
- * follows, and a pointer to Metagovernance. The API moved to Metagovernance.
+ * follows, the Governance API's main endpoints (Metagovernance lists them
+ * all), and a pointer to Metagovernance.
  * Rendered on request, so the counts and the recent proposals are live.
  */
 import Base from '../layouts/Base.astro';
@@ -18,6 +19,7 @@ import { decidesLine, orderBodies, siteBody, siteBodyPath } from '../site/bodies
 import { newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
 import { docLinks, SHARED_RULES } from '../site/docs.ts';
+import { API_LINKS } from '../loaders/governance.ts';
 
 export const prerender = false;
 
@@ -41,6 +43,10 @@ const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => 
 // The documents every member is bound by, and the rules every body follows.
 const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
 const RULES = pick(SHARED_RULES);
+// The kit's home page names these four endpoints; Metagovernance lists them all.
+const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/openapi.json']
+	.map((path) => API_LINKS.endpoints.find((e) => e.path === path))
+	.filter((e) => e !== undefined);
 ---
 
 <Base description="SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.">
@@ -135,6 +141,21 @@ const RULES = pick(SHARED_RULES);
 							</div>
 						))}
 					</div>
+				</div>
+				<div class="sec__top" style="margin-top: 4rem">
+					<h2 class="h2">API</h2>
+					<a class="more" href="/metagovernance/#api">API documentation <Icon name="right" /></a>
+				</div>
+				<p class="lede intro">
+					This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data.
+				</p>
+				<div>
+					{HOME_API.map((e) => (
+						<div class="spec2 spec2--2">
+							<a class="code" href={e.href} style="justify-self: start">{e.path}</a>
+							<p>{e.text}</p>
+						</div>
+					))}
 				</div>
 				<div class="sec__top" style="margin-top: 4rem">
 					<h2 class="h2">Metagovernance</h2>

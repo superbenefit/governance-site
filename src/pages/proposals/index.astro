@@ -24,6 +24,9 @@ import {
 	yearSpan,
 } from '../../site/proposals.ts';
 
+// Small counts read as words in a sentence, as in the kit ("the four admin proposals").
+const countWord = (n: number) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+
 export const prerender = false;
 
 const query = parseListQuery(Astro.url.searchParams);
@@ -101,7 +104,7 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 						</h2>
 						<p style="margin: .5rem 0 1rem; max-width: 62ch">
 							These proposals were made in SuperBenefit's Aragon app on Ethereum.
-							{adminCount > 0 && ` The ${adminCount === 1 ? 'admin proposal was' : `${adminCount} admin proposals were`} used to set up the app.`}
+							{adminCount > 0 && ` The ${adminCount === 1 ? 'admin proposal was' : `${countWord(adminCount)} admin proposals were`} used to set up the app.`}
 						</p>
 						<div class="plist">
 							{picked.onChain.map((p) => (

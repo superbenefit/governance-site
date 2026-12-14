@@ -34,7 +34,6 @@ Visit `http://localhost:4321` to see the site. The agreements and policies are r
 ```bash
 npm run check   # astro check
 npm run build   # build the Worker and the static pages into .cloudflare/output/
-npm test        # check the build, including running the Worker locally in Miniflare
 ```
 
 ## Documentation
@@ -90,7 +89,6 @@ governance-site/
 │   ├── cache.ts              # Route caching for governance pages
 │   ├── content.config.ts     # The docs and rootDocs collections
 │   └── live.config.ts        # Live collections: bodies, proposals, members, activities
-├── test/                     # Unit, loader and Worker tests (npm test)
 ├── types/                    # Generated API types (npm run api:types)
 ├── public/                   # Static assets
 ├── cloudflare.config.ts      # Worker settings

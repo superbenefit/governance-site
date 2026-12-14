@@ -23,14 +23,11 @@ npm install
 | `npm run dev` | Dev server at `localhost:4321` (runs on-demand routes in `workerd`) |
 | `npm run check` | `astro check` (type check) |
 | `npm run build` | Build the Build Output into `.cloudflare/output/v1/`: static pages in `workers/default/assets/`, the Worker in `workers/default/bundle/` |
-| `npm test` | Check the Build Output (run `npm run build` first), including running the built Worker in Miniflare |
 | `npm run preview` | `astro preview`: run the built Worker locally in `workerd` |
 | `npm run deploy` | `cf deploy`: build and deploy to Cloudflare. Not part of the development workflow; Workers Builds deploys |
 | `npm run api:types` | Regenerate `types/governance-api.d.ts` from the server's `/api/v1/openapi.json` |
 
-CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
-
-`dev`, `check`, `build` and `npm test` read the governance documents from the governance server: `https://governance.superbenefit.org/api/v1/documents`, or `GOVERNANCE_URL` when it is set in the shell. They fail when the server can't be reached. `GOVERNANCE_URL` in `.dev.vars` only points the on-demand routes at a local server in `astro dev`; set it in the shell as well to read the documents from there.
+`dev`, `check` and `build` read the governance documents from the governance server: `https://governance.superbenefit.org/api/v1/documents`, or `GOVERNANCE_URL` when it is set in the shell. They fail when the server can't be reached. `GOVERNANCE_URL` in `.dev.vars` only points the on-demand routes at a local server in `astro dev`; set it in the shell as well to read the documents from there.
 
 ### Running the built Worker
 
@@ -64,7 +61,6 @@ The server's committed `openapi.json` is byte-identical to what it serves at `/a
 ```
 governance-site/
 ├── .docs/                     # Technical documentation
-├── .github/workflows/         # CI
 ├── public/                    # Static assets (favicon)
 ├── src/
 │   ├── components/            # DataUnavailable, EvidenceLinks, Head (fonts)
@@ -86,7 +82,6 @@ governance-site/
 │   ├── content.config.ts      # The docs collection
 │   └── live.config.ts         # Live collections: bodies, proposals, members, activities
 ├── scripts/api-types.mjs      # `npm run api:types`
-├── test/                      # Build-output and loader tests (node:test)
 ├── types/                     # Generated API types and the cloudflare:workers declaration
 ├── astro.config.mjs           # Astro, Starlight and adapter config
 ├── cloudflare.config.ts       # Worker settings (written into the Build Output's worker.config.json)
@@ -113,7 +108,7 @@ export const prerender = false;
 
 It gets the site sidebar automatically. Everything else stays prerendered.
 
-A governance page also adds its route to `routeRules` in `astro.config.mjs` (and to the set `test/cache.test.mjs` expects) if it is new, and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a page that never changes, such as an archived or legacy proposal, `true` to cache it for 30 days):
+A governance page also adds its route to `routeRules` in `astro.config.mjs` if it is new, and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a page that never changes, such as an archived or legacy proposal, `true` to cache it for 30 days):
 
 ```astro
 ---
@@ -129,7 +124,7 @@ cachePage(Astro.cache, [bodies]);
 </StarlightPage>
 ```
 
-Do not import from `@astrojs/starlight/components` (the barrel pulls Expressive Code into the Worker and breaks its build); import `StarlightPage` by its file path as above. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path (`test/repo.test.mjs` checks this).
+Do not import from `@astrojs/starlight/components` (the barrel pulls Expressive Code into the Worker and breaks its build); import `StarlightPage` by its file path as above. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path.
 
 See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and `astro preview` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
 

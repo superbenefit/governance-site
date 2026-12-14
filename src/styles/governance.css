@@ -289,7 +289,7 @@ dd > a.mono { overflow-wrap: anywhere; }
 .bsec__body { container-type: inline-size; }
 .bsec__body .tbl th, .bsec__body .tbl td { padding-right: 0; }
 /* In a narrow panel the share bar would push the last column out of view; the percentage stays. */
-@container (max-width: 34rem) { .bsec__body .share { display: none; } }
+@container (max-width: 30rem) { .bsec__body .share { display: none; } }
 @media (max-width: 559px) { .bsec__head, .bsec__body { padding-inline: 1rem; } }
 
 /* Membership Bodies (/members/): one card per body, banded in its colour. */

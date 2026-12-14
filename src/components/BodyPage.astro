@@ -81,6 +81,11 @@ const toc = [
 ---
 
 <Docs title={site.name} description={description} section={site.section} counts={counts} toc={toc}>
+	<p class="crumbs caps">
+		<a href="/members/">Members</a>
+		<span aria-hidden="true">/</span>
+		<span>{site.name}</span>
+	</p>
 	<div class="dhead" data-body={bodyKey}>
 		<p class="caps">{kicker}</p>
 		<h1 class="display">{site.name}</h1>
@@ -90,14 +95,22 @@ const toc = [
 		!body ? (
 			<DataUnavailable />
 		) : (
-			<>
+			<div class="bsecs" data-body={bodyKey}>
+				<section class="bsec" aria-labelledby="decides">
+					<div class="bsec__head">
+						<h2 id="decides" class="h3">What it decides</h2>
+					</div>
+					<div class="bsec__body prose">
+						<slot name="decides" />
+					</div>
+				</section>
 
-				<h2 id="decides" class="h3" style="margin-top: 2.5rem">What it decides</h2>
-				<div class="prose" style="margin-top: 1rem">
-					<slot name="decides" />
-				</div>
-
-				<h2 id="vote" class="h3" style="margin-top: 2.5rem">How a vote works</h2>
+				<section class="bsec" aria-labelledby="vote">
+					<div class="bsec__head">
+						<h2 id="vote" class="h3">How a vote works</h2>
+						<a class="more" href="/policies/metagovernance/voting-policy/">Voting policy <Icon name="right" /></a>
+					</div>
+					<div class="bsec__body">
 				<dl class="ledger">
 					{voteRows(body, signerCount).map((row) => (
 						<div>
@@ -106,11 +119,11 @@ const toc = [
 						</div>
 					))}
 				</dl>
-				<p style="margin-top: 1rem">
-					<a class="doclink" href="/policies/metagovernance/voting-policy/">Read the voting policy</a>
-				</p>
+					</div>
+				</section>
 
-				<div class="sec__top" style="margin-top: 2.5rem">
+				<section class="bsec" aria-labelledby="proposals">
+				<div class="bsec__head">
 					<h2 id="proposals" class="h3">Proposals</h2>
 					{own && own.length > 0 && (
 						<a class="more" href={`/proposals/?body=${bodyKey}`}>
@@ -118,28 +131,36 @@ const toc = [
 						</a>
 					)}
 				</div>
+				<div class="bsec__body">
 				{!shown ? (
 					<DataUnavailable />
 				) : shown.length === 0 ? (
-					<Callout style="margin-top: 1rem">
+					<Callout>
 						<p>
 							{site.name} has no proposals yet. New proposals will be listed here and on the <a href="/proposals/">Proposals</a> page.
 						</p>
 					</Callout>
 				) : (
-					<div class="plist" style="margin-top: 1rem">
+					<div class="plist">
 						{shown.map((p) => (
 							<ProposalCard proposal={p} bodies={bodyList} now={now} />
 						))}
 					</div>
 				)}
+				</div>
+				</section>
 
-				<h2 id="people" class="h3" style="margin-top: 2.5rem">{tokenVoting ? 'Delegates' : 'Signers'}</h2>
+				<section class="bsec" aria-labelledby="people">
+				<div class="bsec__head">
+					<h2 id="people" class="h3">{tokenVoting ? 'Delegates' : 'Signers'}</h2>
+					<a class="more" href={`/members/directory/?body=${bodyKey}`}>Member directory <Icon name="right" /></a>
+				</div>
+				<div class="bsec__body">
 				{!memberships ? (
 					<DataUnavailable />
 				) : tokenVoting ? (
 					<>
-						<p style="margin-top: .75rem; max-width: 62ch">
+						<p style="max-width: 62ch">
 							Each holder votes with their own tokens unless they delegate them to someone else.{' '}
 							<a class="doclink" href="/policies/metagovernance/voting-policy/#delegation">How delegation works</a>
 						</p>
@@ -182,7 +203,7 @@ const toc = [
 						)}
 						{delegates.length > 0 && (
 							<div class="row-gap" style="margin-top: 1.25rem">
-								<a class="btn btn--line" href={`/members/?body=${bodyKey}`}>
+								<a class="btn btn--line" href={`/members/directory/?body=${bodyKey}`}>
 									{delegates.length > DELEGATES_SHOWN ? `All ${delegates.length} delegates` : 'All members'} <Icon name="right" />
 								</a>
 								{delegates.length > DELEGATES_SHOWN && (
@@ -194,9 +215,9 @@ const toc = [
 						)}
 					</>
 				) : signers && signers.length === 0 ? (
-					<p style="margin-top: 1rem" class="muted">This body has no signers.</p>
+					<p class="muted">This body has no signers.</p>
 				) : (
-					<div style="margin-top: 1.5rem">
+					<div>
 						<div class="tbl-wrap">
 							<table class="tbl body-signers" style="min-width: 0">
 								<thead>
@@ -225,10 +246,16 @@ const toc = [
 						</div>
 					</div>
 				)}
+				</div>
+				</section>
 
-				<h2 id="documents" class="h3" style="margin-top: 2.5rem">Agreements and policies</h2>
+				<section class="bsec" aria-labelledby="documents">
+				<div class="bsec__head">
+					<h2 id="documents" class="h3">Agreements and policies</h2>
+				</div>
+				<div class="bsec__body">
 				{ownDocs.length > 0 && (
-					<div style="margin-top: 1rem">
+					<div>
 						{ownDocs.map((d) => (
 							<div class="spec2 spec2--2">
 								<a class="doclink" href={d.href}>
@@ -254,8 +281,16 @@ const toc = [
 						</div>
 					</>
 				)}
-				<h2 id="tech" class="h3" style="margin-top: 2.5rem">Technical details</h2>
-				<dl class="ledger" style="margin-top: 1rem">
+				</div>
+				</section>
+
+				<section class="bsec" aria-labelledby="tech">
+				<div class="bsec__head">
+					<h2 id="tech" class="h3">Technical details</h2>
+					<a class="more" href="/metagovernance/#setup">On-chain setup <Icon name="right" /></a>
+				</div>
+				<div class="bsec__body">
+				<dl class="ledger">
 					<div>
 						<dt class="caps">Contract</dt>
 						<dd>
@@ -287,10 +322,9 @@ const toc = [
 						</div>
 					)}
 				</dl>
-				<p style="margin-top: 1rem">
-					<a class="doclink" href="/metagovernance/#setup">How the bodies are set up on-chain</a>
-				</p>
-			</>
+				</div>
+				</section>
+			</div>
 		)
 	}
 </Docs>

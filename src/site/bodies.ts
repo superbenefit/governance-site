@@ -38,8 +38,8 @@ export interface SiteBody {
 	aliases: readonly string[];
 	/**
 	 * What the body decides, in one plain sentence. Each comes from the
-	 * governance repository: CONTRIBUTING.md ("Understanding SuperBenefit's
-	 * Governance Structure") for the Community and the DAO, and the General
+	 * governance repository: CONTRIBUTING.md ("Who decides what") for the
+	 * Community and the DAO, and the General
 	 * Circle Policy ("Purpose") for the General Circle.
 	 */
 	purpose?: string;

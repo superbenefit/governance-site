@@ -4,7 +4,7 @@
  * voting power beside its balance and delegate, and the member's votes from
  * the `activities` collection, as pure functions of the server's documents.
  *
- * - `/members/[address]` is the member's checksummed address (`memberPath()`
+ * - `/members/directory/[address]` is the member's checksummed address (`memberPath()`
  *   in links.ts); the loader also matches any letter case and the CAIP-10 id.
  * - The list shows members with an ENS name first, by name, then the rest by
  *   address.

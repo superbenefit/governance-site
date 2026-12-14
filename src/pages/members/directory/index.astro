@@ -1,0 +1,162 @@
+---
+/**
+ * /members/directory/: everyone who belongs to one of the governing bodies,
+ * as the kit's Members screen (Gov-Members): a search box and body chips (links, so
+ * filtering works without JavaScript), then a table by Community voting
+ * power. The first 10 rows show until `all=1`. Body keys are the site's
+ * (community, dao, administration, admin); the old keys (sbp, cell, gcp)
+ * still work. Rendered on request, so the data is live.
+ */
+import Docs from '../../../layouts/Docs.astro';
+import Icon from '../../../components/Icon.astro';
+import DataUnavailable from '../../../components/DataUnavailable.astro';
+import { getLiveCollection } from 'astro:content';
+import { cachePage } from '../../../cache.ts';
+import { formatToken } from '../../../governance/describe.ts';
+import { addressOf, memberPath, shortAddress } from '../../../governance/links.ts';
+import { orderBodies, siteBody, siteBodyByKey, SITE_BODIES } from '../../../site/bodies.ts';
+import { sideCounts } from '../../../site/counts.ts';
+import type { Member } from '../../../loaders/governance.ts';
+
+export const prerender = false;
+
+const PREVIEW = 10;
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim().slice(0, 100);
+const bodyKey = siteBodyByKey(params.get('body') ?? '')?.key ?? '';
+const showAll = params.get('all') === '1';
+
+const [members, bodies, proposals] = await Promise.all([
+	getLiveCollection('members'),
+	getLiveCollection('bodies'),
+	getLiveCollection('proposals'),
+]);
+cachePage(Astro.cache, [members, bodies, proposals]);
+
+const now = Math.floor(Date.now() / 1000);
+const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
+const memberList = members.entries?.map((e) => e.data);
+const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList, now, bodyList);
+
+const community = SITE_BODIES.find((b) => b.key === 'community')!.address;
+const lower = (id: string) => addressOf(id).toLowerCase();
+const power = (m: Member) => BigInt(m.memberships.find((s) => lower(s.body) === community)?.weight ?? '0');
+const keysOf = (m: Member) =>
+	m.memberships.map((s) => {
+		const body = bodyList?.find((b) => lower(b.id) === lower(s.body));
+		return body ? siteBody(body) : undefined;
+	});
+const total = memberList?.reduce((sum, m) => sum + power(m), 0n) ?? 0n;
+const matchesQ = (m: Member) => !q || `${m.ensName ?? ''} ${m.address}`.toLowerCase().includes(q.toLowerCase());
+const inBody = (m: Member, key: string) => !key || keysOf(m).some((b) => b?.key === key);
+
+const link = (change: { body?: string; all?: boolean }) => {
+	const next = new URLSearchParams();
+	if (q) next.set('q', q);
+	const body = change.body ?? bodyKey;
+	if (body) next.set('body', body);
+	if (change.all) next.set('all', '1');
+	const s = next.toString();
+	return s ? `/members/directory/?${s}` : '/members/directory/';
+};
+const pool = memberList?.filter(matchesQ) ?? [];
+const chips = [
+	{ label: 'All', key: '', count: pool.length },
+	...SITE_BODIES.map((b) => ({ label: b.name, key: b.key, count: pool.filter((m) => inBody(m, b.key)).length })),
+];
+const rows = pool
+	.filter((m) => inBody(m, bodyKey))
+	.sort((a, b) => {
+		const pa = power(a);
+		const pb = power(b);
+		if (pa !== pb) return pa > pb ? -1 : 1;
+		return (a.ensName ?? `~${a.address}`).localeCompare(b.ensName ?? `~${b.address}`);
+	});
+const shown = showAll ? rows : rows.slice(0, PREVIEW);
+const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 100).toLocaleString('en-US', { maximumFractionDigits: 1 })}%` : '');
+---
+
+<Docs title="Member directory" description="Everyone who belongs to one of SuperBenefit's governing bodies, with their Community voting power." section="Members" counts={counts}>
+	<p class="crumbs caps">
+		<a href="/members/">Members</a>
+		<span aria-hidden="true">/</span>
+		<span>Directory</span>
+	</p>
+	<div class="dhead">
+		<p class="caps">Members</p>
+		<h1 class="display">Member directory</h1>
+		<p class="lede">Everyone who belongs to one of SuperBenefit's governing bodies. Voting power applies to SuperBenefit Community votes.</p>
+	</div>
+	{
+		!memberList || !bodyList ? (
+			<DataUnavailable />
+		) : (
+			<>
+				<form class="filters" id="filters" action="/members/directory/" method="get" role="search" aria-label="Filter members">
+					<label class="search" for="m">
+						<Icon name="search" />
+						<input id="m" name="q" type="search" value={q} placeholder="Address or ENS name" aria-label="Search members" />
+					</label>
+					{bodyKey && <input type="hidden" name="body" value={bodyKey} />}
+					<div class="group" role="group" aria-label="Body">
+						{chips.map((chip) => (
+							<a class="chip" href={link({ body: chip.key })} aria-current={chip.key === bodyKey ? 'true' : undefined}>
+								{chip.label} <span class="n">{chip.count}</span>
+							</a>
+						))}
+					</div>
+				</form>
+				<p class="muted" style="margin-bottom: 1rem">Members are shown by wallet address until they set an ENS name. The list is sorted by voting power.</p>
+				{rows.length === 0 ? (
+					<p>
+						No members match. <a href="/members/directory/">Show all members</a>
+					</p>
+				) : (
+					<>
+						<div class="tbl-wrap">
+							<table class="tbl governance-member-list" style="min-width: 40rem">
+								<thead>
+									<tr>
+										<th scope="col" style="width: 26%">Member</th>
+										<th scope="col" style="width: 40%">Takes part in</th>
+										<th scope="col" class="num" style="width: 20%">Voting power</th>
+										<th scope="col" class="num" style="width: 14%">Share</th>
+									</tr>
+								</thead>
+								<tbody>
+									{shown.map((m) => {
+										const p = power(m);
+										const keys = keysOf(m).map((b) => b?.key);
+										const names = SITE_BODIES.filter((b) => keys.includes(b.key)).map((b) => b.name);
+										return (
+											<tr data-address={m.address}>
+												<td>
+													<a class={m.ensName ? undefined : 'mono'} href={memberPath(m.address)}>
+														{m.ensName ?? shortAddress(m.address)}
+													</a>
+												</td>
+												<td>{names.join(', ')}</td>
+												<td class="num">{p > 0n ? formatToken(p.toString()) : ''}</td>
+												<td class="num">{p > 0n ? share(p) : ''}</td>
+											</tr>
+										);
+									})}
+								</tbody>
+							</table>
+						</div>
+						{rows.length > shown.length && (
+							<div class="row-gap" style="margin-top: 1.5rem">
+								<a class="btn btn--line" href={link({ all: true })}>
+									Show {rows.length - shown.length} more
+								</a>
+								<span class="muted">
+									Showing {shown.length} of {rows.length}
+								</span>
+							</div>
+						)}
+					</>
+				)}
+			</>
+		)
+	}
+</Docs>

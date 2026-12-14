@@ -1,16 +1,18 @@
 /**
- * The site's navigation. SuperBenefit's governance is organized around its
- * three governing bodies, so the header leads with them, then the three
- * indices that gather records from all of them:
+ * The site's navigation. The header leads with Members, which holds the
+ * three governing bodies and the member directory, then the two indices that
+ * gather records from all of them, then Metagovernance:
  *
- * - Community: the SuperBenefit Community (community governance)
- * - DAO: SuperBenefit DAO (operational governance)
- * - Administration: the General Circle, and platform administration
+ * - Members (/members/, "Membership Bodies"): the three bodies and the
+ *   directory of their members:
+ *   - Community: the SuperBenefit Community (community governance)
+ *   - DAO: SuperBenefit DAO (operational governance)
+ *   - Administration: the General Circle, and platform administration
+ *   - Directory: every member (/members/directory/)
+ * - Proposals and Policies: every proposal, every agreement and policy
  * - Metagovernance: how governance itself is built, maintained and changed:
  *   amendments, keeping the governance repository, document and proposal
  *   standards, the on-chain setup in Aragon, and the API
- * - Proposals, Policies and Members: every proposal, every agreement and
- *   policy, and every member
  *
  * The body sections carry day-to-day governance; what is clearly about how
  * governance is built and changed is in Metagovernance, so it doesn't clutter
@@ -25,15 +27,30 @@ export interface NavLink {
 	href: string;
 }
 
-/** The header links, in order. Search follows them, with its icon. */
-export const HEADER_NAV: readonly NavLink[] = [
-	{ label: 'Community', href: '/community/' },
-	{ label: 'DAO', href: '/dao/' },
-	{ label: 'Administration', href: '/administration/' },
-	{ label: 'Metagovernance', href: '/metagovernance/' },
+export interface HeaderLink extends NavLink {
+	/** The links shown under it: a dropdown on wide screens, indented rows in the phone menu. */
+	children?: readonly (NavLink & { section?: string })[];
+}
+
+/**
+ * The header links, in order. Search follows them, with its icon. A child's
+ * `section` is the section label its pages use (a body's page, its
+ * documents), so those pages mark Members as current.
+ */
+export const HEADER_NAV: readonly HeaderLink[] = [
+	{
+		label: 'Members',
+		href: '/members/',
+		children: [
+			{ label: 'Community', href: '/community/', section: 'Community' },
+			{ label: 'DAO', href: '/dao/', section: 'DAO' },
+			{ label: 'Administration', href: '/administration/', section: 'Administration' },
+			{ label: 'Directory', href: '/members/directory/' },
+		],
+	},
 	{ label: 'Proposals', href: '/proposals/' },
 	{ label: 'Policies', href: '/policies/' },
-	{ label: 'Members', href: '/members/' },
+	{ label: 'Metagovernance', href: '/metagovernance/' },
 ];
 
 /**
@@ -71,6 +88,16 @@ export const DOC_OWNERS: readonly { prefix: string; section: string }[] = [
 	{ prefix: 'CONTRIBUTING.md', section: 'Metagovernance' },
 ];
 
+/** The header link, or link under one, for a section label (a body's section is a link under Members). */
+export function sectionLink(section: string): NavLink | undefined {
+	for (const link of HEADER_NAV) {
+		if (link.label === section) return link;
+		const child = link.children?.find((c) => c.section === section);
+		if (child) return child;
+	}
+	return undefined;
+}
+
 export function docSection(path: string): string | undefined {
 	return DOC_OWNERS.find((o) => path.startsWith(o.prefix))?.section;
 }
@@ -103,8 +130,16 @@ export interface SideGroup {
 
 export const SIDEBAR: readonly SideGroup[] = [
 	{
+		label: 'Members',
+		header: '/members/',
+		items: [
+			{ label: 'Membership bodies', href: '/members/' },
+			{ label: 'Member directory', href: '/members/directory/', count: 'members' },
+		],
+	},
+	{
 		label: 'Community',
-		header: '/community/',
+		header: '/members/',
 		items: [
 			{ label: 'SuperBenefit Community', href: '/community/' },
 			{ label: 'Proposals', href: '/proposals/?body=community', count: 'community', sub: true },
@@ -115,7 +150,7 @@ export const SIDEBAR: readonly SideGroup[] = [
 	},
 	{
 		label: 'DAO',
-		header: '/dao/',
+		header: '/members/',
 		items: [
 			{ label: 'SuperBenefit DAO', href: '/dao/' },
 			{ label: 'Proposals', href: '/proposals/?body=dao', count: 'dao', sub: true },
@@ -125,7 +160,7 @@ export const SIDEBAR: readonly SideGroup[] = [
 	},
 	{
 		label: 'Administration',
-		header: '/administration/',
+		header: '/members/',
 		items: [
 			{ label: 'General Circle', href: '/administration/' },
 			{ label: 'Proposals', href: '/proposals/?body=administration', count: 'administration', sub: true },
@@ -143,6 +178,15 @@ export const SIDEBAR: readonly SideGroup[] = [
 		],
 	},
 	{
+		label: 'Records',
+		items: [
+			{ label: 'All proposals', href: '/proposals/', count: 'proposals' },
+			{ label: 'Open now', href: '/proposals/?status=open', count: 'open', sub: true },
+			{ label: 'Legacy votes', href: '/proposals/?body=legacy', count: 'legacy', sub: true },
+			{ label: 'All agreements and policies', href: '/policies/', also: ['/agreements/'] },
+		],
+	},
+	{
 		label: 'Metagovernance',
 		header: '/metagovernance/',
 		items: [
@@ -151,16 +195,6 @@ export const SIDEBAR: readonly SideGroup[] = [
 			{ label: 'Record-keeping policies', href: '/policies/metagovernance/state/', sub: true },
 			{ label: 'Metagovernance policies', href: '/policies/metagovernance/', sub: true },
 			{ label: 'How to contribute', href: '/contributing/', sub: true },
-		],
-	},
-	{
-		label: 'Records',
-		items: [
-			{ label: 'All proposals', href: '/proposals/', count: 'proposals' },
-			{ label: 'Open now', href: '/proposals/?status=open', count: 'open', sub: true },
-			{ label: 'Legacy votes', href: '/proposals/?body=legacy', count: 'legacy', sub: true },
-			{ label: 'All agreements and policies', href: '/policies/', also: ['/agreements/'] },
-			{ label: 'All members', href: '/members/', count: 'members' },
 		],
 	},
 ];
@@ -195,7 +229,7 @@ export function currentItem(url: URL): SideItem | undefined {
 
 /** The sidebar group a page belongs to, for the phone section menu. */
 export function currentGroup(item: SideItem | undefined, fallback: string): SideGroup {
-	const header = HEADER_NAV.find((l) => l.label === fallback);
+	const header = HEADER_NAV.find((l) => l.label === fallback || l.children?.some((c) => c.section === fallback));
 	return (
 		SIDEBAR.find((g) => item && g.items.includes(item)) ??
 		SIDEBAR.find((g) => g.label === fallback) ??
@@ -215,9 +249,9 @@ export function itemByHref(href: string): SideItem | undefined {
  * that belong to it, fall under that body; other agreements and policies
  * under Policies; and any other page under the link whose path starts it.
  */
-export function currentHeader(url: URL, section?: string): NavLink | undefined {
+export function currentHeader(url: URL, section?: string): HeaderLink | undefined {
 	if (section) {
-		const link = HEADER_NAV.find((l) => l.label === section);
+		const link = HEADER_NAV.find((l) => l.label === section || l.children?.some((c) => c.section === section));
 		if (link) return link;
 	}
 	const item = currentItem(url);

@@ -80,8 +80,13 @@ const toc = [
 		</p>
 	</div>
 
-	<h2 id="changes" class="h3" style="margin-top: 2.5rem">Changing agreements and policies</h2>
-	<div class="prose" style="margin-top: 1rem">
+	<div class="bsecs" data-body="meta">
+	<section class="bsec" aria-labelledby="changes">
+		<div class="bsec__head">
+			<h2 id="changes" class="h3">Changing agreements and policies</h2>
+		</div>
+		<div class="bsec__body">
+	<div class="prose">
 		<p>
 			The <a href={doc('policies/metagovernance/amendment-policy.md')?.href}>Amendment Policy</a> sorts changes into major and minor ones.
 		</p>
@@ -110,8 +115,15 @@ const toc = [
 		</p>
 	</div>
 
-	<h2 id="setup" class="h3" style="margin-top: 2.5rem">On-chain setup</h2>
-	<p style="margin-top: .75rem; max-width: 62ch">
+		</div>
+	</section>
+
+	<section class="bsec" aria-labelledby="setup">
+		<div class="bsec__head">
+			<h2 id="setup" class="h3">On-chain setup</h2>
+		</div>
+		<div class="bsec__body">
+	<p style="max-width: 62ch">
 		SuperBenefit DAO runs on Aragon OSx on Ethereum mainnet, at <span class="mono">sb.dao.eth</span>
 		{dao && (
 			<>
@@ -204,8 +216,15 @@ const toc = [
 		)
 	}
 
-	<h2 id="repository" class="h3" style="margin-top: 2.5rem">The governance repository</h2>
-	<div class="prose" style="margin-top: 1rem">
+		</div>
+	</section>
+
+	<section class="bsec" aria-labelledby="repository">
+		<div class="bsec__head">
+			<h2 id="repository" class="h3">The governance repository</h2>
+		</div>
+		<div class="bsec__body">
+	<div class="prose">
 		<p>
 			The <a href="https://github.com/superbenefit/governance" rel="external noopener">governance repository</a> on GitHub is the record of SuperBenefit's agreements, policies and governance history. This site and the Governance API publish it. The <a href="/policies/metagovernance/state/repository-update-policy/">Repository Update Policy</a> sets out who can change what:
 		</p>
@@ -245,14 +264,21 @@ const toc = [
 		)
 	}
 
-	<h2 id="standards" class="h3" style="margin-top: 2.5rem">Standards</h2>
-	<h3 class="caps" style="margin-top: 1.25rem">Documents</h3>
+		</div>
+	</section>
+
+	<section class="bsec" aria-labelledby="standards">
+		<div class="bsec__head">
+			<h2 id="standards" class="h3">Standards</h2>
+		</div>
+		<div class="bsec__body">
+	<h3 class="caps">Documents</h3>
 	<div class="prose" style="margin-top: .75rem">
 		<p>
-			Every agreement, policy and guide in the repository starts with front matter giving its <code>title</code> and a one-line <code>description</code>, which this site uses for each page. The <a href="/contributing/">contributing guide</a> asks for documents written as connected paragraphs, with headings, lists and tables only where they really help the reader.
+			Every agreement, policy and guide in the repository starts with front matter giving its <code>title</code> and a one-line <code>description</code>, which this site uses for each page. The <a href="/contributing/">contributing guide</a> asks for plain, brief writing that says what the rule is, who it applies to and who decides, with headings and lists where they help.
 		</p>
 		<p>
-			File names are lowercase, with hyphens or underscores in place of spaces. Commit messages say what changed and why, and name the proposal or decision behind the change.
+			File names are lowercase, with hyphens in place of spaces. Commit messages say what changed and why, and name the proposal or decision behind the change.
 		</p>
 		<p>
 			Agreements live in <code>agreements/</code>, policies in <code>policies/</code> by area (metagovernance, operations and platforms), and proposal templates in <code>proposals/templates/</code>.
@@ -302,8 +328,15 @@ const toc = [
 		)
 	}
 
-	<h2 id="api" class="h3" style="margin-top: 2.5rem">Data and API</h2>
-	<p style="margin-top: .75rem; max-width: 62ch">
+		</div>
+	</section>
+
+	<section class="bsec" aria-labelledby="api">
+		<div class="bsec__head">
+			<h2 id="api" class="h3">Data and API</h2>
+		</div>
+		<div class="bsec__body">
+	<p style="max-width: 62ch">
 		This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data. Its <a href={DAO_URI}>daoURI document</a> links to everything else it publishes.
 	</p>
 	<div style="margin-top: 1.5rem">
@@ -320,5 +353,8 @@ const toc = [
 		<a class="btn btn--line" href={API_LINKS.docs}>
 			OpenAPI specification <Icon name="right" />
 		</a>
+	</div>
+		</div>
+	</section>
 	</div>
 </Docs>

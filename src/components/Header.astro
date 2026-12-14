@@ -1,7 +1,10 @@
 ---
 /**
  * The site header from the mockup kit: the SuperBenefit | Governance lockup,
- * the section links and Search. Under 1024px the links fold into a Menu
+ * the section links and Search. Members holds the three bodies and the
+ * directory: on wide screens they drop down under it on hover or keyboard
+ * focus (CSS only); in the phone menu they are indented rows under it.
+ * Under 1024px the links fold into a Menu
  * button that opens a full-screen sheet with a search box (the kit's
  * Menu-390 screen). The sheet is an HTML popover, so it works without
  * JavaScript.
@@ -25,7 +28,29 @@ const onSearch = Astro.url.pathname.startsWith('/search');
 			<a class="name" href="/">Governance</a>
 		</div>
 		<nav class="hd__nav" aria-label="Governance">
-			{HEADER_NAV.map((link) => <a href={link.href} aria-current={link === current ? 'page' : undefined}>{link.label}</a>)}
+			{HEADER_NAV.map((link) =>
+				link.children ? (
+					<div class="hd__group">
+						<a href={link.href} aria-current={link === current ? 'page' : undefined}>
+							{link.label}
+							<Icon name="down" />
+						</a>
+						<ul class="hd__sub on-ink">
+							{link.children.map((child) => (
+								<li>
+									<a href={child.href} aria-current={Astro.url.pathname === child.href ? 'page' : undefined}>
+										{child.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				) : (
+					<a href={link.href} aria-current={link === current ? 'page' : undefined}>
+						{link.label}
+					</a>
+				),
+			)}
 			<a class="search-link" href="/search/" aria-current={onSearch ? 'page' : undefined}><Icon name="search" />Search</a>
 		</nav>
 		<div class="hd__right">
@@ -56,12 +81,22 @@ const onSearch = Astro.url.pathname.startsWith('/search');
 			</form>
 			<ul>
 				{HEADER_NAV.map((link) => (
-					<li>
-						<a href={link.href} aria-current={link === current ? 'page' : undefined}>
-							{link.label}
-							<Icon name="right" />
-						</a>
-					</li>
+					<>
+						<li>
+							<a href={link.href} aria-current={link === current ? 'page' : undefined}>
+								{link.label}
+								<Icon name="right" />
+							</a>
+						</li>
+						{link.children?.map((child) => (
+							<li class="sub">
+								<a href={child.href} aria-current={Astro.url.pathname === child.href ? 'page' : undefined}>
+									{child.label}
+									<Icon name="right" />
+								</a>
+							</li>
+						))}
+					</>
 				))}
 			</ul>
 		</div>

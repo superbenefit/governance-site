@@ -285,6 +285,7 @@ dd > a.mono { overflow-wrap: anywhere; }
 .bsec__body .spec2:first-child { border-top: 0; padding-top: 0; }
 /* Tables inside a panel have less room than the full column: slimmer share bars and no padding after the last column. */
 .bsec__body .share { width: 4rem; margin-left: .4rem; }
+.bsec__body .body-delegates td:nth-child(3) { white-space: nowrap; }
 .bsec__body .tbl th:last-child, .bsec__body .tbl td:last-child { padding-right: 0; }
 @media (max-width: 559px) { .bsec__head, .bsec__body { padding-inline: 1rem; } }
 

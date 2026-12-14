@@ -147,7 +147,7 @@ body { background: var(--color-cream); }
 @media (min-width:1024px){ .grid2 { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); } }
 /* Home page agreements and rules: two equal columns with the same rows, stacked until both fit */
 @media (min-width:1024px){ .grid2--docs { grid-template-columns: minmax(0,1fr); } }
-@media (min-width:1280px){ .grid2--docs { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .grid2--docs .spec2--2 { grid-template-columns: 12rem minmax(0,1fr); } }
+@media (min-width:1280px){ .grid2--docs { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .grid2--docs .spec2--2 { grid-template-columns: 9rem minmax(0,1fr); } }
 .h2 { font-family: var(--font-serif); font-weight:700; font-size: var(--text-2xl); line-height:1.1; letter-spacing:-.01em; }
 .h3 { font-family: var(--font-serif); font-weight:700; font-size: var(--text-xl); line-height:1.15; }
 .sec__top { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }

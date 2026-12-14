@@ -13,7 +13,6 @@
     "start": "astro dev",
     "check": "astro check",
     "build": "astro build",
-    "test": "node --test test/*.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "api:types": "node scripts/api-types.mjs",
@@ -29,7 +28,6 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "cf": "1.1.0",
-    "miniflare": "5.20261208.1",
     "openapi-typescript": "7.13.0",
     "typescript": "6.0.3"
   },

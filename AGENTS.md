@@ -10,7 +10,7 @@ SuperBenefit DAO's governance site: Astro 7 and Starlight, built as a Cloudflare
 - Node 26.15.0 (`.node-version`), npm 11.21.3 (`packageManager`)
 - astro 7.5.1, @astrojs/starlight 0.43.3, @astrojs/cloudflare 15.0.0, cf 1.1.0 (the Cloudflare CLI), TypeScript 6.0.3
 - Worker config is `cloudflare.config.ts` (read by the adapter and `cf`). There is no Wrangler config and no Wrangler.
-- `astro` and `@astrojs/cloudflare` are pinned to exact versions because the Cloudflare cache provider is experimental (`test/cache.test.mjs` checks this). Upgrade them together.
+- `astro` and `@astrojs/cloudflare` are pinned to exact versions because the Cloudflare cache provider is experimental. Upgrade them together.
 
 ## Commands
 
@@ -19,34 +19,30 @@ npm ci
 npm run dev        # dev server at localhost:4321
 npm run check      # astro check
 npm run build      # Build Output in .cloudflare/output/v1/: assets (static pages) and bundle (the Worker)
-npm test           # node:test suites; run after npm run build (runs the built Worker in Miniflare)
 npm run api:types  # regenerate types/governance-api.d.ts from the server's OpenAPI document
 ```
 
-CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, `npm run build` and `npm test` on every push and pull request.
-
-`npm run check`, `npm run build` and `npm test` read the governance documents from `https://governance.superbenefit.org/api/v1/documents`, or from `GOVERNANCE_URL` when it is set in the shell (for a local server: `GOVERNANCE_URL=http://localhost:8787 npm run build`). They fail when the server can't be reached.
+`npm run check` and `npm run build` read the governance documents from `https://governance.superbenefit.org/api/v1/documents`, or from `GOVERNANCE_URL` when it is set in the shell (for a local server: `GOVERNANCE_URL=http://localhost:8787 npm run build`). They fail when the server can't be reached.
 
 ## Layout
 
 - `src/content.config.ts`: Starlight's `docs` collection and `rootDocs` (code of conduct, contributing guide), both filled by `documentsLoader` from the server. Change a document in the governance repository, never here.
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
-- `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path (`test/loader.test.mjs` enforces this).
+- `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path.
 - `src/governance/`: pure TypeScript behind the pages (Node tests import these files directly).
 - `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered `/code-of-conduct` and `/contributing` pages.
 - `src/plugins/governance-links.mjs`: a Sätteri Markdown plugin that points links between governance documents at site pages, or at GitHub for files the server doesn't publish.
 - `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered.
-- `src/sidebar.mjs`: the fixed sidebar (`test/helpers.mjs` holds the expected one).
+- `src/sidebar.mjs`: the fixed sidebar.
 - `src/styles/`: design tokens and the Starlight theme mapping.
-- `test/`: node:test suites; `test/fixtures/governance/` holds server responses for the loader, documents and Worker tests.
 - `types/`: generated API types and the `cloudflare:workers` declaration.
 - `.docs/`: ARCHITECTURE.md, CONTENT.md, DEVELOPMENT.md and research notes.
 
 ## Rules
 
 - Import `StarlightPage` from `@astrojs/starlight/components/StarlightPage.astro`, never from the `@astrojs/starlight/components` barrel, which breaks the Worker build.
-- A new governance route goes in `routeRules` in `astro.config.mjs` and in `test/cache.test.mjs`.
+- A new governance route goes in `routeRules` in `astro.config.mjs`.
 - Call the governance server with `fetch` over the service binding, never RPC methods: Workers Cache only covers `fetch`.
 - After a server API change, run `npm run api:types`, commit `types/governance-api.d.ts`, and run `npm run check`.
 

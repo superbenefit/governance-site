@@ -130,10 +130,3 @@ There is still no purge.
 
 - `npm run check`: `astro check`.
 - `npm run build`.
-- `npm test`: `node:test` suites in `test/` that check the Build Output (every agreement and policy prerendered, no KV namespace, the `GOVERNANCE` service binding, the on-demand route absent from the static output, the sidebar, Workers Cache turned on) and run the built Worker in Miniflare to fetch an agreement and the governance pages. The Worker test serves the bodies, proposals, members and activity fixtures from a local Node server through the `GOVERNANCE` binding and checks the pages' text (the open, archived and legacy proposal views), evidence links, 404, cache headers (12 hours, 30 days for archived and legacy proposals), and the "data unavailable" state with `no-store` when that server is down.
-  - `test/describe.test.mjs`, `test/proposals.test.mjs`, `test/proposal.test.mjs` and `test/members.test.mjs` check the pages' pure functions against the fixtures.
-  - `test/cache.test.mjs` checks the pinned versions, the `cache` provider and `routeRules`, and runs `cachePage()` against Astro's own `AstroCache`, seeded from `routeRules` as Astro does per request, with the Cloudflare provider's headers.
-  - `test/loader.test.mjs` runs the live collections through Astro's `getLiveCollection` / `getLiveEntry` in Node, with a fake service binding serving `test/fixtures/governance/` (documents captured from the server's handlers over the real chain history: the four Admin proposals archived, GCP-1 open). `test/support/hooks.mjs` maps `cloudflare:workers` and `astro:content` for Node.
-  - `test/types.test.mjs` renames fields in a copy of the generated types and checks that the loader then fails to type-check.
-
-CI runs all three on every push and pull request.

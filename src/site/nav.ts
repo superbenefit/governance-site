@@ -41,8 +41,9 @@ export const HEADER_NAV: readonly NavLink[] = [
  * governance repository. Each comes from the document itself:
  *
  * - Community: the community agreements, which govern "participation in the
- *   SuperBenefit community", and the code of conduct, for "all SuperBenefit
- *   participants".
+ *   SuperBenefit community", the code of conduct, for "all SuperBenefit
+ *   participants", and the Voting Policy, which is almost all the Community's
+ *   token voting rules (voting power, delegation, Community Governance Rules).
  * - DAO: the DAO agreements and the operational policies, which "govern
  *   SuperBenefit DAO".
  * - Administration: the General Circle Policy, and the platform
@@ -52,13 +53,14 @@ export const HEADER_NAV: readonly NavLink[] = [
  *   governance repository), the metagovernance index and the contributing
  *   guide.
  *
- * The proposal, voting and dispute policies and the proposal templates apply
+ * The proposal and dispute policies and the proposal templates apply
  * to every body and fall under Policies, as do the repository's own index
  * pages (agreements/index.md, policies/index.md).
  */
 export const DOC_OWNERS: readonly { prefix: string; section: string }[] = [
 	{ prefix: 'agreements/community/', section: 'Community' },
 	{ prefix: 'CODE_OF_CONDUCT.md', section: 'Community' },
+	{ prefix: 'policies/metagovernance/voting-policy.md', section: 'Community' },
 	{ prefix: 'agreements/dao/', section: 'DAO' },
 	{ prefix: 'policies/operations/', section: 'DAO' },
 	{ prefix: 'policies/metagovernance/general-circle-policy.md', section: 'Administration' },
@@ -108,6 +110,7 @@ export const SIDEBAR: readonly SideGroup[] = [
 			{ label: 'Proposals', href: '/proposals/?body=community', count: 'community', sub: true },
 			{ label: 'Community agreements', href: '/agreements/community/', sub: true },
 			{ label: 'Code of conduct', href: '/code-of-conduct/', sub: true },
+			{ label: 'Voting policy', href: '/policies/metagovernance/voting-policy/', sub: true },
 		],
 	},
 	{
@@ -136,7 +139,6 @@ export const SIDEBAR: readonly SideGroup[] = [
 		items: [
 			{ label: 'Proposal policy', href: '/policies/metagovernance/proposal-policy/' },
 			{ label: 'Proposal templates', href: '/policies/#templates', sub: true, also: ['/proposals/templates/'] },
-			{ label: 'Voting policy', href: '/policies/metagovernance/voting-policy/' },
 			{ label: 'Dispute policy', href: '/policies/metagovernance/dispute-policy/' },
 		],
 	},

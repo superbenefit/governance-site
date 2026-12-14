@@ -72,9 +72,8 @@ export function isFolderListing(link: Pick<DocLink, 'path'>): boolean {
 	return isIndex(link) && !link.path.startsWith('agreements/');
 }
 
-/** The proposal, voting and dispute policies: rules every body follows. */
-export const SHARED_RULES = [
-	'policies/metagovernance/proposal-policy.md',
-	'policies/metagovernance/voting-policy.md',
-	'policies/metagovernance/dispute-policy.md',
-] as const;
+/** The proposal and dispute policies: rules every body follows. */
+export const SHARED_RULES = ['policies/metagovernance/proposal-policy.md', 'policies/metagovernance/dispute-policy.md'] as const;
+
+/** The Voting Policy: almost all of it is the SuperBenefit Community's token voting rules, so it sits with the Community. */
+export const VOTING_POLICY = 'policies/metagovernance/voting-policy.md';

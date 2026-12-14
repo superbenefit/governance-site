@@ -15,10 +15,10 @@ import DataUnavailable from '../components/DataUnavailable.astro';
 import { getCollection, getLiveCollection } from 'astro:content';
 import { cachePage } from '../cache.ts';
 import { membershipsIn } from '../governance/describe.ts';
-import { decidesLine, orderBodies, siteBody, siteBodyPath } from '../site/bodies.ts';
-import { newestFirst } from '../site/proposals.ts';
+import { decidesLine, orderBodies, siteBody, siteBodyPath, SITE_BODIES } from '../site/bodies.ts';
+import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
-import { docLinks, SHARED_RULES } from '../site/docs.ts';
+import { docLinks, SHARED_RULES, VOTING_POLICY } from '../site/docs.ts';
 import { API_LINKS } from '../loaders/governance.ts';
 
 export const prerender = false;
@@ -35,13 +35,21 @@ const bodyList = bodies.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
 const featured = bodyList ? orderBodies(bodyList).filter((b) => siteBody(b).featured) : undefined;
 const proposalList = proposals.entries?.map((e) => e.data);
-const recent = proposalList ? newestFirst(proposalList).slice(0, 3) : undefined;
+// Admin is reference only, so its proposals stay off the home page; the proposals index lists them.
+const notFeatured = new Set(SITE_BODIES.filter((b) => !b.featured).map((b) => b.key));
+const recent =
+	proposalList && bodyList
+		? newestFirst(proposalList)
+				.filter((p) => !notFeatured.has(bodyKeyOf(p, bodyList)))
+				.slice(0, 3)
+		: undefined;
 const openCount = proposalList?.filter((p) => statusOf(p, now).group === 'open').length ?? 0;
 
 const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
 const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
 // The documents every member is bound by, and the rules every body follows.
 const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
+const COMMUNITY_POLICIES = pick([VOTING_POLICY]);
 const RULES = pick(SHARED_RULES);
 // The kit's home page names these four endpoints; Metagovernance lists them all.
 const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/openapi.json']
@@ -122,7 +130,7 @@ const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/open
 				<p class="lede intro">
 					Agreements set out how members work together. Policies set out how decisions are made and how work gets done. Policies are drafts until they are ratified.
 				</p>
-				<div class="grid2">
+				<div class="grid2 grid2--docs">
 					<div>
 						<h3 class="h3" style="margin-bottom: 1rem">Agreements</h3>
 						{AGREEMENTS.map((d) => (
@@ -133,13 +141,25 @@ const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/open
 						))}
 					</div>
 					<div>
-						<h3 class="h3" style="margin-bottom: 1rem">Rules for every body</h3>
-						{RULES.map((d) => (
-							<div class="spec2 spec2--2">
-								<a class="doclink" href={d.href}>{d.title}</a>
-								<p>{d.description}</p>
-							</div>
-						))}
+						<h3 class="h3" style="margin-bottom: 1rem">Policies</h3>
+						<h4 class="caps" style="margin-bottom: .5rem">SuperBenefit Community</h4>
+						<div>
+							{COMMUNITY_POLICIES.map((d) => (
+								<div class="spec2 spec2--2">
+									<a class="doclink" href={d.href}>{d.title}</a>
+									<p>{d.description}</p>
+								</div>
+							))}
+						</div>
+						<h4 class="caps" style="margin: 1.5rem 0 .5rem">Rules for every body</h4>
+						<div>
+							{RULES.map((d) => (
+								<div class="spec2 spec2--2">
+									<a class="doclink" href={d.href}>{d.title}</a>
+									<p>{d.description}</p>
+								</div>
+							))}
+						</div>
 					</div>
 				</div>
 				<div class="sec__top" style="margin-top: 4rem">

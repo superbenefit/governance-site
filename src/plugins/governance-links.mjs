@@ -7,9 +7,11 @@
  * relative link to a `.md` file in a governance document, this plugin looks
  * the target up among the documents the build read from the governance server
  * (ignoring letter case, as GitHub's links tolerate it) and points the link at
- * the page the site publishes for it. A target the server doesn't publish
- * links to the file in the governance repository on GitHub instead. A link
- * that leaves the repository is left as it is.
+ * the page the site publishes for it. A relative link to a folder
+ * (`agreements/`) points at the page of that folder's index.md, or for
+ * `proposals/` at the site's list of proposals. A target the server doesn't
+ * publish links to the file or folder in the governance repository on GitHub
+ * instead. A link that leaves the repository is left as it is.
  *
  * The published paths come from src/loaders/governance.ts, which leaves them
  * under `Symbol.for('superbenefit.governance.documentPaths')` before it renders
@@ -23,6 +25,15 @@ import { slug } from 'github-slugger';
 
 const docsRoot = fileURLToPath(new URL('../content/docs/', import.meta.url));
 const githubBase = 'https://github.com/superbenefit/governance/blob/main/';
+const githubTree = 'https://github.com/superbenefit/governance/tree/main/';
+
+/**
+ * Folders of the repository that the site shows as its own pages.
+ * @type {Record<string, string>}
+ */
+const sitePages = {
+	'proposals/': '/proposals/',
+};
 const DOCUMENT_PATHS = Symbol.for('superbenefit.governance.documentPaths');
 
 /**
@@ -68,6 +79,16 @@ export function urlForGovernanceFile(path) {
  * @param {string} url
  */
 export function rewriteGovernanceLink(source, url) {
+	const folder = url.match(/^([^:#?/][^:#?]*\/)(#.*)?$/);
+	if (folder) {
+		const dir = posix.normalize(posix.join(posix.dirname(source), decodeURI(folder[1])));
+		if (dir.startsWith('..')) return undefined;
+		const hash = folder[2] ?? '';
+		if (dir === './') return '/' + hash;
+		if (sitePages[dir]) return sitePages[dir] + hash;
+		const index = findDocument(`${dir}index.md`);
+		return index ? urlForGovernanceFile(index) + hash : githubTree + encodeURI(dir) + hash;
+	}
 	const match = url.match(/^([^:#?]+\.md)(#.*)?$/i);
 	if (!match || match[1].startsWith('/')) return undefined;
 	const target = posix.normalize(posix.join(posix.dirname(source), decodeURI(match[1])));

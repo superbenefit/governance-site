@@ -1,0 +1,31 @@
+---
+/**
+ * /community/: the SuperBenefit Community, SuperBenefit's community
+ * governance body (BodyPage).
+ *
+ * Sources for "What it decides": CONTRIBUTING.md ("Community Governance ...
+ * addresses matters affecting the broader ecosystem, cultural standards, and
+ * shared values"; "Operational Governance ... addresses resource allocation,
+ * project coordination, and organizational structure") and the Voting Policy
+ * ("At present, Community Governance proposals can only change the DAO's
+ * metadata").
+ */
+import BodyPage from '../../components/BodyPage.astro';
+import { cachePage } from '../../cache.ts';
+import { loadBodyPageData } from '../../site/body-data.ts';
+
+export const prerender = false;
+
+const live = await loadBodyPageData();
+cachePage(Astro.cache, live);
+---
+
+<BodyPage live={live} bodyKey="community" kicker="Community governance" description="The SuperBenefit Community decides on SuperBenefit's shared values, culture and wider ecosystem. SPRB holders vote, directly or through a delegate.">
+	<Fragment slot="decides">
+		<p>
+			The SuperBenefit Community includes everyone in the SuperBenefit community. It decides on matters that affect the wider ecosystem, SuperBenefit's cultural standards and its shared values, and it shapes the <a href="/agreements/community/">community agreements</a>.
+		</p>
+		<p>Decisions about resources, projects and organizational structure are made by <a href="/dao/">SuperBenefit DAO</a>.</p>
+		<p>At present, its on-chain proposals can only change SuperBenefit DAO's on-chain metadata, such as its name and description.</p>
+	</Fragment>
+</BodyPage>

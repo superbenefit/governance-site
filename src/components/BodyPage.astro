@@ -1,0 +1,296 @@
+---
+/**
+ * A governing body's page (/community/, /dao/, /administration/): the kit's
+ * Gov-Body screen, holding everything a reader needs about that body in one
+ * place: what it decides, how a vote works, its proposals, who takes part
+ * (delegates for token voting, signers for a multisig), and the agreements
+ * and policies that belong to it. How the body is set up on-chain, and how
+ * governance itself changes, are on /metagovernance/.
+ *
+ * Rendered on request, so counts, members and proposals are live.
+ */
+import Docs from '../layouts/Docs.astro';
+import Icon from './Icon.astro';
+import Callout from './Callout.astro';
+import ProposalCard from './ProposalCard.astro';
+import DataUnavailable from './DataUnavailable.astro';
+import { getCollection } from 'astro:content';
+import type { BodyPageData } from '../site/body-data.ts';
+import { membershipsIn } from '../governance/describe.ts';
+import { addressOf, etherscanAddress, memberPath, shortAddress } from '../governance/links.ts';
+import { findBody, siteBodyByKey, VOTING_TOKEN } from '../site/bodies.ts';
+import { delegateRows, voteRows } from '../site/body-page.ts';
+import { sideCounts } from '../site/counts.ts';
+import { docLinks, isFolderListing, SHARED_RULES } from '../site/docs.ts';
+import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
+import { statusOf } from '../site/status.ts';
+
+interface Props {
+	/** The site key: community, dao or administration. */
+	bodyKey: 'community' | 'dao' | 'administration';
+	/** The kicker above the title: the kind of governance the body does. */
+	kicker: string;
+	/** One-sentence page description, short enough for Open Graph. */
+	description: string;
+	/**
+	 * The live collections, loaded by the page itself so that the page can
+	 * set its caching before the response headers go out (`Astro.cache` set
+	 * in a component comes too late).
+	 */
+	live: BodyPageData;
+}
+const { bodyKey, kicker, description } = Astro.props;
+const site = siteBodyByKey(bodyKey)!;
+
+const [bodies, proposals, members] = Astro.props.live;
+const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+
+const now = Math.floor(Date.now() / 1000);
+const bodyList = bodies.entries?.map((e) => e.data) ?? [];
+const memberList = members.entries?.map((e) => e.data);
+const proposalList = proposals.entries?.map((e) => e.data);
+const counts = sideCounts(proposalList, memberList, now, bodyList);
+const body = findBody(bodyKey, bodyList);
+const memberships = body && memberList ? membershipsIn(body, memberList) : undefined;
+const tokenVoting = body?.kind === 'tokenVoting';
+const delegates = body && memberList && tokenVoting ? delegateRows(body, memberList) : [];
+const signers = !tokenVoting ? memberships : undefined;
+const holders = tokenVoting ? memberships?.length : undefined;
+const signerCount = !tokenVoting ? memberships?.length : undefined;
+const own = body && proposalList ? newestFirst(proposalList.filter((p) => bodyKeyOf(p, bodyList) === bodyKey)) : undefined;
+const open = own?.filter((p) => statusOf(p, now).group === 'open') ?? [];
+const shown = own ? [...open, ...own.filter((p) => !open.includes(p))].slice(0, Math.max(3, open.length)) : undefined;
+const sectionDocs = docs.filter((d) => d.section === site.section);
+// A folder's index page is left out when the folder's own documents are listed.
+const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
+const ownDocs = sectionDocs.filter((d) => !isFolderListing(d) || !sectionDocs.some((o) => o !== d && folderOf(o.path) === folderOf(d.path)));
+const sharedDocs = SHARED_RULES.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
+const DELEGATES_SHOWN = 10;
+const KIND_NAMES: Record<string, string> = { tokenVoting: 'Aragon token voting', multisig: 'Aragon multisig', admin: 'Aragon admin' };
+// The voting token is the helper the DAO may mint: the plugin's other helper is its proposal condition.
+const token = tokenVoting ? body?.permissions.find((p) => p.permission === 'MINT_PERMISSION' && body.helpers.includes(p.where))?.where : undefined;
+
+const toc = [
+	{ slug: 'decides', text: 'What it decides' },
+	{ slug: 'vote', text: 'How a vote works' },
+	{ slug: 'proposals', text: 'Proposals' },
+	{ slug: 'people', text: tokenVoting ? 'Delegates' : 'Signers' },
+	{ slug: 'documents', text: 'Agreements and policies' },
+	{ slug: 'tech', text: 'Technical details' },
+];
+---
+
+<Docs title={site.name} description={description} section={site.section} counts={counts} toc={toc}>
+	<div class="dhead" data-body={bodyKey}>
+		<p class="caps">{kicker}</p>
+		<h1 class="display">{site.name}</h1>
+		<p class="lede">{site.purpose}</p>
+	</div>
+	{
+		!body ? (
+			<DataUnavailable />
+		) : (
+			<>
+
+				<h2 id="decides" class="h3" style="margin-top: 2.5rem">What it decides</h2>
+				<div class="prose" style="margin-top: 1rem">
+					<slot name="decides" />
+				</div>
+
+				<h2 id="vote" class="h3" style="margin-top: 2.5rem">How a vote works</h2>
+				<dl class="ledger">
+					{voteRows(body, signerCount).map((row) => (
+						<div>
+							<dt class="caps">{row.label}</dt>
+							<dd>{row.value}</dd>
+						</div>
+					))}
+				</dl>
+				<p style="margin-top: 1rem">
+					<a class="doclink" href="/policies/metagovernance/voting-policy/">Read the voting policy</a>
+				</p>
+
+				<div class="sec__top" style="margin-top: 2.5rem">
+					<h2 id="proposals" class="h3">Proposals</h2>
+					{own && own.length > 0 && (
+						<a class="more" href={`/proposals/?body=${bodyKey}`}>
+							{own.length === 1 ? 'In the proposals list' : `All ${own.length} proposals`} <Icon name="right" />
+						</a>
+					)}
+				</div>
+				{!shown ? (
+					<DataUnavailable />
+				) : shown.length === 0 ? (
+					<Callout style="margin-top: 1rem">
+						<p>
+							{site.name} has no proposals yet. New proposals will be listed here and on the <a href="/proposals/">Proposals</a> page.
+						</p>
+					</Callout>
+				) : (
+					<div class="plist" style="margin-top: 1rem">
+						{shown.map((p) => (
+							<ProposalCard proposal={p} bodies={bodyList} now={now} />
+						))}
+					</div>
+				)}
+
+				<h2 id="people" class="h3" style="margin-top: 2.5rem">{tokenVoting ? 'Delegates' : 'Signers'}</h2>
+				{!memberships ? (
+					<DataUnavailable />
+				) : tokenVoting ? (
+					<>
+						<p style="margin-top: .75rem; max-width: 62ch">
+							Each holder votes with their own tokens unless they delegate them to someone else.{' '}
+							<a class="doclink" href="/policies/metagovernance/voting-policy/#delegation">How delegation works</a>
+						</p>
+						{delegates.length === 0 ? (
+							<p style="margin-top: 1rem" class="muted">No one has delegated voting power yet.</p>
+						) : (
+							<div style="margin-top: 1.5rem">
+								<div class="tbl-wrap">
+									<table class="tbl body-delegates">
+										<thead>
+											<tr>
+												<th scope="col" style="width: 28%">Delegate</th>
+												<th scope="col" class="num" style="width: 20%">Voting power</th>
+												<th scope="col" style="width: 30%">Share</th>
+												<th scope="col" style="width: 22%">Delegated by</th>
+											</tr>
+										</thead>
+										<tbody>
+											{delegates.slice(0, DELEGATES_SHOWN).map((d) => (
+												<tr>
+													<td>
+														<a class={d.member.ensName ? undefined : 'mono'} href={memberPath(d.member.address)}>
+															{d.member.ensName ?? shortAddress(d.member.address)}
+														</a>
+													</td>
+													<td class="num">{d.power}</td>
+													<td>
+														<span class="share" aria-hidden="true">
+															<span style={`width: ${d.bar}%`}></span>
+														</span>{' '}
+														{d.share}
+													</td>
+													<td>{d.delegatedBy}</td>
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
+							</div>
+						)}
+						{delegates.length > 0 && (
+							<div class="row-gap" style="margin-top: 1.25rem">
+								<a class="btn btn--line" href={`/members/?body=${bodyKey}`}>
+									{delegates.length > DELEGATES_SHOWN ? `All ${delegates.length} delegates` : 'All members'} <Icon name="right" />
+								</a>
+								{delegates.length > DELEGATES_SHOWN && (
+									<span class="muted">
+										Showing {DELEGATES_SHOWN} of {delegates.length}
+									</span>
+								)}
+							</div>
+						)}
+					</>
+				) : signers && signers.length === 0 ? (
+					<p style="margin-top: 1rem" class="muted">This body has no signers.</p>
+				) : (
+					<div style="margin-top: 1.5rem">
+						<div class="tbl-wrap">
+							<table class="tbl body-signers" style="min-width: 0">
+								<thead>
+									<tr>
+										<th scope="col" style="width: 50%">Signer</th>
+										<th scope="col">Address record</th>
+									</tr>
+								</thead>
+								<tbody>
+									{signers?.map(({ member }) => (
+										<tr>
+											<td>
+												<a class={member.ensName ? undefined : 'mono'} href={memberPath(member.address)}>
+													{member.ensName ?? shortAddress(member.address)}
+												</a>
+											</td>
+											<td>
+												<a href={etherscanAddress(member.address)} rel="external noopener" aria-label={`${member.ensName ?? shortAddress(member.address)} on Etherscan`}>
+													View on Etherscan
+												</a>
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				)}
+
+				<h2 id="documents" class="h3" style="margin-top: 2.5rem">Agreements and policies</h2>
+				{ownDocs.length > 0 && (
+					<div style="margin-top: 1rem">
+						{ownDocs.map((d) => (
+							<div class="spec2 spec2--2">
+								<a class="doclink" href={d.href}>
+									{d.title}
+								</a>
+								<p>{d.description}</p>
+							</div>
+						))}
+					</div>
+				)}
+				{sharedDocs.length > 0 && (
+					<>
+						<h3 class="caps" style="margin-top: 2rem">Rules for every body</h3>
+						<div style="margin-top: .5rem">
+							{sharedDocs.map((d) => (
+								<div class="spec2 spec2--2">
+									<a class="doclink" href={d.href}>
+										{d.title}
+									</a>
+									<p>{d.description}</p>
+								</div>
+							))}
+						</div>
+					</>
+				)}
+				<h2 id="tech" class="h3" style="margin-top: 2.5rem">Technical details</h2>
+				<dl class="ledger" style="margin-top: 1rem">
+					<div>
+						<dt class="caps">Contract</dt>
+						<dd>
+							{KIND_NAMES[body.kind] ?? 'Aragon plugin'}
+							{body.build && `, version ${body.build}`},{' '}
+							<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
+								{shortAddress(addressOf(body.id))}
+							</a>
+						</dd>
+					</div>
+					{token && (
+						<div>
+							<dt class="caps">Token</dt>
+							<dd>
+								{VOTING_TOKEN}
+								{holders !== undefined && `, held by ${holders} addresses`},{' '}
+								<a class="mono" href={etherscanAddress(token)} rel="external noopener">
+									{shortAddress(addressOf(token))}
+								</a>
+							</dd>
+						</div>
+					)}
+					{body.slug && (
+						<div>
+							<dt class="caps">Proposal numbers</dt>
+							<dd>
+								{body.slug}-1, {body.slug}-2 and so on
+							</dd>
+						</div>
+					)}
+				</dl>
+				<p style="margin-top: 1rem">
+					<a class="doclink" href="/metagovernance/#setup">How the bodies are set up on-chain</a>
+				</p>
+			</>
+		)
+	}
+</Docs>

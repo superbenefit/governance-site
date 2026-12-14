@@ -1,0 +1,69 @@
+---
+/**
+ * The site header from the mockup kit: the SuperBenefit | Governance lockup,
+ * the section links and Search. Under 1024px the links fold into a Menu
+ * button that opens a full-screen sheet with a search box (the kit's
+ * Menu-390 screen). The sheet is an HTML popover, so it works without
+ * JavaScript.
+ */
+import Icon from './Icon.astro';
+import { HEADER_NAV, currentHeader } from '../site/nav.ts';
+
+interface Props {
+	/** The header label of the page's section, when the page knows it (a document's body). */
+	section?: string;
+}
+const current = currentHeader(Astro.url, Astro.props.section);
+const onSearch = Astro.url.pathname.startsWith('/search');
+---
+
+<header class="hd on-ink">
+	<div class="wrap hd__bar">
+		<div class="lock">
+			<a class="hd__brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="36" height="36" /><span>SuperBenefit</span></a>
+			<span class="sep" aria-hidden="true"></span>
+			<a class="name" href="/">Governance</a>
+		</div>
+		<nav class="hd__nav" aria-label="Governance">
+			{HEADER_NAV.map((link) => <a href={link.href} aria-current={link === current ? 'page' : undefined}>{link.label}</a>)}
+			<a class="search-link" href="/search/" aria-current={onSearch ? 'page' : undefined}><Icon name="search" />Search</a>
+		</nav>
+		<div class="hd__right">
+			<button class="hd__menu" type="button" popovertarget="menu"><Icon name="menu" /> Menu</button>
+		</div>
+	</div>
+	<div class="stripe"></div>
+</header>
+<div id="menu" class="menu on-ink" popover>
+	<div class="wrap hd__bar">
+		<div class="lock">
+			<a class="hd__brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="36" height="36" /><span>SuperBenefit</span></a>
+			<span class="sep" aria-hidden="true"></span>
+			<a class="name" href="/">Governance</a>
+		</div>
+		<div class="hd__right">
+			<button class="hd__menu" type="button" popovertarget="menu" popovertargetaction="hide"><Icon name="close" /> Close</button>
+		</div>
+	</div>
+	<div class="stripe"></div>
+	<nav class="sheet-menu on-ink" aria-label="Governance">
+		<div class="wrap">
+			<form action="/search/" method="get" role="search">
+				<label class="search">
+					<Icon name="search" />
+					<input name="q" type="search" placeholder="Search governance" aria-label="Search governance" />
+				</label>
+			</form>
+			<ul>
+				{HEADER_NAV.map((link) => (
+					<li>
+						<a href={link.href} aria-current={link === current ? 'page' : undefined}>
+							{link.label}
+							<Icon name="right" />
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
+	</nav>
+</div>

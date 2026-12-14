@@ -1,0 +1,31 @@
+---
+/**
+ * /dao/: SuperBenefit DAO, SuperBenefit's operational governance body
+ * (BodyPage).
+ *
+ * Sources for "What it decides": CONTRIBUTING.md ("Operational Governance
+ * includes SuperBenefit DAO contributors who take on formal roles and
+ * addresses resource allocation, project coordination, and organizational
+ * structure") and agreements/dao/index.md (the Operating Agreement
+ * "establishes SuperBenefit DAO as a Marshall Islands non-profit DAO LLC").
+ */
+import BodyPage from '../../components/BodyPage.astro';
+import { cachePage } from '../../cache.ts';
+import { loadBodyPageData } from '../../site/body-data.ts';
+
+export const prerender = false;
+
+const live = await loadBodyPageData();
+cachePage(Astro.cache, live);
+---
+
+<BodyPage live={live} bodyKey="dao" kicker="Operational governance" description="SuperBenefit DAO makes SuperBenefit's operational decisions about resources, projects and organizational structure.">
+	<Fragment slot="decides">
+		<p>
+			SuperBenefit DAO is SuperBenefit's operational governance body. It is made up of contributors who take on formal roles, and it decides on resources, project coordination and organizational structure.
+		</p>
+		<p>
+			Its <a href="/agreements/dao/operating-agreement/">Operating Agreement</a> establishes SuperBenefit DAO as a Marshall Islands non-profit DAO LLC. Decisions about SuperBenefit's shared values and culture are made by the <a href="/community/">SuperBenefit Community</a>.
+		</p>
+	</Fragment>
+</BodyPage>

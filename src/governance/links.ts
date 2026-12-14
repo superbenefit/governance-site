@@ -93,9 +93,22 @@ export function accountLink(id: string, members: ReadonlySet<string> | undefined
 		: { href: etherscanAddress(id), external: true };
 }
 
-/** The site's page of a body (`/governance/[body]`), by its entry id. */
+/**
+ * The site's page of a body, by its server key (its slug lowercased, or its
+ * address while it has none) or its plugin address. The site's names and pages for each body are in
+ * src/site/bodies.ts; this short copy keeps this module free of imports.
+ */
+const BODY_PAGES: Record<string, string> = {
+	sbp: '/community/',
+	'0x59e266d8d2715773ec640dd7b1edac507929efd8': '/community/',
+	'0xebfe24114b17c662181447ae7176063c09148bf7': '/dao/',
+	gcp: '/administration/',
+	'0x05e781bda6365d97bf80bf053e39d9490d1e6020': '/administration/',
+	admin: '/administration/#admin',
+	'0x2333d0ffd18b4672418b2649753cf04c11e7c6d2': '/administration/#admin',
+};
 export function bodyPath(key: string): string {
-	return `/governance/${encodeURIComponent(key)}/`;
+	return BODY_PAGES[key.toLowerCase()] ?? '/';
 }
 
 /** The site's page of a proposal (`/proposals/[slug]`), by its slug (`GCP-1`, `1-L`). */

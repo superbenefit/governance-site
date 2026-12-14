@@ -1,8 +1,6 @@
 # SuperBenefit Governance Site
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
-
-The official documentation website for SuperBenefit DAO's governance framework, built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build/).
+The records of SuperBenefit's norms and governance activities: its governing bodies, proposals, members, agreements and policies. Built with [Astro](https://astro.build).
 
 **Live Site:** [governance.superbenefit.org](https://governance.superbenefit.org)
 
@@ -59,7 +57,6 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 ## Technology Stack
 
 - **[Astro 7](https://astro.build)** - Static output, with on-demand routes where needed
-- **[Starlight](https://starlight.astro.build/)** - Documentation theme and page layout
 - **[@astrojs/cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)** - Builds the site as a Cloudflare Worker
 - **TypeScript** - Type-safe development
 
@@ -67,8 +64,8 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 
 - **Single Source of Truth** - Governance content lives in separate [governance repository](https://github.com/superbenefit/governance)
 - **Static by default** - Agreements and policies are prerendered from the governance server's documents API, and the site rebuilds when they change
-- **On demand where needed** - Governance routes render in the Worker inside Starlight's layout
-- **Fixed navigation** - Governance, Proposals, Members, Agreements, Policies
+- **On demand where needed** - The overview, the body pages, Metagovernance, proposals, members and search render in the Worker
+- **Organised by body** - Community, DAO and Administration each have one page with everything about that body; Metagovernance covers how governance itself works and changes
 - **Governance data** - Bodies, proposals and members are read through Astro live collections from the governance server, which collects them every 12 hours; pages are cached for 12 hours, archived and legacy proposals for 30 days
 - **No JavaScript needed** - Every page's content is in its HTML
 
@@ -80,12 +77,13 @@ See [Architecture Guide](.docs/ARCHITECTURE.md) for detailed information.
 governance-site/
 ├── .docs/                    # Technical documentation
 ├── src/
-│   ├── components/           # DataUnavailable, EvidenceLinks
+│   ├── components/           # The design's components, BodyPage, DocPage
+│   ├── layouts/              # Base and Docs
 │   ├── governance/           # Pure functions behind the governance pages
 │   ├── loaders/governance.ts # The live and documents loaders: the only code that knows the server
-│   ├── pages/                # On-demand routes: governance/, proposals/, members/
-│   ├── styles/               # Design tokens and Starlight theme mapping
-│   ├── sidebar.mjs           # The fixed sidebar
+│   ├── pages/                # Overview, body pages, metagovernance, proposals, members, search, policies, documents
+│   ├── site/                 # Page structure: navigation, body names, filters, statuses
+│   ├── styles/               # relaunch.css (design) and governance.css
 │   ├── cache.ts              # Route caching for governance pages
 │   ├── content.config.ts     # The docs and rootDocs collections
 │   └── live.config.ts        # Live collections: bodies, proposals, members, activities
@@ -104,7 +102,6 @@ governance-site/
 - **SuperBenefit Website:** [superbenefit.org](https://superbenefit.org)
 - **Discord:** [discord.gg/DMezXT7UAt](https://discord.gg/DMezXT7UAt)
 - **Astro Docs:** [docs.astro.build](https://docs.astro.build)
-- **Starlight Docs:** [starlight.astro.build](https://starlight.astro.build/)
 
 ## License
 

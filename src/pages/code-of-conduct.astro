@@ -1,16 +1,13 @@
 ---
 /**
- * /code-of-conduct: the code of conduct from the governance repository, prerendered from the
- * `rootDocs` collection (src/content.config.ts).
+ * /code-of-conduct/: the governance repository's code of-conduct document, from the `rootDocs`
+ * collection (src/content.config.ts), in the policy layout. Prerendered.
  */
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
+import DocPage from '../components/DocPage.astro';
 
 const entry = await getEntry('rootDocs', 'code-of-conduct');
 if (!entry) throw new Error('code-of-conduct: entry missing from the governance documents');
-const { Content, headings } = await render(entry);
 ---
 
-<StarlightPage frontmatter={{ title: entry.data.title, description: entry.data.description }} headings={headings}>
-	<Content />
-</StarlightPage>
+<DocPage entry={entry} />

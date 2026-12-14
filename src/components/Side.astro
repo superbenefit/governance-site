@@ -1,0 +1,30 @@
+---
+/** The kit's sidebar: every section's pages, the current one marked, with live counts. */
+import { SIDEBAR, type SideCounts, type SideItem } from '../site/nav.ts';
+
+interface Props {
+	current?: SideItem;
+	counts?: SideCounts;
+}
+const { current, counts = {} } = Astro.props;
+---
+
+<nav class="side" aria-label="Governance site">
+	{
+		SIDEBAR.map((group) => (
+			<>
+				<h2 class="caps">{group.label}</h2>
+				<ul>
+					{group.items.map((item) => (
+						<li class={item.sub ? 'sub' : undefined}>
+							<a href={item.href} aria-current={item === current ? 'page' : undefined}>
+								{item.label}
+								{item.count && counts[item.count] !== undefined && <span class="count">{counts[item.count]}</span>}
+							</a>
+						</li>
+					))}
+				</ul>
+			</>
+		))
+	}
+</nav>

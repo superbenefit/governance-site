@@ -1,16 +1,17 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-import starlight from '@astrojs/starlight';
 import cloudflare from '@astrojs/cloudflare';
 import { cacheCloudflare } from '@astrojs/cloudflare/cache';
-import { sidebar } from './src/sidebar.mjs';
 import { legacyRedirects } from './src/legacy-redirects.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { governanceLinks } from './src/plugins/governance-links.mjs';
 
-// Static output (Astro's default): agreements and policies are prerendered,
-// and routes that set `export const prerender = false` render on request in
-// the Worker built by the Cloudflare adapter.
+// Static output (Astro's default): agreements, policies, the Policies index
+// and the 404 page are prerendered, and routes that set
+// `export const prerender = false` render on request in the Worker built by
+// the Cloudflare adapter. The site is plain Astro: the layouts, header,
+// sidebar and styles follow the relaunch mockup kit (src/layouts,
+// src/components, src/styles).
 export default defineConfig({
 	site: 'https://governance.superbenefit.org',
 	// The site has no images to transform, so no Cloudflare Images binding.
@@ -28,43 +29,24 @@ export default defineConfig({
 	// 12. Archived and legacy proposal pages raise it to 30 days, and errors
 	// are not cached, through cachePage() in src/cache.ts.
 	routeRules: {
-		'/governance': { maxAge: 43200 },
-		'/governance/[body]': { maxAge: 43200 },
+		'/': { maxAge: 43200 },
+		'/community': { maxAge: 43200 },
+		'/dao': { maxAge: 43200 },
+		'/administration': { maxAge: 43200 },
+		'/metagovernance': { maxAge: 43200 },
 		'/proposals': { maxAge: 43200 },
 		'/proposals/[slug]': { maxAge: 43200 },
 		'/members': { maxAge: 43200 },
 		'/members/[address]': { maxAge: 43200 },
 	},
-	// The old site's proposal URLs (src/legacy-redirects.mjs).
+	// The old site's proposal URLs, and the governing bodies' old pages
+	// (src/legacy-redirects.mjs).
 	redirects: legacyRedirects,
 	// Links between governance documents point at site pages
 	// (src/plugins/governance-links.mjs). Sätteri is Astro's default Markdown
-	// processor; Starlight adds its own plugins to it.
+	// processor.
 	markdown: { processor: satteri({ mdastPlugins: [governanceLinks] }) },
-	integrations: [
-		starlight({
-			title: 'SuperBenefit Governance',
-			description:
-				'Governance documentation for SuperBenefit DAO: agreements, policies, proposals and members.',
-			social: [
-				{
-					icon: 'github',
-					label: 'GitHub',
-					href: 'https://github.com/superbenefit/governance',
-				},
-			],
-			tableOfContents: {
-				minHeadingLevel: 2,
-				maxHeadingLevel: 4,
-			},
-			sidebar,
-			customCss: ['./src/styles/tokens.css', './src/styles/custom.css'],
-			components: {
-				Head: './src/components/Head.astro',
-			},
-		}),
-	],
-	// The relaunch's fonts, as in sb-website's astro.config.mjs. tokens.css reads
+	// The relaunch's fonts, as in sb-website's astro.config.mjs. relaunch.css reads
 	// --font-playfair (headings) and --font-inter (body text).
 	fonts: [
 		{ provider: fontProviders.google(), name: 'Playfair Display', cssVariable: '--font-playfair', weights: ['400 900'], styles: ['normal', 'italic'], display: 'swap', fallbacks: ['Georgia', 'Times New Roman', 'serif'] },

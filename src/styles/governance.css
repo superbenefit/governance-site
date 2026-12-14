@@ -286,7 +286,10 @@ dd > a.mono { overflow-wrap: anywhere; }
 /* Tables inside a panel have less room than the full column: slimmer share bars and no padding after the last column. */
 .bsec__body .share { width: 4rem; margin-left: .4rem; }
 .bsec__body .body-delegates td:nth-child(3) { white-space: nowrap; }
-.bsec__body .tbl th:last-child, .bsec__body .tbl td:last-child { padding-right: 0; }
+.bsec__body { container-type: inline-size; }
+.bsec__body .tbl th, .bsec__body .tbl td { padding-right: 0; }
+/* In a narrow panel the share bar would push the last column out of view; the percentage stays. */
+@container (max-width: 34rem) { .bsec__body .share { display: none; } }
 @media (max-width: 559px) { .bsec__head, .bsec__body { padding-inline: 1rem; } }
 
 /* Membership Bodies (/members/): one card per body, banded in its colour. */

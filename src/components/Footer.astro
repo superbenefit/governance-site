@@ -1,8 +1,9 @@
 ---
 /**
- * The site footer from the mockup kit: the lockup and byline, the other
- * SuperBenefit sites, the social and contact links as a row of icons, and the centred
- * copyright line with the Ethereum badge. No navigation links.
+ * The site footer: the same on every SuperBenefit site, so it names no one
+ * site. The SuperBenefit mark, the SuperBenefit sites, the social and
+ * contact links as a row of icons, and the centred copyright line with the
+ * Ethereum badge. No navigation links.
  */
 import Divider from './Divider.astro';
 
@@ -19,18 +20,14 @@ const year = new Date().getUTCFullYear();
 	<div class="wrap">
 		<div class="ft__grid">
 			<div>
-				<div class="lock">
-					<a class="ft__brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="40" height="40" />SuperBenefit</a>
-					<span class="sep" aria-hidden="true"></span>
-					<a class="name" href="/">Governance</a>
-				</div>
-				<p class="ft__prop">Records of SuperBenefit's norms and governance activities.</p>
+				<a class="ft__brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="40" height="40" />SuperBenefit</a>
 			</div>
 			<nav aria-label="SuperBenefit sites">
 				<h2 class="caps">SuperBenefit sites</h2>
 				<ul>
 					<li><a href="https://superbenefit.org">superbenefit.org</a></li>
 					<li><a href="https://knowledge.superbenefit.org">Knowledge</a></li>
+					<li><a href="https://governance.superbenefit.org">Governance</a></li>
 				</ul>
 			</nav>
 			<nav aria-label="Connect">

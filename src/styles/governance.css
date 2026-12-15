@@ -120,7 +120,6 @@ body { background: var(--color-cream); }
 /* Subdomain footer */
 .ft--sub .ft__grid { padding-block: var(--space-xl-half); }
 @media (min-width:900px){ .ft--sub .ft__grid { grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); } }
-.ft__prop { margin-top: var(--space-md); max-width: 34ch; color: rgba(237,221,200,.85); font-size: var(--text-sm); }
 
 .spec2 { display:grid; grid-template-columns: 9rem minmax(0,1fr); gap: var(--space-md); align-items: baseline; padding-block: 1rem; border-top: var(--rule); }
 .spec2:last-child { border-bottom: var(--rule); }
@@ -187,11 +186,10 @@ body { background: var(--color-cream); }
 
 /* Lockup in the header and footer (common.py LOCK_STYLE, FT_STYLE) */
 .lock { gap: .85rem; }
-.lock .hd__brand, .lock .ft__brand { min-height: 2.75rem; line-height: 1; font-size: var(--text-lg); }
+.lock .hd__brand { min-height: 2.75rem; line-height: 1; font-size: var(--text-lg); }
 .lock .sep { height: 1.6rem; align-self: center; }
 .lock .name { min-height: 2.75rem; font-size: .875rem; font-weight: 500; line-height: 1; padding-top: .12em; }
-.ft .lock .name { color: var(--color-cream); text-decoration: none; }
-.ft__base { flex-direction: column; justify-content: center; text-align: center; gap: .75rem; padding-block: 2rem; }
+.ft__base { flex-direction: column; justify-content: center; text-align: center; gap: 1.25rem; padding-block: 2rem 1.25rem; }
 button.hd__menu { background: transparent; color: inherit; font: inherit; font-size: .875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 
 /* The menu (gen_gov.py menu390): a full-screen sheet with its own header, at every width */
@@ -300,7 +298,9 @@ dd > a.mono { overflow-wrap: anywhere; }
 @media (max-width: 559px) { .bcard__head, .bcard__body { padding-inline: 1rem; } }
 
 /* Footer contact links: a row of round icon buttons, each named by its label. */
-.ft .ft__icons { display: flex; flex-wrap: wrap; gap: .75rem; }
-.ft .ft__icons a { justify-content: center; width: 2.75rem; height: 2.75rem; min-height: 0; border: 2px solid rgba(237,221,200,.6); border-radius: 50%; transition: border-color var(--transition-fast), background var(--transition-fast); }
-.ft .ft__icons a:hover, .ft .ft__icons a:focus-visible { border-color: var(--color-orange); background: var(--color-charcoal); }
-.ft .ft__icons svg { width: 1.2rem; height: 1.2rem; }
+/* Plain icons, no rings: each sits centred in a 2.75rem tap area, and the row
+   is pulled left so the first icon lines up with the heading above it. */
+.ft .ft__icons { display: flex; flex-wrap: wrap; gap: .5rem; margin-inline-start: -.625rem; }
+.ft .ft__icons a { justify-content: center; width: 2.75rem; height: 2.75rem; min-height: 0; border-radius: 50%; color: var(--color-cream); transition: color var(--transition-fast); }
+.ft .ft__icons a:hover, .ft .ft__icons a:focus-visible { color: var(--color-orange); }
+.ft .ft__icons svg { width: 1.5rem; height: 1.5rem; }

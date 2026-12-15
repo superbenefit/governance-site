@@ -1,13 +1,11 @@
 ---
 /**
- * The site header from the mockup kit: the SuperBenefit | Governance lockup,
- * the section links and Search. Members holds the three bodies and the
- * directory: on wide screens they drop down under it on hover or keyboard
- * focus (CSS only); in the phone menu they are indented rows under it.
- * Under 1024px the links fold into a Menu
- * button that opens a full-screen sheet with a search box (the kit's
- * Menu-390 screen). The sheet is an HTML popover, so it works without
- * JavaScript.
+ * The site header from the mockup kit: the SuperBenefit | Governance lockup
+ * and a Menu button, at every screen width. The button opens a full-screen
+ * sheet with a search box and the section links (the kit's Menu-390 screen).
+ * Members holds the three bodies and the directory as indented rows under
+ * it. The sheet is an HTML popover, so it works without JavaScript, and Esc
+ * or the Close button shuts it.
  */
 import Icon from './Icon.astro';
 import { HEADER_NAV, currentHeader } from '../site/nav.ts';
@@ -17,7 +15,6 @@ interface Props {
 	section?: string;
 }
 const current = currentHeader(Astro.url, Astro.props.section);
-const onSearch = Astro.url.pathname.startsWith('/search');
 ---
 
 <header class="hd on-ink">
@@ -27,32 +24,6 @@ const onSearch = Astro.url.pathname.startsWith('/search');
 			<span class="sep" aria-hidden="true"></span>
 			<a class="name" href="/">Governance</a>
 		</div>
-		<nav class="hd__nav" aria-label="Governance">
-			{HEADER_NAV.map((link) =>
-				link.children ? (
-					<div class="hd__group">
-						<a href={link.href} aria-current={link === current ? 'page' : undefined}>
-							{link.label}
-							<Icon name="down" />
-						</a>
-						<ul class="hd__sub on-ink">
-							{link.children.map((child) => (
-								<li>
-									<a href={child.href} aria-current={Astro.url.pathname === child.href ? 'page' : undefined}>
-										{child.label}
-									</a>
-								</li>
-							))}
-						</ul>
-					</div>
-				) : (
-					<a href={link.href} aria-current={link === current ? 'page' : undefined}>
-						{link.label}
-					</a>
-				),
-			)}
-			<a class="search-link" href="/search/" aria-current={onSearch ? 'page' : undefined}><Icon name="search" />Search</a>
-		</nav>
 		<div class="hd__right">
 			<button class="hd__menu" type="button" popovertarget="menu"><Icon name="menu" /> Menu</button>
 		</div>

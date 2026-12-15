@@ -28,12 +28,12 @@ export interface NavLink {
 }
 
 export interface HeaderLink extends NavLink {
-	/** The links shown under it: a dropdown on wide screens, indented rows in the phone menu. */
+	/** The links shown under it, as indented rows in the menu. */
 	children?: readonly (NavLink & { section?: string })[];
 }
 
 /**
- * The header links, in order. Search follows them, with its icon. A child's
+ * The menu's links, in order, under its search box. A child's
  * `section` is the section label its pages use (a body's page, its
  * documents), so those pages mark Members as current.
  */

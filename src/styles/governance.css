@@ -192,17 +192,17 @@ body { background: var(--color-cream); }
 .lock .name { min-height: 2.75rem; font-size: .875rem; font-weight: 500; line-height: 1; padding-top: .12em; }
 .ft .lock .name { color: var(--color-cream); text-decoration: none; }
 .ft__base { flex-direction: column; justify-content: center; text-align: center; gap: .75rem; padding-block: 2rem; }
-.hd__nav .search-link svg { width: 1.1em; height: 1.1em; margin-right: .45em; fill: none; stroke: currentcolor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 button.hd__menu { background: transparent; color: inherit; font: inherit; font-size: .875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 
-/* The phone menu (gen_gov.py menu390): a full-screen sheet with its own header */
+/* The menu (gen_gov.py menu390): a full-screen sheet with its own header, at every width */
 .menu { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--color-black); color: var(--color-cream); overflow-y: auto; }
 .menu::backdrop { background: var(--color-black); }
 .menu .sheet-menu { min-height: 0; }
 .sheet-menu .search { background: transparent; border-color: rgba(237,221,200,.6); color: var(--color-cream); margin-bottom: var(--space-lg); }
 .sheet-menu .search input::placeholder { color: rgba(237,221,200,.8); }
 .sheet-menu .search:focus-within { outline-color: #edddc8; }
-@media (min-width: 1024px) { .menu { display: none; } }
+/* The kit's stylesheet swaps the button for inline links at 1024px; this site keeps the button. */
+@media (min-width: 1024px) { .hd__menu { display: inline-flex; } }
 
 /* Search results */
 .results { display: grid; gap: 0; border-bottom: var(--rule); }
@@ -237,17 +237,8 @@ a.code { text-decoration: none; }
 .evidence { font-size: var(--text-sm); white-space: nowrap; }
 .evidence a { color: inherit; }
 
-/* The header: four section links and Search. Members drops down to the three
-   bodies and the directory on hover or keyboard focus. The lockup never
-   shrinks. */
+/* The header: the lockup never shrinks. */
 .hd__bar > .lock { flex: 0 0 auto; }
-.hd__nav a { white-space: nowrap; }
-.hd__group { position: relative; display: flex; align-items: center; }
-.hd__group > a svg { width: 1em; height: 1em; margin-left: .3em; fill: none; stroke: currentcolor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-.hd__sub { position: absolute; top: 100%; left: 0; z-index: 20; display: none; min-width: 15rem; padding: .5rem 0; border-top: 3px solid var(--color-orange); background: var(--color-black); box-shadow: 0 12px 24px rgba(0,0,0,.25); }
-.hd__group:hover .hd__sub, .hd__group:focus-within .hd__sub { display: block; }
-.hd__sub a { display: flex; width: 100%; min-height: 2.75rem; padding-inline: 1.25rem; text-transform: none; letter-spacing: 0; font-size: 1rem; }
-.hd__sub a:hover, .hd__sub a[aria-current="page"] { background: var(--color-charcoal); text-decoration-color: transparent; }
 .sheet-menu li.sub a { min-height: 3.25rem; padding-left: 1.5rem; font-family: var(--font-sans); font-weight: 500; font-size: 1.125rem; letter-spacing: 0; }
 .sheet-menu li.sub a svg { width: 1.15rem; height: 1.15rem; }
 

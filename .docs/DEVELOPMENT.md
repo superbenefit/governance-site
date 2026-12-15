@@ -120,7 +120,7 @@ See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and
 
 ### Navigation
 
-The header links and the sidebar are fixed in `src/site/nav.ts`. The sidebar groups are Community, DAO, Administration, Rules for every body, Metagovernance and Records; each body's group lists its agreements and policies automatically from the governance documents (`src/site/docs.ts`).
+The header links and the sidebar are fixed in `src/site/nav.ts`. The sidebar groups are Members, Community, DAO, Administration, Rules for every body, Records and Metagovernance; each body's group lists its agreements and policies automatically from the governance documents (`src/site/docs.ts`).
 
 ## Troubleshooting
 

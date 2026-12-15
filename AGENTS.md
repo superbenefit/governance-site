@@ -30,7 +30,7 @@ npm run api:types  # regenerate types/governance-api.d.ts from the server's Open
 - `src/content.config.ts`: the `docs` collection and `rootDocs` (code of conduct, contributing guide), both filled by `documentsLoader` from the server. Change a document in the governance repository, never here.
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
 - `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path.
-- `src/governance/`: pure TypeScript behind the pages (Node tests import these files directly).
+- `src/governance/`: pure TypeScript behind the pages.
 - `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered document pages (`[...slug].astro`, `/policies/`, `/code-of-conduct/`, `/contributing/`).
 - `src/layouts/`: `Base` (header, footer) and `Docs` (sidebar, page, table of contents, mobile section menu).
 - `src/components/`: the design's components (`Header`, `Footer`, `Side`, `Toc`, `Mbar`, `ProposalCard`, `StatusPill`, `Callout` and others), `BodyPage` (the shared body page) and `DocPage` (a governance document).

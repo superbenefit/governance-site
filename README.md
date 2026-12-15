@@ -6,13 +6,10 @@ The records of SuperBenefit's norms and governance activities: its governing bod
 
 ## About
 
-This website provides accessible and searchable access to SuperBenefit DAO's governance documentation:
+The site shows how SuperBenefit governs itself:
 
-- **Agreements** - Relational foundations that define how community members work together
-- **Policies** - Practical coordination mechanisms across operational domains
-- **Governance, Proposals and Members** - SuperBenefit DAO's on-chain structure, proposals and members, rendered on request from the [governance server](https://github.com/superbenefit/governance-server)'s read-only DAOIP-2 API, with links to the on-chain evidence
-
-SuperBenefit DAO embraces "minimum viable coordination"—establishing just enough structure to enable effective collaboration while preserving contributor autonomy.
+- **Agreements and policies** from the [governance repository](https://github.com/superbenefit/governance), turned into pages when the site is built.
+- **Governing bodies, proposals and members** from the [governance server](https://github.com/superbenefit/governance-server)'s read-only DAOIP-2 API, rendered on request, with links to the on-chain records.
 
 ## Quick Start
 
@@ -36,38 +33,29 @@ npm run build   # build the Worker and the static pages into .cloudflare/output/
 
 ## Documentation
 
-Comprehensive documentation is available in the [.docs](.docs/) directory:
+The [.docs](.docs/) folder has the details:
 
-- **[Development Guide](.docs/DEVELOPMENT.md)** - Setup, commands, and common tasks
-- **[Architecture Guide](.docs/ARCHITECTURE.md)** - Technical architecture and design decisions
-- **[Content Guide](.docs/CONTENT.md)** - Where the governance content comes from and how it reaches the site
-- **[System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)** - Requirements and design for the site and its server
+- **[Development Guide](.docs/DEVELOPMENT.md)**: setup, commands and common tasks
+- **[Architecture Guide](.docs/ARCHITECTURE.md)**: how the site is built and why
+- **[Content Guide](.docs/CONTENT.md)**: where the governance content comes from and how it reaches the site
+- **[System plan](https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)**: requirements and design for the site and its server
 
 ## Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
-
-- Development workflow
-- Branching strategy
-- Commit message conventions
-- Pull request process
-
-**Note:** Governance content contributions should be made to the [governance repository](https://github.com/superbenefit/governance), not this repository.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes to agreements, policies and other governance text go to the [governance repository](https://github.com/superbenefit/governance), not here.
 
 ## Technology Stack
 
-- **[Astro 7](https://astro.build)** - Static output, with on-demand routes where needed
-- **[@astrojs/cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)** - Builds the site as a Cloudflare Worker
-- **TypeScript** - Type-safe development
+- **[Astro 7](https://astro.build)**: static output, with on-demand routes where needed
+- **[@astrojs/cloudflare](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)**: builds the site as a Cloudflare Worker
+- **TypeScript**
 
-## Architecture Highlights
+## How it works
 
-- **Single Source of Truth** - Governance content lives in separate [governance repository](https://github.com/superbenefit/governance)
-- **Static by default** - Agreements and policies are prerendered from the governance server's documents API, and the site rebuilds when they change
-- **On demand where needed** - The overview, the body pages, Metagovernance, proposals, members and search render in the Worker
-- **Organised by body** - Community, DAO and Administration each have one page with everything about that body; Metagovernance covers how governance itself works and changes
-- **Governance data** - Bodies, proposals and members are read through Astro live collections from the governance server, which collects them every 12 hours; pages are cached for 12 hours, archived and legacy proposals for 30 days
-- **No JavaScript needed** - Every page's content is in its HTML
+- Governance text lives in the [governance repository](https://github.com/superbenefit/governance). The governance server loads it on every push and starts a site build, which prerenders a page for each agreement and policy.
+- The overview, the body pages, Metagovernance, proposals, members and search render in the Worker. They read bodies, proposals and members through Astro live collections from the governance server, which collects them every 12 hours. Pages are cached for 12 hours, archived and legacy proposals for 30 days.
+- Community, DAO and Administration each have one page with everything about that body. Metagovernance covers how governance itself works and changes.
+- Every page's content is in its HTML; none of it needs JavaScript.
 
 See [Architecture Guide](.docs/ARCHITECTURE.md) for detailed information.
 
@@ -107,6 +95,3 @@ governance-site/
 
 The website code is licensed under the [MIT License](LICENSE). The governance content is licensed under CC0-1.0 in the governance repository.
 
----
-
-Built with care by the SuperBenefit community.

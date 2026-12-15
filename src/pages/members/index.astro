@@ -1,157 +1,122 @@
 ---
 /**
- * /members/: everyone who belongs to one of the governing bodies, as the
- * kit's Members screen (Gov-Members): a search box and body chips (links, so
- * filtering works without JavaScript), then a table by Community voting
- * power. The first 10 rows show until `all=1`. Body keys are the site's
- * (community, dao, administration, admin); the old keys (sbp, cell, gcp)
- * still work. Rendered on request, so the data is live.
+ * /members/: Membership Bodies. The three governing bodies people belong to,
+ * each with what it decides, how it decides, how many members it has and
+ * its open proposals, and a link to its own page and to its members in the
+ * directory; then the member directory (/members/directory/).
+ *
+ * The member list used to live here. Its links (?q=, ?body=, ?all=) go on
+ * to the directory, so old links still land on the list they showed.
+ * Rendered on request, so the counts are live.
  */
 import Docs from '../../layouts/Docs.astro';
 import Icon from '../../components/Icon.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
-import { formatToken } from '../../governance/describe.ts';
-import { addressOf, memberPath, shortAddress } from '../../governance/links.ts';
-import { orderBodies, siteBody, siteBodyByKey, SITE_BODIES } from '../../site/bodies.ts';
+import { membershipsIn } from '../../governance/describe.ts';
+import { decidesLine, orderBodies, siteBody } from '../../site/bodies.ts';
 import { sideCounts } from '../../site/counts.ts';
-import type { Member } from '../../loaders/governance.ts';
+import { bodyKeyOf } from '../../site/proposals.ts';
+import { statusOf } from '../../site/status.ts';
 
 export const prerender = false;
 
-const PREVIEW = 10;
-const params = Astro.url.searchParams;
-const q = (params.get('q') ?? '').trim().slice(0, 100);
-const bodyKey = siteBodyByKey(params.get('body') ?? '')?.key ?? '';
-const showAll = params.get('all') === '1';
+if (['q', 'body', 'all'].some((key) => Astro.url.searchParams.has(key))) {
+	return Astro.redirect(`/members/directory/${Astro.url.search}`, 301);
+}
 
-const [members, bodies, proposals] = await Promise.all([
-	getLiveCollection('members'),
+const [bodies, proposals, members] = await Promise.all([
 	getLiveCollection('bodies'),
 	getLiveCollection('proposals'),
+	getLiveCollection('members'),
 ]);
-cachePage(Astro.cache, [members, bodies, proposals]);
+cachePage(Astro.cache, [bodies, proposals, members]);
 
 const now = Math.floor(Date.now() / 1000);
-const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
+const bodyList = bodies.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList, now, bodyList);
-
-const community = SITE_BODIES.find((b) => b.key === 'community')!.address;
-const lower = (id: string) => addressOf(id).toLowerCase();
-const power = (m: Member) => BigInt(m.memberships.find((s) => lower(s.body) === community)?.weight ?? '0');
-const keysOf = (m: Member) =>
-	m.memberships.map((s) => {
-		const body = bodyList?.find((b) => lower(b.id) === lower(s.body));
-		return body ? siteBody(body) : undefined;
-	});
-const total = memberList?.reduce((sum, m) => sum + power(m), 0n) ?? 0n;
-const matchesQ = (m: Member) => !q || `${m.ensName ?? ''} ${m.address}`.toLowerCase().includes(q.toLowerCase());
-const inBody = (m: Member, key: string) => !key || keysOf(m).some((b) => b?.key === key);
-
-const link = (change: { body?: string; all?: boolean }) => {
-	const next = new URLSearchParams();
-	if (q) next.set('q', q);
-	const body = change.body ?? bodyKey;
-	if (body) next.set('body', body);
-	if (change.all) next.set('all', '1');
-	const s = next.toString();
-	return s ? `/members/?${s}` : '/members/';
-};
-const pool = memberList?.filter(matchesQ) ?? [];
-const chips = [
-	{ label: 'All', key: '', count: pool.length },
-	...SITE_BODIES.map((b) => ({ label: b.name, key: b.key, count: pool.filter((m) => inBody(m, b.key)).length })),
+const proposalList = proposals.entries?.map((e) => e.data);
+const counts = sideCounts(proposalList, memberList, now, bodyList);
+const featured = bodyList ? orderBodies(bodyList).filter((b) => siteBody(b).featured) : undefined;
+const KICKERS: Record<string, string> = { community: 'Community governance', dao: 'Operational governance', administration: 'Administration' };
+const openIn = (key: string) => (proposalList && bodyList ? proposalList.filter((p) => bodyKeyOf(p, bodyList) === key && statusOf(p, now).group === 'open').length : undefined);
+const toc = [
+	...(featured ?? []).map((b) => ({ slug: siteBody(b).key, text: siteBody(b).name })),
+	{ slug: 'directory', text: 'Member directory' },
 ];
-const rows = pool
-	.filter((m) => inBody(m, bodyKey))
-	.sort((a, b) => {
-		const pa = power(a);
-		const pb = power(b);
-		if (pa !== pb) return pa > pb ? -1 : 1;
-		return (a.ensName ?? `~${a.address}`).localeCompare(b.ensName ?? `~${b.address}`);
-	});
-const shown = showAll ? rows : rows.slice(0, PREVIEW);
-const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 100).toLocaleString('en-US', { maximumFractionDigits: 1 })}%` : '');
 ---
 
-<Docs title="Members" description="Everyone who belongs to one of SuperBenefit's governing bodies, with their Community voting power." section="Members" counts={counts} filters="filters">
+<Docs title="Membership Bodies" description="SuperBenefit's three governing bodies: what each decides, how it votes and who belongs to it." section="Members" counts={counts} toc={toc}>
 	<div class="dhead">
 		<p class="caps">Members</p>
-		<h1 class="display">Members</h1>
-		<p class="lede">Everyone who belongs to one of SuperBenefit's governing bodies. Voting power applies to SuperBenefit Community votes.</p>
+		<h1 class="display">Membership Bodies</h1>
+		<p class="lede">SuperBenefit has three governing bodies. Each decides a different kind of matter and votes in its own way. The member directory lists everyone who belongs to one of them.</p>
 	</div>
 	{
-		!memberList || !bodyList ? (
+		!featured || !memberList ? (
 			<DataUnavailable />
 		) : (
-			<>
-				<form class="filters" id="filters" action="/members/" method="get" role="search" aria-label="Filter members">
-					<label class="search" for="m">
-						<Icon name="search" />
-						<input id="m" name="q" type="search" value={q} placeholder="Address or ENS name" aria-label="Search members" />
-					</label>
-					{bodyKey && <input type="hidden" name="body" value={bodyKey} />}
-					<div class="group" role="group" aria-label="Body">
-						{chips.map((chip) => (
-							<a class="chip" href={link({ body: chip.key })} aria-current={chip.key === bodyKey ? 'true' : undefined}>
-								{chip.label} <span class="n">{chip.count}</span>
-							</a>
-						))}
-					</div>
-				</form>
-				<p class="muted" style="margin-bottom: 1rem">Members are shown by wallet address until they set an ENS name. The list is sorted by voting power.</p>
-				{rows.length === 0 ? (
-					<p>
-						No members match. <a href="/members/">Show all members</a>
-					</p>
-				) : (
-					<>
-						<div class="tbl-wrap">
-							<table class="tbl governance-member-list" style="min-width: 40rem">
-								<thead>
-									<tr>
-										<th scope="col" style="width: 26%">Member</th>
-										<th scope="col" style="width: 40%">Takes part in</th>
-										<th scope="col" class="num" style="width: 20%">Voting power</th>
-										<th scope="col" class="num" style="width: 14%">Share</th>
-									</tr>
-								</thead>
-								<tbody>
-									{shown.map((m) => {
-										const p = power(m);
-										const keys = keysOf(m).map((b) => b?.key);
-										const names = SITE_BODIES.filter((b) => keys.includes(b.key)).map((b) => b.name);
-										return (
-											<tr data-address={m.address}>
-												<td>
-													<a class={m.ensName ? undefined : 'mono'} href={memberPath(m.address)}>
-														{m.ensName ?? shortAddress(m.address)}
-													</a>
-												</td>
-												<td>{names.join(', ')}</td>
-												<td class="num">{p > 0n ? formatToken(p.toString()) : ''}</td>
-												<td class="num">{p > 0n ? share(p) : ''}</td>
-											</tr>
-										);
-									})}
-								</tbody>
-							</table>
-						</div>
-						{rows.length > shown.length && (
-							<div class="row-gap" style="margin-top: 1.5rem">
-								<a class="btn btn--line" href={link({ all: true })}>
-									Show {rows.length - shown.length} more
-								</a>
-								<span class="muted">
-									Showing {shown.length} of {rows.length}
-								</span>
+			<div class="bcards">
+				{featured.map((body) => {
+					const site = siteBody(body);
+					const count = membershipsIn(body, memberList).length;
+					const open = openIn(site.key);
+					return (
+						<section class="bcard" data-body={site.key} aria-labelledby={site.key}>
+							<div class="bcard__head">
+								<span class="caps">{KICKERS[site.key] ?? 'Governing body'}</span>
+								<h2 id={site.key} class="h3">
+									<a href={site.path}>{site.name}</a>
+								</h2>
 							</div>
-						)}
-					</>
-				)}
-			</>
+							<div class="bcard__body">
+								<p>{site.purpose ?? body.description}</p>
+								<dl class="bcard__facts">
+									<div>
+										<dt class="caps">How it decides</dt>
+										<dd>{decidesLine(body, count)}</dd>
+									</div>
+									<div>
+										<dt class="caps">Members</dt>
+										<dd>{count}</dd>
+									</div>
+									{open !== undefined && (
+										<div>
+											<dt class="caps">Open proposals</dt>
+											<dd>{open}</dd>
+										</div>
+									)}
+								</dl>
+								<div class="row-gap">
+									<a class="btn btn--line" href={site.path}>
+										{site.name} <Icon name="right" />
+									</a>
+									<a class="more" href={`/members/directory/?body=${site.key}`}>
+										Its members <Icon name="right" />
+									</a>
+								</div>
+							</div>
+						</section>
+					);
+				})}
+				<section class="bcard" data-body="directory" aria-labelledby="directory">
+					<div class="bcard__head">
+						<span class="caps">Everyone</span>
+						<h2 id="directory" class="h3">
+							<a href="/members/directory/">Member directory</a>
+						</h2>
+					</div>
+					<div class="bcard__body">
+						<p>Every member of every body, by address or ENS name, with their Community voting power. Each member's page shows their memberships and how they voted.</p>
+						<div class="row-gap">
+							<a class="btn btn--line" href="/members/directory/">
+								All {memberList.length} members <Icon name="right" />
+							</a>
+						</div>
+					</div>
+				</section>
+			</div>
 		)
 	}
 </Docs>

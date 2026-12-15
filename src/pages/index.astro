@@ -4,7 +4,8 @@
  * the overview of the site's sections: the three governing bodies (each with
  * its own page), recent proposals, the agreements and the rules every body
  * follows, the Governance API's main endpoints (Metagovernance lists them
- * all), and a pointer to Metagovernance.
+ * all), and a pointer to Metagovernance. Each part is its own section, with
+ * the kit's wave dividers between them, ending in green above the footer.
  * Rendered on request, so the counts and the recent proposals are live.
  */
 import Base from '../layouts/Base.astro';
@@ -57,7 +58,7 @@ const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/open
 	.filter((e) => e !== undefined);
 ---
 
-<Base description="SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.">
+<Base description="SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies." above="green">
 	<main>
 		<section class="ph ph--green">
 			<div class="wrap">
@@ -74,6 +75,7 @@ const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/open
 			<div class="wrap">
 				<div class="sec__top">
 					<h2 class="h2">Governing bodies</h2>
+					<a class="more" href="/members/">Membership Bodies <Icon name="right" /></a>
 				</div>
 				<p class="lede intro">
 					SuperBenefit has three governing bodies. Each one's page shows what it decides, how it votes, its proposals, its people and its rules.
@@ -128,7 +130,7 @@ const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/open
 					<a class="more" href="/policies/">All agreements and policies <Icon name="right" /></a>
 				</div>
 				<p class="lede intro">
-					Agreements set out how members work together. Policies set out how decisions are made and how work gets done. Policies are drafts until they are ratified.
+					Agreements set out how members work together. Policies set out how decisions are made and how work gets done.
 				</p>
 				<div class="grid2 grid2--docs">
 					<div>
@@ -162,7 +164,12 @@ const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/open
 						</div>
 					</div>
 				</div>
-				<div class="sec__top" style="margin-top: 4rem">
+			</div>
+		</section>
+		<Divider top="cream" bottom="paper" />
+		<section class="sec sec--alt">
+			<div class="wrap">
+				<div class="sec__top">
 					<h2 class="h2">API</h2>
 					<a class="more" href="/metagovernance/#api">API documentation <Icon name="right" /></a>
 				</div>
@@ -177,13 +184,20 @@ const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/open
 						</div>
 					))}
 				</div>
-				<div class="sec__top" style="margin-top: 4rem">
+			</div>
+		</section>
+		<Divider top="paper" bottom="green" />
+		<section class="sec sec--sage">
+			<div class="wrap">
+				<div class="sec__top">
 					<h2 class="h2">Metagovernance</h2>
-					<a class="more" href="/metagovernance/">How governance changes <Icon name="right" /></a>
 				</div>
 				<p class="lede intro">
 					How governance itself works and changes: amending agreements and policies, how the bodies are set up on-chain, keeping the governance repository, standards for documents and proposals, and the public Governance API.
 				</p>
+				<div class="row-gap">
+					<a class="btn btn--ink" href="/metagovernance/">How governance changes <Icon name="right" /></a>
+				</div>
 			</div>
 		</section>
 	</main>

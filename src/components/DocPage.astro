@@ -1,7 +1,8 @@
 ---
 /**
  * One governance document, in the kit's policy layout (Gov-Policy): crumbs,
- * kind, title and description, a draft note on policies, the document, a
+ * kind, title and description, a draft note on policies (not on an index
+ * page, which only lists them), the document, a
  * link to edit it on GitHub, and the previous and next documents of its
  * section. Used by src/pages/[...slug].astro, code-of-conduct.astro and
  * contributing.astro, which are prerendered: the documents change only when
@@ -13,8 +14,8 @@ import Callout from './Callout.astro';
 import Icon from './Icon.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { docLinks, docPath } from '../site/docs.ts';
-import { HEADER_NAV } from '../site/nav.ts';
+import { docLinks, docPath, isIndex } from '../site/docs.ts';
+import { sectionLink } from '../site/nav.ts';
 import { ROOT_DOCUMENTS } from '../loaders/governance.ts';
 
 interface Props {
@@ -28,7 +29,7 @@ const path = root ? (Object.keys(ROOT_DOCUMENTS).find((p) => ROOT_DOCUMENTS[p] =
 const all = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
 const self = all.find((d) => d.path === path);
 const section = self?.section ?? 'Policies';
-const sectionHref = HEADER_NAV.find((n) => n.label === section)?.href ?? '/policies/';
+const sectionHref = sectionLink(section)?.href ?? '/policies/';
 const siblings = all.filter((d) => (d.section ?? 'Policies') === section);
 const at = siblings.findIndex((d) => d.path === path);
 const prev = at > 0 ? siblings[at - 1] : undefined;
@@ -64,7 +65,7 @@ const edit = `https://github.com/superbenefit/governance/blob/main/${path}`;
 		<h1 class="display">{entry.data.title}</h1>
 		{entry.data.description && <p class="lede">{entry.data.description}</p>}
 	</div>
-	{kind === 'Policy' && (
+	{kind === 'Policy' && !isIndex({ path }) && (
 		<Callout style="margin-top: 1.5rem">
 			<p>This policy is a draft and has not been ratified.</p>
 		</Callout>

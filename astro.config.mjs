@@ -37,7 +37,8 @@ export default defineConfig({
 		'/proposals': { maxAge: 43200 },
 		'/proposals/[slug]': { maxAge: 43200 },
 		'/members': { maxAge: 43200 },
-		'/members/[address]': { maxAge: 43200 },
+		'/members/directory': { maxAge: 43200 },
+		'/members/directory/[address]': { maxAge: 43200 },
 	},
 	// The old site's proposal URLs, and the governing bodies' old pages
 	// (src/legacy-redirects.mjs).

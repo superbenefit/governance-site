@@ -59,9 +59,9 @@ export function blockscoutAddress(id: string): string {
 	return `${BLOCKSCOUT}/address/${encodeURIComponent(addressOf(id))}`;
 }
 
-/** The site's page of a member (`/members/[address]`). */
+/** The site's page of a member (`/members/directory/[address]`). */
 export function memberPath(id: string): string {
-	return `/members/${encodeURIComponent(addressOf(id))}/`;
+	return `/members/directory/${encodeURIComponent(addressOf(id))}/`;
 }
 
 /**

@@ -114,7 +114,7 @@ cachePage(Astro.cache, [bodies]);
 </Docs>
 ```
 
-A governance page also adds its route to `routeRules` in `astro.config.mjs` and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a page that never changes, such as an archived or legacy proposal, `true` to cache it for 30 days). Reuse the layouts, components and `relaunch.css` classes, and check the page at desktop and mobile widths. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path.
+A governance page also adds its route to `routeRules` in `astro.config.mjs` and calls `cachePage()` from `src/cache.ts` with all its live collection results (and, on a page that never changes, such as an archived or legacy proposal, `true` to cache it for 30 days). Reuse the layouts and components, follow the rules in AGENTS.md, and compare the page with its mockup at 1440px and 390px. Only `src/loaders/governance.ts` may name the binding, `GOVERNANCE_URL` or an API path.
 
 See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and `astro preview` sends the cache headers but does not cache; caching itself only happens on Cloudflare.
 

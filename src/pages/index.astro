@@ -53,7 +53,7 @@ const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operat
 const COMMUNITY_POLICIES = pick([VOTING_POLICY]);
 const RULES = pick(SHARED_RULES);
 // The kit's home page names these four endpoints; Metagovernance lists them all.
-const HOME_API = ['/v1/proposals', '/v1/members', '/v1/governance.md', '/v1/openapi.json']
+const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md', '/api/v1/openapi.json']
 	.map((path) => API_LINKS.endpoints.find((e) => e.path === path))
 	.filter((e) => e !== undefined);
 ---

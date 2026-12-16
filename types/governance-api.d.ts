@@ -750,7 +750,7 @@ export interface components {
              * @example 14314744
              */
             snapshotBlock?: number;
-            /** @description Sanitized HTML; omitted when there is none. */
+            /** @description Sanitized HTML; for a legacy proposal its Markdown text, HTML-escaped, as paragraphs with <br> line breaks; omitted when there is none. */
             description?: string;
             actions: components["schemas"]["Action"][];
             /** @description Archived proposals only: every creation, vote or approval, and execution, in block and log order. */

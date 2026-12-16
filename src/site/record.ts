@@ -9,6 +9,7 @@ import type { Body, Proposal } from '../loaders/governance.ts';
 import { formatToken } from '../governance/describe.ts';
 import { formatDecimal, type VoteRow } from '../governance/proposal.ts';
 import { VOTING_TOKEN } from './bodies.ts';
+import { ipfsUrl } from '../governance/links.ts';
 
 /** `3 of its 6 signers must approve`, `a vote of SPRB token holders`, `each admin can act alone`. */
 export function decidedByLine(body: Pick<Body, 'kind' | 'settings'>, memberCount?: number): string {
@@ -95,51 +96,133 @@ export function shortHash(hash: string): string {
 }
 
 /**
- * A legacy Snapshot description arrives from the server as paragraphs that
- * still hold their Markdown: `<p>## Background</p>`, and list items joined
- * with `<br>`. This turns those into headings and lists, so a legacy record
- * reads like the kit's Record screen, and lifts an opening "Authors:" line out
- * for the ledger. Nothing is added, dropped or reworded. HTML that isn't only
- * paragraphs is returned as it came.
+ * Snapshot proposal text is Markdown. The server sends it as escaped
+ * paragraphs that still hold their Markdown (`<p>## Summary<br>Grant…</p>`),
+ * so no markup from the text can reach the reader. This renders the Markdown
+ * that SuperBenefit's 16 legacy proposals use, from that escaped text:
+ * headings at any line, bulleted and numbered lists (one level of nesting),
+ * bold, italic, code and links. It also lifts an opening "Authors:" line out
+ * for the ledger. Nothing is added, dropped or reworded.
+ *
+ * Links keep only http, https and ipfs addresses (ipfs through the IPFS
+ * gateway). An image becomes a link to it, so nothing loads from a third
+ * party. The text was HTML-escaped by the server, so a URL can't break out of
+ * its attribute. HTML that isn't only paragraphs is returned as it came.
  */
 export function legacyDescription(html: string): { authors?: string; html: string } {
 	if (html.replace(/<p>[\s\S]*?<\/p>/g, '').trim() !== '') return { html };
-	const blocks = [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1] ?? '');
+	const blocks = [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => (m[1] ?? '').split(/<br\s*\/?>/));
 	let authors: string | undefined;
+	const first = blocks[0];
+	const byline = first?.length === 1 ? /^Authors?:\s*(.+)$/i.exec(first[0]!.trim()) : null;
+	if (byline) {
+		authors = inline(byline[1]!);
+		blocks.shift();
+	}
+	return { authors, html: blocks.map(renderBlock).join('') };
+}
+
+type ListKind = 'ul' | 'ol';
+interface ListItem {
+	html: string;
+	sub?: { kind: ListKind; items: string[] };
+}
+
+const HEADING = /^\s*(#{1,6})\s+(.+?)\s*#*\s*$/;
+const BULLET = /^(\s*)[-*+]\s+(.*)$/;
+const NUMBER = /^(\s*)(\d+)[.)]\s+(.*)$/;
+
+/** One blank-line separated block, as lines of escaped text. */
+function renderBlock(lines: readonly string[]): string {
 	const out: string[] = [];
-	blocks.forEach((block, i) => {
-		const single = !/<br\s*\/?>/.test(block);
-		const heading = single ? /^(#{1,6})\s+(.+)$/.exec(block.trim()) : null;
+	let para: string[] = [];
+	let list: { kind: ListKind; start: number; items: ListItem[] } | undefined;
+	const flushPara = () => {
+		const text = para.map((line) => line.trim()).filter((line) => line !== '');
+		if (text.length) out.push(`<p>${text.map(inline).join('<br>')}</p>`);
+		para = [];
+	};
+	const flushList = () => {
+		if (!list) return;
+		const start = list.kind === 'ol' && list.start !== 1 ? ` start="${list.start}"` : '';
+		const items = list.items.map((item) => {
+			const sub = item.sub ? `<${item.sub.kind}>${item.sub.items.map((s) => `<li>${s}</li>`).join('')}</${item.sub.kind}>` : '';
+			return `<li>${item.html}${sub}</li>`;
+		});
+		out.push(`<${list.kind}${start}>${items.join('')}</${list.kind}>`);
+		list = undefined;
+	};
+	for (const line of lines) {
+		const heading = HEADING.exec(line);
 		if (heading) {
+			flushPara();
+			flushList();
 			// The page's own h2 is "The proposal", so its sections start at h3.
 			const level = Math.min(Math.max(heading[1]!.length + 1, 3), 6);
-			out.push(`<h${level}>${heading[2]}</h${level}>`);
-			return;
+			out.push(`<h${level}>${inline(heading[2]!)}</h${level}>`);
+			continue;
 		}
-		const byline = i === 0 && single ? /^Authors?:\s*(.+)$/i.exec(block.trim()) : null;
-		if (byline) {
-			authors = byline[1];
-			return;
-		}
-		let para: string[] = [];
-		let list: string[] = [];
-		const flush = () => {
-			if (para.length) out.push(`<p>${para.join('<br>')}</p>`);
-			if (list.length) out.push(`<ul>${list.map((item) => `<li>${item}</li>`).join('')}</ul>`);
-			para = [];
-			list = [];
-		};
-		for (const line of block.split(/<br\s*\/?>/)) {
-			const item = /^\s*[-*]\s+(.+)$/.exec(line);
-			if (item) {
-				if (para.length) flush();
-				list.push(item[1]!);
-			} else {
-				if (list.length) flush();
-				para.push(line);
+		const bullet = BULLET.exec(line);
+		const number = bullet ? null : NUMBER.exec(line);
+		if (bullet || number) {
+			const indent = (bullet ? bullet[1]! : number![1]!).replace(/\t/g, '    ').length;
+			const kind: ListKind = bullet ? 'ul' : 'ol';
+			const text = inline(bullet ? bullet[2]! : number![3]!);
+			flushPara();
+			const last = list?.items[list.items.length - 1];
+			if (indent >= 2 && list && last) {
+				// One level of nesting: an indented item belongs to the item above it.
+				if (!last.sub) last.sub = { kind, items: [] };
+				last.sub.items.push(text);
+				continue;
 			}
+			if (list && list.kind !== kind) flushList();
+			if (!list) list = { kind, start: number ? Number(number[2]) : 1, items: [] };
+			list.items.push({ html: text });
+			continue;
 		}
-		flush();
+		if (line.trim() === '') continue;
+		const last = list?.items[list.items.length - 1];
+		if (list && last && /^\s{2,}/.test(line)) {
+			// An indented line continues the list item above it (or its last nested item).
+			const sub = last.sub?.items;
+			if (sub && sub.length) sub[sub.length - 1] += ` ${inline(line.trim())}`;
+			else last.html += ` ${inline(line.trim())}`;
+			continue;
+		}
+		flushList();
+		para.push(line);
+	}
+	flushPara();
+	flushList();
+	return out.join('');
+}
+
+/** A safe link target for a Markdown link or image, or undefined. */
+function linkTarget(url: string): string | undefined {
+	const u = url.trim();
+	if (/^ipfs:\/\/[A-Za-z0-9]+$/.test(u)) return ipfsUrl(u);
+	return /^https?:\/\/[^\s]+$/i.test(u) ? u : undefined;
+}
+
+/** Inline Markdown in one line of escaped text: code, images, links, bold, italic. */
+function inline(text: string): string {
+	const codes: string[] = [];
+	// Code first, so nothing inside it is read as Markdown. ```x``` and `x` are both inline code here.
+	let t = text.replace(/(`{1,3})([^`]+?)\1/g, (_m, _ticks, code: string) => {
+		codes.push(`<code>${code.trim()}</code>`);
+		return `\u0000${codes.length - 1}\u0000`;
 	});
-	return { authors, html: out.join('') };
+	t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\s*\)/g, (m, alt: string, url: string) => {
+		const href = linkTarget(url);
+		return href ? `<a href="${href}" rel="external noopener">${alt.trim() || 'image'}</a>` : m;
+	});
+	t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\s*\)/g, (m, label: string, url: string) => {
+		const href = linkTarget(url);
+		return href ? `<a href="${href}" rel="external noopener">${label}</a>` : m;
+	});
+	t = t.replace(/\*\*(\S(?:[^*]*?\S)?)\*\*/g, '<strong>$1</strong>');
+	t = t.replace(/(^|[\s(])__(\S(?:[^_]*?\S)?)__(?=$|[\s).,;:!?])/g, '$1<strong>$2</strong>');
+	t = t.replace(/(^|[\s(])\*(\S(?:[^*]*?\S)?)\*(?=$|[\s).,;:!?])/g, '$1<em>$2</em>');
+	return t.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => codes[Number(i)] ?? '');
 }

@@ -117,8 +117,10 @@ export interface VoteRow {
 	/** Whether this vote counts: the voter's latest one (`current`). */
 	counts: boolean;
 	time: number;
-	/** The vote's log; none for a legacy (off-chain) vote. */
+	/** The vote's log; none for a legacy Snapshot vote, which was a signed message, not a transaction. */
 	evidence?: Evidence;
+	/** A legacy Snapshot vote's IPFS CID: the signed vote message. */
+	ipfs?: string;
 }
 
 /** The proposal's votes and approvals, in the server's order; only `current` ones count. */
@@ -133,6 +135,7 @@ export function voteRows(proposal: Pick<Proposal, 'activities' | 'source'>): Vot
 			counts: a.current === true,
 			time: a.time,
 			evidence: evidenceOf(a),
+			ipfs: a.ipfs,
 		}));
 }
 

@@ -142,9 +142,11 @@ export interface MemberVoteRow {
 	/** Whether this vote counts: the member's latest on that proposal (`current`). */
 	counts: boolean;
 	time: number;
-	/** A legacy (off-chain) Snapshot vote, which has no on-chain evidence. */
+	/** A legacy Snapshot vote: a signed message stored on IPFS, not a transaction. */
 	legacy: boolean;
 	evidence?: Evidence;
+	/** A legacy vote's IPFS CID: the signed vote message. */
+	ipfs?: string;
 }
 
 /** Whether the activity is a vote or an approval. */
@@ -164,7 +166,7 @@ export function memberVotes(activities: readonly Activity[], member: string): Me
 		.map((a, i) => ({ a, i }))
 		.sort((x, y) => y.a.time - x.a.time || x.i - y.i)
 		.map(({ a }) => {
-			// A legacy Snapshot vote has no transaction (and no block).
+			// A legacy Snapshot vote is a signed message, not a transaction: it has no tx or block.
 			const legacy = !a.tx;
 			return {
 				id: a.id,
@@ -177,6 +179,7 @@ export function memberVotes(activities: readonly Activity[], member: string): Me
 				time: a.time,
 				legacy,
 				evidence: evidenceOf(a),
+				ipfs: a.ipfs,
 			};
 		});
 }

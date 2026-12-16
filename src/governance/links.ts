@@ -14,6 +14,14 @@
 export const ETHERSCAN = 'https://etherscan.io';
 export const BLOCKSCOUT = 'https://eth.blockscout.com';
 
+/**
+ * The public IPFS gateway run by the IPFS Foundation, which Snapshot's own docs
+ * use to show a proposal's IPFS record. A legacy Snapshot proposal or vote is
+ * a message signed by the author's or voter's wallet, stored on IPFS; its
+ * link here opens that signed message.
+ */
+export const IPFS_GATEWAY = 'https://ipfs.io';
+
 /** A transaction and, for a log, its index in the block. */
 export interface Evidence {
 	tx: string;
@@ -47,6 +55,26 @@ export function addressOf(id: string): string {
 export function shortAddress(address: string): string {
 	const a = addressOf(address);
 	return /^0x[0-9a-fA-F]{40}$/.test(a) ? `${a.slice(0, 6)}…${a.slice(-4)}` : a;
+}
+
+/** A CID (or `ipfs://<CID>`) on the IPFS gateway. */
+export function ipfsUrl(cid: string): string {
+	return `${IPFS_GATEWAY}/ipfs/${encodeURIComponent(cid.replace(/^ipfs:\/\//, ''))}`;
+}
+
+/** The CID of an `ipfs://<CID>` URI, or `undefined` for any other URI. */
+export function ipfsCid(uri: string | undefined): string | undefined {
+	return uri?.startsWith('ipfs://') ? uri.slice('ipfs://'.length) || undefined : undefined;
+}
+
+/** `QmPj8M…r6VQyf`. */
+export function shortCid(cid: string): string {
+	return cid.length > 16 ? `${cid.slice(0, 6)}…${cid.slice(-6)}` : cid;
+}
+
+/** A block's page on Etherscan. */
+export function etherscanBlock(block: number): string {
+	return `${ETHERSCAN}/block/${block}`;
 }
 
 /** An address's page on Etherscan. */

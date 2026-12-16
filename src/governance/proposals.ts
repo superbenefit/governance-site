@@ -24,7 +24,7 @@ import { shortAddress } from './links.ts';
 export const LEGACY_BODY = 'off-chain';
 
 /** How a legacy Snapshot proposal is labelled. */
-export const LEGACY_LABEL = 'Legacy (off-chain)';
+export const LEGACY_LABEL = 'Legacy (Snapshot)';
 
 /** The query parameters of the filter form, in form order. */
 export const QUERY_PARAMS = ['body', 'status', 'type'] as const;
@@ -116,7 +116,7 @@ export function bodyNames(bodies: readonly Body[]): Map<string, string> {
 	return new Map(bodies.map((b) => [b.id.toLowerCase(), b.name]));
 }
 
-/** `General Circle`, `Legacy (off-chain)`, or a short address for a body not in the bodies document. */
+/** `General Circle`, `Legacy (Snapshot)`, or a short address for a body not in the bodies document. */
 export function bodyLabel(proposal: Pick<Proposal, 'source' | 'body'>, names: ReadonlyMap<string, string>): string {
 	if (proposal.source === 'snapshot' || !proposal.body) return LEGACY_LABEL;
 	return names.get(proposal.body.toLowerCase()) ?? shortAddress(proposal.body);

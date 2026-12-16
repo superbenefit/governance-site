@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 import { legacyRedirects } from './src/legacy-redirects.mjs';
@@ -19,6 +19,15 @@ export default defineConfig({
 	adapter: cloudflare({ imageService: 'passthrough' }),
 	// No sessions: the adapter then provisions no KV namespace.
 	session: false,
+	// GOVERNANCE_URL: a governance server origin for builds and `astro dev`,
+	// such as http://localhost:8787, set in the shell. Unset, they read
+	// https://governance.superbenefit.org. The deployed Worker always uses the
+	// GOVERNANCE service binding (src/loaders/governance.ts).
+	env: {
+		schema: {
+			GOVERNANCE_URL: envField.string({ context: 'server', access: 'public', optional: true, url: true }),
+		},
+	},
 	// Route caching in Workers Cache (docs/PLAN.md §7 Caching). The Cloudflare
 	// provider also turns on `"cache": { "enabled": true }` in the Worker's
 	// config in the Build Output (.cloudflare/output/v1/workers/default/

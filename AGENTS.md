@@ -25,7 +25,7 @@ npm run api:types  # regenerate types/governance-api.d.ts from the server's Open
 
 After a server API change, run `npm run api:types`, commit `types/governance-api.d.ts`, and run `npm run check`.
 
-`npm run check` and `npm run build` read the governance documents from `https://governance.superbenefit.org/api/v1/documents`, or from `GOVERNANCE_URL` when it is set in the shell (for a local server: `GOVERNANCE_URL=http://localhost:8787 npm run build`). They fail when the server can't be reached.
+`npm run dev`, `npm run check` and `npm run build` read the governance server at `https://governance.superbenefit.org`, or at `GOVERNANCE_URL` when it is set in the shell (for a local server: `GOVERNANCE_URL=http://localhost:8787 npm run build`). They fail when the server can't be reached.
 
 ## Layout
 
@@ -65,4 +65,4 @@ After a server API change, run `npm run api:types`, commit `types/governance-api
 - Workers Builds deploys the site when a change merges to the production branch (`main`): build command `npx cf build`, deploy command `npx cf deploy --prebuilt`. Never run `cf deploy` or upload versions by hand.
 - Domains and routes are set by a person in the Cloudflare dashboard, not in config. `cloudflare.config.ts` commits no account ID and no domain: Workers Builds supplies the account, and locally `CLOUDFLARE_ACCOUNT_ID` does. The site holds governance.superbenefit.org as a custom domain, and the server Worker answers governance.superbenefit.org/api/* through a route.
 - `bindings.text()` holds non-secret values only. Secrets are declared with `bindings.secret()` and set as Worker secrets.
-- The Worker's only binding besides `ASSETS` is `GOVERNANCE`, a service binding to the `governance-server` Worker. `GOVERNANCE_URL` is declared only in `development` mode (`astro dev`).
+- The Worker's only binding besides `ASSETS` is `GOVERNANCE`, a service binding to the `governance-server` Worker. `GOVERNANCE_URL` is not a Worker variable: it is an `astro:env` variable in `astro.config.mjs`, read by builds and `astro dev`. The deployed Worker always reads the server through `GOVERNANCE`.

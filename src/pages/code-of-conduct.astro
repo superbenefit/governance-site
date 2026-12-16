@@ -1,12 +1,12 @@
 ---
 /**
- * /code-of-conduct/: the governance repository's code of-conduct document, from the `rootDocs`
+ * /code-of-conduct/: the governance repository's code of conduct, from the `docs`
  * collection (src/content.config.ts), in the policy layout. Prerendered.
  */
 import { getEntry } from 'astro:content';
 import DocPage from '../components/DocPage.astro';
 
-const entry = await getEntry('rootDocs', 'code-of-conduct');
+const entry = await getEntry('docs', 'code-of-conduct');
 if (!entry) throw new Error('code-of-conduct: entry missing from the governance documents');
 ---
 

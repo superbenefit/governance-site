@@ -47,7 +47,7 @@ The server refuses a set of documents in which any file has no `title`, and keep
 
 ## How Documents Become Pages
 
-1. **Collections:** `src/content.config.ts` fills the `docs` collection, and `rootDocs` for the code of conduct and contributing guide, with `documentsLoader` from `src/loaders/governance.ts`.
+1. **Collections:** `src/content.config.ts` fills the `docs` collection with `documentsLoader` from `src/loaders/governance.ts`. Each entry keeps its repository path in `path`.
 2. **Validation:** each document must have a `title`; `description` is optional.
 3. **Prerendering:** `src/pages/[...slug].astro` prerenders one page per document with `src/components/DocPage.astro`, except the repository's root `index.md` and `policies/index.md`, whose places are taken by the site's overview and `/policies/` index.
 4. **Navigation:** each document appears in its body's sidebar group and on its body's page, and every document is listed on `/policies/`. Which folder belongs to which body is set in `src/site/docs.ts`.

@@ -1,12 +1,12 @@
 ---
 /**
- * /contributing/: the governance repository's contributing document, from the `rootDocs`
+ * /contributing/: the governance repository's contributing document, from the `docs`
  * collection (src/content.config.ts), in the policy layout. Prerendered.
  */
 import { getEntry } from 'astro:content';
 import DocPage from '../components/DocPage.astro';
 
-const entry = await getEntry('rootDocs', 'contributing');
+const entry = await getEntry('docs', 'contributing');
 if (!entry) throw new Error('contributing: entry missing from the governance documents');
 ---
 

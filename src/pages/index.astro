@@ -46,7 +46,7 @@ const recent =
 		: undefined;
 const openCount = proposalList?.filter((p) => statusOf(p, now).group === 'open').length ?? 0;
 
-const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+const docs = docLinks(await getCollection('docs'));
 const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
 // The documents every member is bound by, and the rules every body follows.
 const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);

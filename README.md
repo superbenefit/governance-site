@@ -73,7 +73,7 @@ governance-site/
 │   ├── site/                 # Page structure: navigation, body names, filters, statuses
 │   ├── styles/               # relaunch.css (design) and governance.css
 │   ├── cache.ts              # Route caching for governance pages
-│   ├── content.config.ts     # The docs and rootDocs collections
+│   ├── content.config.ts     # The docs collection
 │   └── live.config.ts        # Live collections: bodies, proposals, members, activities
 ├── types/                    # Generated API types (npm run api:types)
 ├── public/                   # Static assets

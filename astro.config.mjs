@@ -5,6 +5,7 @@ import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 import { legacyRedirects } from './src/legacy-redirects.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { governanceLinks } from './src/plugins/governance-links.mjs';
+import { snapshotProposals } from './src/plugins/snapshot-proposals.mjs';
 
 // Static output (Astro's default): agreements, policies, the Policies index
 // and the 404 page are prerendered, and routes that set
@@ -44,9 +45,10 @@ export default defineConfig({
 	// (src/legacy-redirects.mjs).
 	redirects: legacyRedirects,
 	// Links between governance documents point at site pages
-	// (src/plugins/governance-links.mjs). Sätteri is Astro's default Markdown
-	// processor.
-	markdown: { processor: satteri({ mdastPlugins: [governanceLinks] }) },
+	// (src/plugins/governance-links.mjs), and legacy proposal texts get the
+	// page's heading levels and gateway links (src/plugins/snapshot-proposals.mjs).
+	// Sätteri is Astro's default Markdown processor.
+	markdown: { processor: satteri({ mdastPlugins: [governanceLinks, snapshotProposals] }) },
 	// The relaunch's fonts, as in sb-website's astro.config.mjs. relaunch.css reads
 	// --font-playfair (headings) and --font-inter (body text).
 	fonts: [

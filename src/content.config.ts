@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
-import { documentsLoader } from './loaders/governance.ts';
+import { documentsLoader, snapshotProposalsLoader } from './loaders/governance.ts';
 
 /**
  * The governance repository's documents, read from the governance server at
@@ -27,5 +27,16 @@ export const collections = {
 		// title, description and path are what the site reads; other front
 		// matter keys (such as showHero) are kept.
 		schema: z.looseObject({ title: z.string(), description: z.string().optional(), path: z.string() }),
+	}),
+	/**
+	 * SuperBenefit's 16 legacy Snapshot proposals, by slug (`14-L`), with
+	 * their Markdown text as signed (snapshotProposalsLoader). They never
+	 * change. src/pages/proposals/[slug].astro renders the text with
+	 * render(); the rest of a legacy proposal comes from the live
+	 * `proposals` collection.
+	 */
+	snapshotProposals: defineCollection({
+		loader: snapshotProposalsLoader(),
+		schema: z.object({ authors: z.array(z.string()).optional() }),
 	}),
 };

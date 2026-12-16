@@ -752,6 +752,10 @@ export interface components {
             snapshotBlock?: number;
             /** @description Sanitized HTML; for a legacy proposal its Markdown text, HTML-escaped, as paragraphs with <br> line breaks; omitted when there is none. */
             description?: string;
+            /** @description Legacy proposals only: the proposal's text in Markdown, exactly as its author signed it on Snapshot. */
+            markdown?: string;
+            /** @description Legacy proposals only: the authors the proposal's text names, when it names them. Snapshot records only the wallet that submitted it. */
+            authors?: string[];
             actions: components["schemas"]["Action"][];
             /** @description Archived proposals only: every creation, vote or approval, and execution, in block and log order. */
             activities?: components["schemas"]["Activity"][];

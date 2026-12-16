@@ -20,11 +20,13 @@
  *   entry comes back as `undefined`, which Astro turns into a
  *   `LiveEntryNotFoundError`.
  *
- * Documents loader (§7, Documents): at build time, `documentsLoader` reads
+ * Build-time loaders (§7, Documents): at build time, `documentsLoader` reads
  * `/api/v1/documents` once over HTTPS, from `GOVERNANCE_URL` in the build's
  * environment or else the server's public origin, and fills the `docs`
- * collection (src/content.config.ts). A build that cannot read the documents
- * fails, so it never replaces the live site with an empty one.
+ * collection (src/content.config.ts). `snapshotProposalsLoader` reads the 16
+ * legacy Snapshot proposals the same way and fills `snapshotProposals` with
+ * their Markdown text. A build that cannot read them fails, so it never
+ * replaces the live site with an empty one.
  *
  * Types come from the server's OpenAPI document (`npm run api:types`), so the
  * site has no second schema of the API.
@@ -42,10 +44,13 @@ export type Activity = Schemas['Activity'];
 export type ProposalSummary = Schemas['Proposal'];
 export type ProposalDetail = Schemas['ProposalDetail'];
 /**
- * A proposal entry: the list item from `getLiveCollection`, plus the
- * description, decoded actions and activities from `getLiveEntry`.
+ * A proposal entry: the list item from `getLiveCollection`, plus the decoded
+ * actions and activities from `getLiveEntry`. `getLiveEntry` also gives an
+ * on-chain proposal's description, sanitized HTML from the server, as the
+ * entry's rendered content, for `render()`. A legacy proposal's text is in the
+ * `snapshotProposals` collection.
  */
-export type Proposal = ProposalSummary & Partial<Pick<ProposalDetail, 'description' | 'actions' | 'activities'>>;
+export type Proposal = ProposalSummary & Partial<Pick<ProposalDetail, 'actions' | 'activities'>>;
 
 /** `getLiveCollection('bodies', filter)`. */
 export interface BodyFilter {
@@ -341,8 +346,9 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 			try {
 				const doc = await read<ProposalDetail>(proposalPath(filter.id));
 				if (doc === null) return undefined;
-				const { '@context': _context, ...proposal } = doc;
-				return proposalEntry(proposal);
+				const { '@context': _context, description, markdown: _markdown, authors: _authors, ...proposal } = doc;
+				const entry = proposalEntry(proposal);
+				return proposal.source === 'aragon' && description ? { ...entry, rendered: { html: description } } : entry;
 			} catch (cause) {
 				return failure(cause);
 			}
@@ -401,7 +407,7 @@ export function governanceLoader<C extends GovernanceCollection>(collection: C):
 export type GovernanceDocument = Schemas['Document'];
 type DocumentSet = Schemas['Documents'];
 
-/** Origin the build reads the documents from when `GOVERNANCE_URL` is not set. */
+/** Origin the build reads the documents and legacy proposals from when `GOVERNANCE_URL` is not set. */
 export const DOCUMENTS_ORIGIN = 'https://governance.superbenefit.org';
 
 function buildEnv(name: string): string | undefined {
@@ -409,23 +415,27 @@ function buildEnv(name: string): string | undefined {
 	return value?.trim() || undefined;
 }
 
-async function fetchDocuments(): Promise<DocumentSet> {
-	const url = new URL('/api/v1/documents', buildEnv('GOVERNANCE_URL') ?? DOCUMENTS_ORIGIN);
+/** A JSON document of the API at build time, from `GOVERNANCE_URL` or else the server's public origin. */
+async function buildRead<T>(path: string): Promise<T> {
+	const url = new URL(path, buildEnv('GOVERNANCE_URL') ?? DOCUMENTS_ORIGIN);
 	let response: Response;
 	try {
 		response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
 	} catch (cause) {
-		throw new GovernanceError(`The governance documents could not be read from ${url.href}.`, undefined, { cause });
+		throw new GovernanceError(`The governance server could not be read at ${url.href}.`, undefined, { cause });
 	}
 	if (!response.ok) throw new GovernanceError(`${url.href} answered ${response.status}.`, response.status);
-	let set: DocumentSet;
 	try {
-		set = (await response.json()) as DocumentSet;
+		return (await response.json()) as T;
 	} catch (cause) {
 		throw new GovernanceError(`${url.href} sent a body that is not JSON.`, response.status, { cause });
 	}
+}
+
+async function fetchDocuments(): Promise<DocumentSet> {
+	const set = await buildRead<DocumentSet>('/api/v1/documents');
 	if (!Array.isArray(set?.documents) || set.documents.length === 0) {
-		throw new GovernanceError(`${url.href} has no documents: the server has not loaded the governance repository yet.`);
+		throw new GovernanceError('The governance server has no documents: it has not loaded the governance repository yet.');
 	}
 	return set;
 }
@@ -464,6 +474,41 @@ export function documentsLoader(): Loader {
 				store.set({ id, data, body, digest, rendered });
 			}
 			for (const id of store.keys()) if (!ids.has(id)) store.delete(id);
+		},
+	};
+}
+
+/**
+ * The content loader of the `snapshotProposals` collection: SuperBenefit's
+ * legacy Snapshot proposals, with their slug as the entry id (`14-L`). The
+ * text is Markdown, exactly as each proposal was signed, rendered with the
+ * site's Markdown processor. `authors` lists the authors the text names,
+ * when it names them.
+ *
+ * The Markdown is rendered with `source: snapshot` in its front matter, which
+ * src/plugins/snapshot-proposals.mjs reads to adjust these texts for the
+ * proposal page.
+ */
+export function snapshotProposalsLoader(): Loader {
+	return {
+		name: 'governance-snapshot-proposals',
+		async load({ store, parseData, renderMarkdown, generateDigest }) {
+			const doc = await buildRead<ProposalsDocument>('/api/v1/proposals');
+			const slugs = list(doc.proposals, 'proposals')
+				.filter((p) => p.source === 'snapshot')
+				.map((p) => p.slug);
+			for (const slug of slugs) {
+				const detail = await buildRead<ProposalDetail>(proposalPath(slug));
+				if (typeof detail.markdown !== 'string') {
+					throw new GovernanceError(`The governance server sends no Markdown text for legacy proposal ${slug}.`);
+				}
+				const digest = generateDigest({ markdown: detail.markdown, authors: detail.authors ?? null });
+				if (store.get(slug)?.digest === digest) continue;
+				const data = await parseData({ id: slug, data: detail.authors ? { authors: detail.authors } : {} });
+				const rendered = await renderMarkdown(`---\n${JSON.stringify({ source: 'snapshot' })}\n---\n${detail.markdown}`);
+				store.set({ id: slug, data, body: detail.markdown, digest, rendered });
+			}
+			for (const id of store.keys()) if (!slugs.includes(id)) store.delete(id);
 		},
 	};
 }

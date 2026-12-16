@@ -41,7 +41,7 @@ After a server API change, run `npm run api:types`, commit `types/governance-api
 - `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`, and from the old `/governance/` body pages to the new ones.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered. Call it in the page file, never in a component: a component's frontmatter runs after the response headers are sent, so its caching is lost. The body pages load their data with `loadBodyPageData()` (`src/site/body-data.ts`) for this reason.
 - `src/styles/`: the global stylesheets.
-- `types/`: generated API types and the `cloudflare:workers` declaration.
+- `types/`: the API types generated from the governance server's OpenAPI document (`npm run api:types`). The `cloudflare:workers` types are the ones `@astrojs/cloudflare` generates in `.cloudflare/types/`.
 - `astro.config.mjs`: integrations, the Markdown processor and `routeRules`. A new governance route goes in `routeRules`.
 - `.docs/`: ARCHITECTURE.md, CONTENT.md, DEVELOPMENT.md and research notes.
 

@@ -256,7 +256,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description governanceURI: who can do what, in plain language, generated from the same data as the bodies document. */
+                /** @description governanceURI: the governance repository's GOVERNANCE.md, followed by who can do what on chain, in plain language, generated from the same data as the bodies document. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -612,7 +612,7 @@ export interface components {
             id: string;
             /** @description The title; omitted while the metadata is pending. */
             name?: string;
-            /** @description ipfs://<metadata CID>; for a legacy proposal its Snapshot page. */
+            /** @description ipfs://<metadata CID>; for a legacy proposal ipfs://<CID> of the signed proposal message Snapshot stored on IPFS. */
             contentURI?: string;
             /**
              * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED or REJECTED; for a legacy proposal Snapshot's final state (closed).
@@ -633,7 +633,7 @@ export interface components {
             /** @description CAIP-10 id of the plugin, as in /api/v1/bodies; omitted for a legacy proposal. */
             body?: string;
             /**
-             * @description aragon (on chain) or snapshot (legacy, off chain).
+             * @description aragon (voted on chain through Aragon) or snapshot (legacy: votes were signed messages stored on IPFS, with voting power read from the chain).
              * @enum {string}
              */
             source: "aragon" | "snapshot";
@@ -661,6 +661,11 @@ export interface components {
                 /** @description The proposal's Snapshot page (legacy proposals). */
                 snapshot?: string;
             };
+            /**
+             * @description Extension, legacy proposals only: the Ethereum block at which Snapshot read each voter's voting power from token balances.
+             * @example 14314744
+             */
+            snapshotBlock?: number;
         };
         CallDataEVM: {
             /** @enum {string} */
@@ -691,7 +696,7 @@ export interface components {
             id: string;
             /** @description The title; omitted while the metadata is pending. */
             name?: string;
-            /** @description ipfs://<metadata CID>; for a legacy proposal its Snapshot page. */
+            /** @description ipfs://<metadata CID>; for a legacy proposal ipfs://<CID> of the signed proposal message Snapshot stored on IPFS. */
             contentURI?: string;
             /**
              * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED or REJECTED; for a legacy proposal Snapshot's final state (closed).
@@ -712,7 +717,7 @@ export interface components {
             /** @description CAIP-10 id of the plugin, as in /api/v1/bodies; omitted for a legacy proposal. */
             body?: string;
             /**
-             * @description aragon (on chain) or snapshot (legacy, off chain).
+             * @description aragon (voted on chain through Aragon) or snapshot (legacy: votes were signed messages stored on IPFS, with voting power read from the chain).
              * @enum {string}
              */
             source: "aragon" | "snapshot";
@@ -740,7 +745,12 @@ export interface components {
                 /** @description The proposal's Snapshot page (legacy proposals). */
                 snapshot?: string;
             };
-            /** @description Sanitized HTML; omitted when there is none. */
+            /**
+             * @description Extension, legacy proposals only: the Ethereum block at which Snapshot read each voter's voting power from token balances.
+             * @example 14314744
+             */
+            snapshotBlock?: number;
+            /** @description Sanitized HTML; for a legacy proposal its Markdown text, HTML-escaped, as paragraphs with <br> line breaks; omitted when there is none. */
             description?: string;
             actions: components["schemas"]["Action"][];
             /** @description Archived proposals only: every creation, vote or approval, and execution, in block and log order. */
@@ -809,6 +819,11 @@ export interface components {
             tx?: string;
             /** @description Log index in the block; omitted for a legacy vote. */
             logIndex?: number;
+            /**
+             * @description Extension, legacy votes only: the CID of the signed vote message Snapshot stored on IPFS, which anyone can fetch to check the voter's signature.
+             * @example bafkreifjswaioi7pjp7hyzlroit2in47jolko54ohdxqwwerpnatubwnje
+             */
+            ipfs?: string;
         };
         ActivityLog: {
             /** @enum {string} */

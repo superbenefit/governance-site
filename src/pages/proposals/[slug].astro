@@ -9,7 +9,8 @@
  *   server records approvals and votes only when it archives a proposal.
  * - Archived: the same, with the result, the votes, the decoded actions and
  *   the execution record.
- * - Legacy: the Snapshot record, its result and its votes.
+ * - Legacy: the Snapshot record, its result and its votes, with links to the
+ *   signed proposal and votes on IPFS and the block voting power was read at.
  *
  * Archived and legacy pages never change, so they are cached for 30 days
  * (src/cache.ts).
@@ -26,7 +27,7 @@ import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { isNotFound, kindName, membershipsIn } from '../../governance/describe.ts';
-import { accountLink, addressOf, etherscanAddress, memberAddressSet, shortAddress } from '../../governance/links.ts';
+import { accountLink, addressOf, etherscanAddress, etherscanBlock, ipfsCid, ipfsUrl, memberAddressSet, shortAddress, shortCid } from '../../governance/links.ts';
 import { actionViews, proposalView, recordRows, voteRows, votingEnded } from '../../governance/proposal.ts';
 import { titleOf } from '../../governance/proposals.ts';
 import { siteBodyOf, siteBodyPath } from '../../site/bodies.ts';
@@ -75,6 +76,10 @@ const approvals = proposal ? approvalsOf(proposal) : undefined;
 const actions = proposal && view === 'archived' ? actionViews(proposal.actions) : [];
 const records = proposal ? recordRows(proposal) : [];
 const space = proposal ? snapshotSpace(proposal.links.snapshot) : undefined;
+// A legacy proposal's record: its signed message on IPFS and the block voting power was read at.
+const legacyCid = legacy ? ipfsCid(proposal?.contentURI) : undefined;
+const legacyBlock = legacy ? proposal?.snapshotBlock : undefined;
+const legacyRecord = legacyCid !== undefined || legacyBlock !== undefined;
 const title = proposal ? titleOf(proposal) : '';
 
 const toc = legacy
@@ -82,6 +87,7 @@ const toc = legacy
 			{ slug: 'proposal', text: 'The proposal' },
 			{ slug: 'result', text: 'Result' },
 			...(votes.length ? [{ slug: 'votes', text: 'Votes' }] : []),
+			...(legacyRecord ? [{ slug: 'record', text: 'Record' }] : []),
 		]
 	: [
 			{ slug: 'proposes', text: 'What it proposes' },
@@ -180,7 +186,10 @@ const toc = legacy
 
 			{legacy && (
 				<Callout style="margin-top: 1rem">
-					<p>This vote was held on Snapshot, which counts votes off-chain, so there is no blockchain transaction for it.</p>
+					<p>
+						This vote was held on Snapshot. Each vote was signed by the voter's wallet and stored on IPFS, so anyone can check who voted and how. Voting
+						power came from token balances recorded on the blockchain.
+					</p>
 				</Callout>
 			)}
 
@@ -280,6 +289,16 @@ const toc = legacy
 																<EvidenceLinks evidence={vote.evidence} />
 															</>
 														)}
+														{!vote.evidence && vote.ipfs && (
+															<>
+																<br />
+																<span class="evidence">
+																	<a href={ipfsUrl(vote.ipfs)} rel="external noopener">
+																		Signed vote
+																	</a>
+																</span>
+															</>
+														)}
 													</td>
 												</tr>
 											))}
@@ -355,6 +374,42 @@ const toc = legacy
 									{site.name} {kindName(body).toLowerCase()}{' '}
 									<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
 										{shortAddress(addressOf(body.id))}
+									</a>
+								</dd>
+							</div>
+						)}
+					</dl>
+				</>
+			)}
+
+			{legacyRecord && (
+				<>
+					<h2 id="record" class="h3" style="margin-top: 2.5rem">Record</h2>
+					<dl class="ledger">
+						{legacyCid && (
+							<div>
+								<dt class="caps">Proposal</dt>
+								<dd>
+									Signed by its author and stored on IPFS as{' '}
+									<a class="mono" href={ipfsUrl(legacyCid)} rel="external noopener">
+										{shortCid(legacyCid)}
+									</a>
+								</dd>
+							</div>
+						)}
+						{votes.some((v) => v.ipfs) && (
+							<div>
+								<dt class="caps">Votes</dt>
+								<dd>Each vote above has a Signed vote link to its message on IPFS.</dd>
+							</div>
+						)}
+						{legacyBlock !== undefined && (
+							<div>
+								<dt class="caps">Voting power</dt>
+								<dd>
+									Read from token balances as of Ethereum block{' '}
+									<a class="mono" href={etherscanBlock(legacyBlock)} rel="external noopener">
+										{legacyBlock}
 									</a>
 								</dd>
 							</div>

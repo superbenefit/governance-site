@@ -119,7 +119,13 @@ body { background: var(--color-cream); }
 
 /* Subdomain footer */
 .ft--sub .ft__grid { padding-block: var(--space-xl-half); }
-@media (min-width:900px){ .ft--sub .ft__grid { grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); } }
+/* On wide screens the three groups spread across the full width with equal
+   space between them: the mark at the left edge, the sites in the middle and
+   the icons at the right edge, all lined up along the top. */
+@media (min-width:900px){
+  .ft--sub .ft__grid { grid-template-columns: repeat(3, auto); justify-content: space-between; align-items: start; }
+  .ft--sub .ft__icons { margin-inline-end: -.625rem; }
+}
 
 .spec2 { display:grid; grid-template-columns: 9rem minmax(0,1fr); gap: var(--space-md); align-items: baseline; padding-block: 1rem; border-top: var(--rule); }
 .spec2:last-child { border-bottom: var(--rule); }

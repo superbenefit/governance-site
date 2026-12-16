@@ -139,17 +139,17 @@ const API_BASE = 'https://governance.superbenefit.org/api';
 export const API_LINKS = {
 	docs: `${API_BASE}/v1/openapi.json`,
 	endpoints: [
-		{ path: '/v1/dao', href: `${API_BASE}/v1/dao`, text: "SuperBenefit DAO's daoURI document (DAOIP-2), which links to the documents below" },
-		{ path: '/v1/bodies', href: `${API_BASE}/v1/bodies`, text: 'Each governing body with its settings and permissions' },
-		{ path: '/v1/members', href: `${API_BASE}/v1/members`, text: 'Every member of every body, with their roles, voting power and delegations' },
-		{ path: '/v1/proposals', href: `${API_BASE}/v1/proposals`, text: 'Every proposal, on-chain and legacy Snapshot votes, with summaries' },
-		{ path: '/v1/proposals/{slug}', href: `${API_BASE}/v1/proposals/GCP-1`, text: "One proposal with its description, its actions and, once it's closed, its votes" },
-		{ path: '/v1/activity', href: `${API_BASE}/v1/activity`, text: 'Every creation, vote, approval and execution of closed and legacy proposals' },
-		{ path: '/v1/governance.md', href: `${API_BASE}/v1/governance.md`, text: 'Who can do what in each body, in plain language, as one Markdown document' },
-		{ path: '/v1/documents', href: `${API_BASE}/v1/documents`, text: 'The agreements, policies, proposal templates and guides, as Markdown' },
-		{ path: '/v1/contracts', href: `${API_BASE}/v1/contracts`, text: "The DAO's contracts (DAOIP-2)" },
-		{ path: '/v1/status', href: `${API_BASE}/v1/status`, text: "The data sync's health and any gaps in the data" },
-		{ path: '/v1/openapi.json', href: `${API_BASE}/v1/openapi.json`, text: 'The OpenAPI specification for this API' },
+		{ path: '/api/v1/dao', href: `${API_BASE}/v1/dao`, text: "SuperBenefit DAO's daoURI document (DAOIP-2), which links to the documents below" },
+		{ path: '/api/v1/bodies', href: `${API_BASE}/v1/bodies`, text: 'Each governing body with its settings and permissions' },
+		{ path: '/api/v1/members', href: `${API_BASE}/v1/members`, text: 'Every member of every body, with their roles, voting power and delegations' },
+		{ path: '/api/v1/proposals', href: `${API_BASE}/v1/proposals`, text: 'Every proposal, on-chain and legacy Snapshot votes, with summaries' },
+		{ path: '/api/v1/proposals/{slug}', href: `${API_BASE}/v1/proposals/GCP-1`, text: "One proposal with its description, its actions and, once it's closed, its votes" },
+		{ path: '/api/v1/activity', href: `${API_BASE}/v1/activity`, text: 'Every creation, vote, approval and execution of closed and legacy proposals' },
+		{ path: '/api/v1/governance.md', href: `${API_BASE}/v1/governance.md`, text: "SuperBenefit's governance document (GOVERNANCE.md), followed by what each body can do, in plain language, as one Markdown document" },
+		{ path: '/api/v1/documents', href: `${API_BASE}/v1/documents`, text: 'The agreements, policies, proposal templates and guides, as Markdown' },
+		{ path: '/api/v1/contracts', href: `${API_BASE}/v1/contracts`, text: "The DAO's contracts (DAOIP-2)" },
+		{ path: '/api/v1/status', href: `${API_BASE}/v1/status`, text: "The data sync's health and any gaps in the data" },
+		{ path: '/api/v1/openapi.json', href: `${API_BASE}/v1/openapi.json`, text: 'The OpenAPI specification for this API' },
 	],
 } as const;
 

@@ -18,7 +18,7 @@ import NotFound from '../../../components/NotFound.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
 import { cachePage } from '../../../cache.ts';
 import { isNotFound } from '../../../governance/describe.ts';
-import { blockscoutAddress, etherscanAddress, memberPath, shortAddress } from '../../../governance/links.ts';
+import { blockscoutAddress, etherscanAddress, ipfsUrl, memberPath, shortAddress } from '../../../governance/links.ts';
 import { isTokenHolding, membershipViews, memberVotes } from '../../../governance/members.ts';
 import { formatTime } from '../../../governance/proposal.ts';
 import { sideCounts } from '../../../site/counts.ts';
@@ -51,7 +51,7 @@ const memberships = member ? membershipViews(member, bodyList) : [];
 const tokenColumns = member ? member.memberships.some(isTokenHolding) : false;
 const votes = member && activities.entries ? memberVotes(activities.entries.map((e) => e.data), member.address) : undefined;
 const counting = votes?.filter((v) => v.counts).length ?? 0;
-const anyOnChain = votes?.some((v) => !v.legacy) ?? false;
+const anyEvidence = votes?.some((v) => v.evidence || v.ipfs) ?? false;
 const holding = memberships.find((m) => m.weight !== undefined);
 const toc = [
 	{ slug: 'memberships', text: 'Memberships' },
@@ -199,7 +199,7 @@ const toc = [
 									<th scope="col">Vote</th>
 									<th scope="col" class="num">Voting power</th>
 									<th scope="col">When</th>
-									{anyOnChain && <th scope="col">Evidence</th>}
+									{anyEvidence && <th scope="col">Evidence</th>}
 								</tr>
 							</thead>
 							<tbody>
@@ -211,7 +211,21 @@ const toc = [
 										<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
 										<td class="num">{vote.weight}</td>
 										<td class="when">{formatTime(vote.time)}</td>
-										{anyOnChain && <td>{vote.evidence ? <EvidenceLinks evidence={vote.evidence} /> : 'Snapshot'}</td>}
+										{anyEvidence && (
+											<td>
+												{vote.evidence ? (
+													<EvidenceLinks evidence={vote.evidence} />
+												) : vote.ipfs ? (
+													<span class="evidence">
+														<a href={ipfsUrl(vote.ipfs)} rel="external noopener">
+															Signed vote
+														</a>
+													</span>
+												) : (
+													'Snapshot'
+												)}
+											</td>
+										)}
 									</tr>
 								))}
 							</tbody>

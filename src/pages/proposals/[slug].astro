@@ -1,8 +1,8 @@
 ---
 /**
- * /proposals/[slug]: one proposal, rendered on request, as the kit's
- * Proposal screen (an open or archived Aragon proposal) or Record screen (a
- * legacy Snapshot vote). An unknown slug is a 404.
+ * /proposals/[slug]: one proposal, rendered on request: an open or archived
+ * Aragon proposal, or the record of a legacy Snapshot vote. An unknown slug
+ * is a 404.
  *
  * - Open: who decides, who proposed it, when voting opened and ends, what it
  *   proposes, where it stands, its on-chain record, and Open in Aragon. The
@@ -17,8 +17,14 @@
  */
 import Base from '../../layouts/Base.astro';
 import Docs from '../../layouts/Docs.astro';
-import Icon from '../../components/Icon.astro';
+import Bar from '../../components/Bar.astro';
+import Button from '../../components/Button.astro';
+import ButtonRow from '../../components/ButtonRow.astro';
 import Callout from '../../components/Callout.astro';
+import DataTable from '../../components/DataTable.astro';
+import Icon from '../../components/Icon.astro';
+import Ledger from '../../components/Ledger.astro';
+import PageHead from '../../components/PageHead.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import NotFound from '../../components/NotFound.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
@@ -113,23 +119,29 @@ const toc = legacy
 		</Docs>
 	) : (
 		<Docs title={`${proposal.slug}: ${title}`} description={proposal.summary ?? `Proposal ${proposal.slug} in SuperBenefit's governance records.`} section="Proposals" counts={counts} toc={toc} sideHref={legacy ? '/proposals/?body=legacy' : site?.featured ? `/proposals/?body=${site.key}` : undefined}>
-			<p class="crumbs caps">
-				<a href="/proposals/">Proposals</a>
-				<span aria-hidden="true">/</span>
-				{legacy ? <a href="/proposals/?body=legacy">Legacy votes</a> : site && body ? <a href={siteBodyPath(body)}>{site.name}</a> : <span>Unknown body</span>}
-				<span aria-hidden="true">/</span>
-				<span>{proposal.slug}</span>
-			</p>
-			<div class="dhead governance-proposal" data-slug={proposal.slug} data-source={proposal.source} data-view={view}>
-				<div class="meta">
+			<PageHead
+				data-slug={proposal.slug}
+				data-source={proposal.source}
+				data-view={view}
+				crumbs={[
+					{ label: 'Proposals', href: '/proposals/' },
+					legacy
+						? { label: 'Legacy votes', href: '/proposals/?body=legacy' }
+						: site && body
+							? { label: site.name, href: siteBodyPath(body) }
+							: { label: 'Unknown body' },
+					{ label: proposal.slug },
+				]}
+				title={title}
+				lede={proposal.summary}
+			>
+				<Fragment slot="meta">
 					<StatusPill status={status} />
 					<span class="caps">{proposal.slug}</span>
-				</div>
-				<h1 class="display">{title}</h1>
-				{proposal.summary && <p class="lede">{proposal.summary}</p>}
-			</div>
+				</Fragment>
+			</PageHead>
 
-			<dl class="ledger">
+			<Ledger>
 				{!legacy && (
 					<div>
 						<dt class="caps">Decided by</dt>
@@ -184,10 +196,10 @@ const toc = legacy
 						)}
 					</>
 				)}
-			</dl>
+			</Ledger>
 
 			{legacy && (
-				<Callout style="margin-top: 1rem">
+				<Callout class="note">
 					<p>
 						This vote was held on Snapshot. Each vote was signed by the voter's wallet and stored on IPFS, so anyone can check who voted and how. Voting
 						power came from token balances recorded on the blockchain.
@@ -195,29 +207,29 @@ const toc = legacy
 				</Callout>
 			)}
 
-			<h2 id={legacy ? 'proposal' : 'proposes'} class="h3" style="margin-top: 2.5rem">
+			<h2 id={legacy ? 'proposal' : 'proposes'} class="h3">
 				{legacy ? 'The proposal' : 'What it proposes'}
 			</h2>
 			{Content ? (
-				<div class="prose proposal-description" style="margin-top: 1rem">
+				<div class="prose proposal-description">
 					<Content />
 				</div>
 			) : (
-				<p style="margin-top: 1rem" class="muted">This proposal has no description.</p>
+				<p class="below muted">This proposal has no description.</p>
 			)}
 
 			{open ? (
 				<>
-					<h2 id="stands" class="h3" style="margin-top: 2.5rem">Where it stands</h2>
+					<h2 id="stands" class="h3">Where it stands</h2>
 					{approvals && (
-						<p style="margin-top: 1rem">
+						<p class="below">
 							<b>
 								{approvals.approvals} of the {approvals.needed ?? '?'} required approvals
 							</b>
 							{signers !== undefined && site && <span class="muted"> from the {site.name}'s {signers} signers</span>}
 						</p>
 					)}
-					<Callout icon="clock" style="margin-top: 1rem">
+					<Callout icon="clock" class="note">
 						<p>
 							{ended
 								? `Voting ended on ${formatDate(proposal.endDate ?? now)}. The result will be shown here once the governance records are updated.`
@@ -227,22 +239,20 @@ const toc = legacy
 				</>
 			) : (
 				<>
-					<h2 id="result" class="h3" style="margin-top: 2.5rem">Result</h2>
+					<h2 id="result" class="h3">Result</h2>
 					{bars.length > 0 ? (
-						<div class="tally" style="margin-top: 1rem">
+						<div class="tally">
 							{bars.map((bar, i) => (
-								<div class="tally__row">
+								<div class="tally-row">
 									<span class="caps">{bar.label}</span>
-									<div class="tally__bar" role="img" aria-label={`${bar.percent} percent`}>
-										<span style={`width: ${bar.percent}%${i === 0 && bar.percent > 0 ? '; background: var(--color-green-sage)' : ''}`}></span>
-									</div>
+									<Bar percent={bar.percent} fill={i === 0 && bar.percent > 0 ? 'sage' : 'none'} role="img" aria-label={`${bar.percent} percent`} />
 									<b>{bar.value}</b>
 								</div>
 							))}
-							{legacy && space && <p class="muted" style="font-size: var(--text-sm)">Votes were counted by Snapshot in the {space} space.</p>}
+							{legacy && space && <p class="counted muted">Votes were counted by Snapshot in the {space} space.</p>}
 						</div>
 					) : approvals ? (
-						<p style="margin-top: 1rem">
+						<p class="below">
 							<b>{status.label}</b>
 							<span class="muted">
 								{' '}
@@ -251,65 +261,61 @@ const toc = legacy
 							</span>
 						</p>
 					) : (
-						<p style="margin-top: 1rem">
+						<p class="below">
 							<b>{status.label}.</b>
 						</p>
 					)}
 					{votes.length > 0 && (
 						<>
-							<h2 id="votes" class="h3" style="margin-top: 2.5rem">
+							<h2 id="votes" class="h3">
 								{votes.every((v) => v.choice === 'Approved') ? 'Approvals' : 'Votes'}
 							</h2>
-							<p style="margin-top: .5rem">
+							<p class="lead-in">
 								{votesLine(votes)}
 								{votes.some((v) => !v.counts) && ' A vote that was later changed is struck through and does not count.'}
 							</p>
-							<div style="margin-top: 1rem">
-								<div class="tbl-wrap">
-									<table class="tbl proposal-votes" style={hasWeights ? 'min-width: 34rem' : undefined}>
-										<thead>
-											<tr>
-												<th scope="col">Voter</th>
-												<th scope="col">Choice</th>
-												{hasWeights && <th scope="col" class="num">Voting power</th>}
-												<th scope="col">Date</th>
-											</tr>
-										</thead>
-										<tbody>
-											{votes.map((vote) => (
-												<tr data-counts={String(vote.counts)}>
-													<td>
-														<a class="mono" href={account(vote.member).href} rel={account(vote.member).external ? 'external noopener' : undefined}>
-															{shortAddress(addressOf(vote.member))}
-														</a>
-													</td>
-													<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
-													{hasWeights && <td class="num">{vote.weight}</td>}
-													<td>
-														{formatDate(vote.time)}
-														{vote.evidence && (
-															<>
-																<br />
-																<EvidenceLinks evidence={vote.evidence} />
-															</>
-														)}
-														{!vote.evidence && vote.ipfs && (
-															<>
-																<br />
-																<span class="evidence">
-																	<a href={ipfsUrl(vote.ipfs)} rel="external noopener">
-																		Signed vote
-																	</a>
-																</span>
-															</>
-														)}
-													</td>
-												</tr>
-											))}
-										</tbody>
-									</table>
-								</div>
-							</div>
+							<DataTable class:list={['proposal-votes', { weighted: hasWeights }]}>
+								<thead>
+									<tr>
+										<th scope="col">Voter</th>
+										<th scope="col">Choice</th>
+										{hasWeights && <th scope="col" class="num">Voting power</th>}
+										<th scope="col">Date</th>
+									</tr>
+								</thead>
+								<tbody>
+									{votes.map((vote) => (
+										<tr data-counts={String(vote.counts)}>
+											<td>
+												<a class="mono" href={account(vote.member).href} rel={account(vote.member).external ? 'external noopener' : undefined}>
+													{shortAddress(addressOf(vote.member))}
+												</a>
+											</td>
+											<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
+											{hasWeights && <td class="num">{vote.weight}</td>}
+											<td>
+												{formatDate(vote.time)}
+												{vote.evidence && (
+													<>
+														<br />
+														<EvidenceLinks evidence={vote.evidence} />
+													</>
+												)}
+												{!vote.evidence && vote.ipfs && (
+													<>
+														<br />
+														<span class="signed">
+															<a href={ipfsUrl(vote.ipfs)} rel="external noopener">
+																Signed vote
+															</a>
+														</span>
+													</>
+												)}
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</DataTable>
 						</>
 					)}
 				</>
@@ -317,9 +323,9 @@ const toc = legacy
 
 			{actions.length > 0 && (
 				<>
-					<h2 id="actions" class="h3" style="margin-top: 2.5rem">What it does</h2>
-					<p style="margin-top: .5rem">When it was carried out, this proposal made {actions.length === 1 ? 'this call' : `these ${actions.length} calls`} on Ethereum.</p>
-					<ol class="actions-list" style="margin-top: 1rem">
+					<h2 id="actions" class="h3">What it does</h2>
+					<p class="lead-in">When it was carried out, this proposal made {actions.length === 1 ? 'this call' : `these ${actions.length} calls`} on Ethereum.</p>
+					<ol class="actions-list">
 						{actions.map((action) => (
 							<li data-decoded={String(action.decoded)}>
 								<p>
@@ -330,7 +336,7 @@ const toc = legacy
 									{action.value && `, sending ${action.value}`}
 								</p>
 								{action.args.length > 0 && (
-									<dl class="ledger">
+									<Ledger class="args">
 										{action.args.map((arg) => (
 											<div>
 												<dt class="caps">{arg.label}</dt>
@@ -344,7 +350,7 @@ const toc = legacy
 												</dd>
 											</div>
 										))}
-									</dl>
+									</Ledger>
 								)}
 								<details>
 									<summary>Raw calldata</summary>
@@ -358,8 +364,8 @@ const toc = legacy
 
 			{!legacy && (records.length > 0 || body) && (
 				<>
-					<h2 id="record" class="h3" style="margin-top: 2.5rem">On-chain record</h2>
-					<dl class="ledger">
+					<h2 id="record" class="h3">On-chain record</h2>
+					<Ledger>
 						{records.map((record) => (
 							<div>
 								<dt class="caps">{record.label === 'Created' ? 'Created in' : 'Carried out in'}</dt>
@@ -382,14 +388,14 @@ const toc = legacy
 								</dd>
 							</div>
 						)}
-					</dl>
+					</Ledger>
 				</>
 			)}
 
 			{legacyRecord && (
 				<>
-					<h2 id="record" class="h3" style="margin-top: 2.5rem">Record</h2>
-					<dl class="ledger">
+					<h2 id="record" class="h3">Record</h2>
+					<Ledger>
 						{legacyCid && (
 							<div>
 								<dt class="caps">Proposal</dt>
@@ -418,23 +424,105 @@ const toc = legacy
 								</dd>
 							</div>
 						)}
-					</dl>
+					</Ledger>
 				</>
 			)}
 
-			<div class="row-gap" style="margin-top: 2rem">
+			<ButtonRow class="links">
 				{proposal.links.aragon && (
-					<a class="btn btn--ink open-in-aragon" href={proposal.links.aragon} rel="external noopener">
+					<Button variant="ink" href={proposal.links.aragon} rel="external noopener">
 						{open && !ended ? 'Vote in Aragon' : 'Open in Aragon'} <Icon name="ext" />
-					</a>
+					</Button>
 				)}
 				{proposal.links.snapshot && (
-					<a class="btn btn--ink open-in-snapshot" href={proposal.links.snapshot} rel="external noopener">
+					<Button variant="ink" href={proposal.links.snapshot} rel="external noopener">
 						Open on Snapshot <Icon name="ext" />
-					</a>
+					</Button>
 				)}
 				{records[0] && <ExplorerButtons evidence={records[records.length - 1].evidence} />}
-			</div>
+			</ButtonRow>
 		</Docs>
 	)
 }
+
+<style>
+	h2 {
+		margin-top: 2.5rem;
+	}
+	.note,
+	.proposal-description,
+	.below,
+	.tally,
+	.proposal-votes,
+	.actions-list {
+		margin-top: 1rem;
+	}
+	.lead-in {
+		margin-top: 0.5rem;
+	}
+
+	.tally {
+		display: grid;
+		gap: 0.6rem;
+	}
+	.tally-row {
+		display: grid;
+		grid-template-columns: 6rem minmax(0, 1fr) 8rem;
+		align-items: center;
+		gap: var(--space-md);
+		font-size: var(--text-sm);
+	}
+	.tally-row .bar {
+		height: 14px;
+	}
+	.tally-row b {
+		font-weight: 600;
+		text-align: right;
+	}
+	.counted {
+		font-size: var(--text-sm);
+	}
+
+	.weighted :global(table) {
+		min-width: 34rem;
+	}
+	.signed {
+		font-size: var(--text-sm);
+		white-space: nowrap;
+	}
+	/* A vote that was later changed. */
+	s {
+		opacity: 0.7;
+	}
+
+	.actions-list {
+		display: grid;
+		gap: 1rem;
+	}
+	.actions-list > li {
+		padding: 1rem 1.25rem;
+		border: var(--rule);
+		border-radius: var(--radius-md);
+		background: var(--color-cream-light);
+	}
+	.actions-list .args {
+		margin-top: 0.5rem;
+		font-size: var(--text-sm);
+	}
+	.actions-list dd {
+		word-break: break-all;
+	}
+	summary {
+		margin-top: 0.5rem;
+		font-size: var(--text-sm);
+		cursor: pointer;
+	}
+	.calldata {
+		display: block;
+		word-break: break-all;
+	}
+
+	.links {
+		margin-top: 2rem;
+	}
+</style>

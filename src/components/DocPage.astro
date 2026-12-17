@@ -1,9 +1,8 @@
 ---
 /**
- * One governance document, in the kit's policy layout (Gov-Policy): crumbs,
- * kind, title and description, a draft note on policies (not on an index
- * page, which only lists them), the document, a
- * link to edit it on GitHub, and the previous and next documents of its
+ * One governance document: crumbs, kind, title and description, a draft
+ * note on policies (not on an index page, which only lists them), the
+ * document, a link to edit it on GitHub, and the previous and next documents of its
  * section. Used by src/pages/[...slug].astro, code-of-conduct.astro and
  * contributing.astro, which are prerendered: the documents change only when
  * the governance server starts a new build, so the sidebar shows no live
@@ -12,6 +11,8 @@
 import Docs from '../layouts/Docs.astro';
 import Callout from './Callout.astro';
 import Icon from './Icon.astro';
+import MoreLink from './MoreLink.astro';
+import PageHead, { type Crumb } from './PageHead.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { docLinks, isIndex } from '../site/docs.ts';
@@ -37,57 +38,71 @@ const kind = self?.kind ?? 'Guide';
 const folder = /^policies\/([^/]+)\/[^/]+$/.exec(path)?.[1];
 const group = folder ? all.find((d) => d.href === `/policies/${folder}/` && d.path !== path) : undefined;
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ slug: h.slug, text: h.text, sub: h.depth === 3 }));
+const crumbs: Crumb[] = [
+	{ label: 'Policies', href: '/policies/' },
+	...(section !== 'Policies' ? [{ label: section, href: sectionHref }] : []),
+	...(group ? [{ label: group.title, href: group.href }] : []),
+	{ label: entry.data.title },
+];
 const edit = `https://github.com/superbenefit/governance/blob/main/${path}`;
 ---
 
 <Docs title={entry.data.title} description={entry.data.description ?? entry.data.title} section={section} toc={toc}>
-	<p class="crumbs caps">
-		<a href="/policies/">Policies</a>
-		{section !== 'Policies' && (
-			<>
-				<span aria-hidden="true">/</span>
-				<a href={sectionHref}>{section}</a>
-			</>
-		)}
-		{group && (
-			<>
-				<span aria-hidden="true">/</span>
-				<a href={group.href}>{group.title}</a>
-			</>
-		)}
-		<span aria-hidden="true">/</span>
-		<span>{entry.data.title}</span>
-	</p>
-	<div class="dhead">
-		<p class="caps">{kind}</p>
-		<h1 class="display">{entry.data.title}</h1>
-		{entry.data.description && <p class="lede">{entry.data.description}</p>}
-	</div>
-	{kind === 'Policy' && !isIndex({ path }) && (
-		<Callout style="margin-top: 1.5rem">
-			<p>This policy is a draft and has not been ratified.</p>
-		</Callout>
-	)}
-	<div class="prose" style="margin-top: 2rem">
+	<PageHead crumbs={crumbs} kicker={kind} title={entry.data.title} lede={entry.data.description} />
+	{
+		kind === 'Policy' && !isIndex({ path }) && (
+			<Callout class="draft">
+				<p>This policy is a draft and has not been ratified.</p>
+			</Callout>
+		)
+	}
+	<div class="prose">
 		<Content />
 	</div>
-	<div class="row-gap" style="justify-content: space-between; margin-top: 3rem; padding-top: 1rem; border-top: var(--rule)">
-		<a class="more" href={edit} rel="external noopener">Edit this page on GitHub <Icon name="ext" /></a>
+	<div class="edit">
+		<MoreLink href={edit} rel="external noopener">Edit this page on GitHub <Icon name="ext" /></MoreLink>
 	</div>
-	{(prev || next) && (
-		<div class="row-gap" style="justify-content: space-between; margin-top: 1.5rem">
-			{prev ? (
-				<a class="more" href={prev.href}>
-					<Icon name="left" /> {prev.title}
-				</a>
-			) : (
-				<span />
-			)}
-			{next && (
-				<a class="more" href={next.href}>
-					{next.title} <Icon name="right" />
-				</a>
-			)}
-		</div>
-	)}
+	{
+		(prev || next) && (
+			<div class="pager">
+				{prev ? (
+					<MoreLink href={prev.href}>
+						<Icon name="left" /> {prev.title}
+					</MoreLink>
+				) : (
+					<span />
+				)}
+				{next && (
+					<MoreLink href={next.href}>
+						{next.title} <Icon name="right" />
+					</MoreLink>
+				)}
+			</div>
+		)
+	}
 </Docs>
+
+<style>
+	.draft {
+		margin-top: 1.5rem;
+	}
+	.prose {
+		margin-top: var(--space-lg);
+	}
+	.edit,
+	.pager {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-sm) var(--space-md);
+	}
+	.edit {
+		margin-top: var(--space-xl-half);
+		padding-top: var(--space-md);
+		border-top: var(--rule);
+	}
+	.pager {
+		margin-top: 1.5rem;
+	}
+</style>

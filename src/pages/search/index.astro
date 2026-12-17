@@ -7,7 +7,8 @@
  * query appears in it; documents with every word in their title are listed first.
  */
 import Docs from '../../layouts/Docs.astro';
-import Icon from '../../components/Icon.astro';
+import PageHead from '../../components/PageHead.astro';
+import SearchField from '../../components/SearchField.astro';
 import { getCollection, getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { proposalPath, memberPath, shortAddress } from '../../governance/links.ts';
@@ -67,18 +68,13 @@ const shown = hits.slice(0, 50);
 ---
 
 <Docs title={q ? `Search: ${q}` : 'Search'} description="Search SuperBenefit's governance: agreements, policies, proposals and members." section="Search" counts={counts} noindex={Boolean(q)}>
-	<div class="dhead">
-		<h1 class="display">Search</h1>
-	</div>
-	<form action="/search/" method="get" role="search" style="margin-top: 1.5rem; max-width: 40rem">
-		<label class="search">
-			<Icon name="search" />
-			<input name="q" type="search" value={q} placeholder="Search governance" aria-label="Search governance" />
-		</label>
+	<PageHead title="Search" />
+	<form action="/search/" method="get" role="search">
+		<SearchField id="q" name="q" value={q} placeholder="Search governance" aria-label="Search governance" />
 	</form>
 	{
 		q && (
-			<p class="muted" style="margin-top: 1.5rem">
+			<p class="count muted">
 				{hits.length === 0
 					? `Nothing matches “${q}”.`
 					: `${hits.length} ${hits.length === 1 ? 'result' : 'results'} for “${q}”${hits.length > shown.length ? `, showing the first ${shown.length}` : ''}.`}
@@ -87,7 +83,7 @@ const shown = hits.slice(0, 50);
 	}
 	{
 		shown.length > 0 && (
-			<div class="results" style="margin-top: 1rem">
+			<div class="results">
 				{shown.map((h) => (
 					<div>
 						<p class="caps muted">{h.kind}</p>
@@ -101,3 +97,34 @@ const shown = hits.slice(0, 50);
 		)
 	}
 </Docs>
+
+<style>
+	form {
+		max-width: 40rem;
+		margin-top: 1.5rem;
+	}
+	.count {
+		margin-top: 1.5rem;
+	}
+	.results {
+		display: grid;
+		margin-top: 1rem;
+		border-bottom: var(--rule);
+	}
+	.results > div {
+		display: grid;
+		gap: 0.35rem;
+		padding-block: 1.1rem;
+		border-top: var(--rule);
+	}
+	h3 {
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: 1.375rem;
+		line-height: 1.2;
+	}
+	.results p {
+		font-size: var(--text-sm);
+		line-height: 1.5;
+	}
+</style>

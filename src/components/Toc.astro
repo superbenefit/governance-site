@@ -1,5 +1,5 @@
 ---
-/** The kit's "On this page" list, beside the content on wide screens. */
+/** The "On this page" list, beside the content on wide screens. */
 export interface TocEntry {
 	slug: string;
 	text: string;
@@ -12,7 +12,37 @@ interface Props {
 const { entries } = Astro.props;
 ---
 
-<aside class="toc" aria-label="On this page">
+<aside aria-label="On this page">
 	<h2 class="caps">On this page</h2>
 	{entries.map((e, i) => <a href={`#${e.slug}`} class={e.sub ? 'sub' : undefined} aria-current={i === 0 ? 'true' : undefined}>{e.text}</a>)}
 </aside>
+
+<style>
+	aside {
+		display: none;
+	}
+	@media (min-width: 1024px) {
+		aside {
+			display: block;
+		}
+	}
+	h2 {
+		margin-bottom: var(--space-sm);
+	}
+	a {
+		display: block;
+		padding-block: 0.3rem;
+		padding-left: 0.75rem;
+		border-left: 2px solid rgba(45, 45, 45, 0.25);
+		font-size: 0.875rem;
+		line-height: 1.4;
+	}
+	a[aria-current='true'] {
+		border-left-color: var(--color-orange);
+		font-weight: 600;
+	}
+	a.sub {
+		padding-left: 1.5rem;
+		font-size: 0.8125rem;
+	}
+</style>

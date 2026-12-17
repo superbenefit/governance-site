@@ -10,8 +10,12 @@
  * Rendered on request, so the counts are live.
  */
 import Docs from '../../layouts/Docs.astro';
-import Icon from '../../components/Icon.astro';
+import Button from '../../components/Button.astro';
+import ButtonRow from '../../components/ButtonRow.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
+import Icon from '../../components/Icon.astro';
+import MoreLink from '../../components/MoreLink.astro';
+import PageHead from '../../components/PageHead.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { membershipsIn } from '../../governance/describe.ts';
@@ -48,31 +52,31 @@ const toc = [
 ---
 
 <Docs title="Membership Bodies" description="SuperBenefit's three governing bodies: what each decides, how it votes and who belongs to it." section="Members" counts={counts} toc={toc}>
-	<div class="dhead">
-		<p class="caps">Members</p>
-		<h1 class="display">Membership Bodies</h1>
-		<p class="lede">SuperBenefit has three governing bodies. Each decides a different kind of matter and votes in its own way. The member directory lists everyone who belongs to one of them.</p>
-	</div>
+	<PageHead
+		kicker="Members"
+		title="Membership Bodies"
+		lede="SuperBenefit has three governing bodies. Each decides a different kind of matter and votes in its own way. The member directory lists everyone who belongs to one of them."
+	/>
 	{
 		!featured || !memberList ? (
 			<DataUnavailable />
 		) : (
-			<div class="bcards">
+			<div class="cards">
 				{featured.map((body) => {
 					const site = siteBody(body);
 					const count = membershipsIn(body, memberList).length;
 					const open = openIn(site.key);
 					return (
-						<section class="bcard" data-body={site.key} aria-labelledby={site.key}>
-							<div class="bcard__head">
+						<section class:list={['card', site.key]} data-body={site.key} aria-labelledby={site.key}>
+							<div class="head">
 								<span class="caps">{KICKERS[site.key] ?? 'Governing body'}</span>
 								<h2 id={site.key} class="h3">
 									<a href={site.path}>{site.name}</a>
 								</h2>
 							</div>
-							<div class="bcard__body">
+							<div class="body">
 								<p>{site.purpose ?? body.description}</p>
-								<dl class="bcard__facts">
+								<dl class="facts">
 									<div>
 										<dt class="caps">How it decides</dt>
 										<dd>{decidesLine(body, count)}</dd>
@@ -88,35 +92,97 @@ const toc = [
 										</div>
 									)}
 								</dl>
-								<div class="row-gap">
-									<a class="btn btn--line" href={site.path}>
+								<ButtonRow>
+									<Button href={site.path}>
 										{site.name} <Icon name="right" />
-									</a>
-									<a class="more" href={`/members/directory/?body=${site.key}`}>
+									</Button>
+									<MoreLink href={`/members/directory/?body=${site.key}`}>
 										Its members <Icon name="right" />
-									</a>
-								</div>
+									</MoreLink>
+								</ButtonRow>
 							</div>
 						</section>
 					);
 				})}
-				<section class="bcard" data-body="directory" aria-labelledby="directory">
-					<div class="bcard__head">
+				<section class="card directory" data-body="directory" aria-labelledby="directory">
+					<div class="head">
 						<span class="caps">Everyone</span>
 						<h2 id="directory" class="h3">
 							<a href="/members/directory/">Member directory</a>
 						</h2>
 					</div>
-					<div class="bcard__body">
+					<div class="body">
 						<p>Every member of every body, by address or ENS name, with their Community voting power. Each member's page shows their memberships and how they voted.</p>
-						<div class="row-gap">
-							<a class="btn btn--line" href="/members/directory/">
+						<ButtonRow>
+							<Button href="/members/directory/">
 								All {memberList.length} members <Icon name="right" />
-							</a>
-						</div>
+							</Button>
+						</ButtonRow>
 					</div>
 				</section>
 			</div>
 		)
 	}
 </Docs>
+
+<style>
+	.cards {
+		display: grid;
+		gap: var(--space-lg);
+		margin-top: var(--space-lg);
+	}
+	/* Each body's card is headed in its colour: green for the Community,
+	   orange for the DAO, gold for the General Circle, charcoal for the
+	   directory. */
+	.card {
+		overflow: hidden;
+		border: var(--rule);
+		border-radius: var(--radius-md);
+		background: var(--color-cream-light);
+	}
+	.head {
+		padding: 1rem 1.5rem;
+		border-bottom: var(--rule);
+		background: var(--color-green-sage);
+	}
+	.dao .head {
+		background: var(--color-orange);
+	}
+	.administration .head {
+		background: var(--color-gold);
+	}
+	.directory .head {
+		background: var(--color-charcoal);
+		color: var(--color-cream);
+	}
+	.head .caps {
+		display: block;
+		margin-bottom: var(--space-xs);
+	}
+	h2 a:hover {
+		text-decoration: underline 2px currentcolor;
+		text-underline-offset: 0.15em;
+	}
+	.body {
+		display: grid;
+		gap: var(--space-md);
+		padding: 1.25rem 1.5rem 1.5rem;
+	}
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		gap: 0.75rem 1.5rem;
+		padding-top: var(--space-md);
+		border-top: var(--rule);
+	}
+	.facts dd {
+		margin-top: 0.15rem;
+		font-weight: 600;
+	}
+	@media (max-width: 559px) {
+		.head,
+		.body {
+			padding-inline: var(--space-md);
+		}
+	}
+</style>

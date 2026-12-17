@@ -5,9 +5,15 @@
  * form, so filtering works without JavaScript (src/site/proposals.ts).
  */
 import Docs from '../../layouts/Docs.astro';
-import Icon from '../../components/Icon.astro';
-import ProposalCard from '../../components/ProposalCard.astro';
+import Button from '../../components/Button.astro';
+import ButtonRow from '../../components/ButtonRow.astro';
+import Chip from '../../components/Chip.astro';
+import ChipGroup from '../../components/ChipGroup.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
+import Filters from '../../components/Filters.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProposalList from '../../components/ProposalList.astro';
+import SearchField from '../../components/SearchField.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { sideCounts } from '../../site/counts.ts';
@@ -58,89 +64,91 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 	counts={counts}
 	filters="filters"
 >
-	<div class="dhead">
-		<p class="caps">Proposals</p>
-		<h1 class="display">Proposals</h1>
-		<p class="lede">All proposals made by SuperBenefit's governing bodies, listed newest first.</p>
-	</div>
+	<PageHead kicker="Proposals" title="Proposals" lede="All proposals made by SuperBenefit's governing bodies, listed newest first." />
 	{
 		!all || !picked ? (
 			<DataUnavailable />
 		) : (
 			<>
-				<form class="filters" id="filters" action="/proposals/" method="get" role="search" aria-label="Filter proposals">
-					<label class="search" for="q">
-						<Icon name="search" />
-						<input id="q" name="q" type="search" value={query.q} placeholder="Search titles and summaries" aria-label="Search proposals" />
-					</label>
+				<Filters id="filters" action="/proposals/" aria-label="Filter proposals">
+					<SearchField id="q" name="q" value={query.q} placeholder="Search titles and summaries" aria-label="Search proposals" />
 					{query.body && <input type="hidden" name="body" value={query.body} />}
 					{query.status && <input type="hidden" name="status" value={query.status} />}
-					<div class="group" role="group" aria-label="Body">
-						<span class="caps">Body</span>
+					<ChipGroup label="Body" showLabel>
 						{bodyChips(all, bodyList, query, now).map((chip) => (
-							<a class="chip" href={chip.href} aria-current={chip.pressed ? 'true' : undefined}>
-								{chip.label} <span class="n">{chip.count}</span>
-							</a>
-						))}
-					</div>
-					<div class="group" role="group" aria-label="Status">
-						<span class="caps">Status</span>
-						{statusChips(query).map((chip) => (
-							<a class="chip" href={chip.href} aria-current={chip.pressed ? 'true' : undefined}>
+							<Chip href={chip.href} current={chip.pressed} count={chip.count}>
 								{chip.label}
-							</a>
+							</Chip>
 						))}
-					</div>
-				</form>
+					</ChipGroup>
+					<ChipGroup label="Status" showLabel>
+						{statusChips(query).map((chip) => (
+							<Chip href={chip.href} current={chip.pressed}>
+								{chip.label}
+							</Chip>
+						))}
+					</ChipGroup>
+				</Filters>
 				{total === 0 && (
-					<p class="proposal-count">
+					<p>
 						No proposals match these filters. <a href="/proposals/">Show all proposals</a>
 					</p>
 				)}
 				{picked.onChain.length > 0 && (
 					<>
-						<h2 id="on-chain" class="h3" style="margin-top: 1rem">
-							On-chain{firstMonth(allOnChain) && `, since ${firstMonth(allOnChain)}`} <span class="muted sec-count">· {picked.onChain.length}</span>
+						<h2 id="on-chain" class="h3 first">
+							On-chain{firstMonth(allOnChain) && `, since ${firstMonth(allOnChain)}`} <span class="muted count">· {picked.onChain.length}</span>
 						</h2>
-						<p style="margin: .5rem 0 1rem; max-width: 62ch">
+						<p class="about">
 							These proposals were made in SuperBenefit's Aragon app on Ethereum.
 							{adminCount > 0 && ` The ${adminCount === 1 ? 'admin proposal was' : `${countWord(adminCount)} admin proposals were`} used to set up the app.`}
 						</p>
-						<div class="plist">
-							{picked.onChain.map((p) => (
-								<ProposalCard proposal={p} bodies={bodyList} now={now} />
-							))}
-						</div>
+						<ProposalList proposals={picked.onChain} bodies={bodyList} now={now} />
 					</>
 				)}
 				{picked.legacy.length > 0 && legacyShown && (
 					<>
-						<h2 id="legacy" class="h3" style="margin-top: 3rem">
-							Legacy votes{yearSpan(allLegacy) && `, ${yearSpan(allLegacy)}`} <span class="muted sec-count">· {picked.legacy.length}</span>
+						<h2 id="legacy" class="h3 later">
+							Legacy votes{yearSpan(allLegacy) && `, ${yearSpan(allLegacy)}`} <span class="muted count">· {picked.legacy.length}</span>
 						</h2>
-						<p style="margin: .5rem 0 1rem; max-width: 62ch">
+						<p class="about">
 							These votes were held on Snapshot before SuperBenefit moved its voting to Aragon. Their numbers end in -L to set them apart.
 						</p>
-						<div class="plist">
-							{legacyShown.map((p) => (
-								<ProposalCard proposal={p} bodies={bodyList} now={now} />
-							))}
-						</div>
+						<ProposalList proposals={legacyShown} bodies={bodyList} now={now} />
 					</>
 				)}
 				{total > 0 && (
-					<div class="row-gap" style="margin-top: 1.5rem">
+					<ButtonRow class="more">
 						{legacyShown && picked.legacy.length > legacyShown.length && (
-							<a class="btn btn--line" href={showAllHref(query)}>
-								Show {picked.legacy.length - legacyShown.length} more legacy votes
-							</a>
+							<Button href={showAllHref(query)}>Show {picked.legacy.length - legacyShown.length} more legacy votes</Button>
 						)}
-						<span class="muted proposal-count">
+						<span class="muted">
 							Showing {shown} of {total}
 						</span>
-					</div>
+					</ButtonRow>
 				)}
 			</>
 		)
 	}
 </Docs>
+
+<style>
+	.first {
+		margin-top: var(--space-md);
+	}
+	.later {
+		margin-top: var(--space-xl-half);
+	}
+	.count {
+		font-family: var(--font-sans);
+		font-size: 1rem;
+		font-weight: 400;
+	}
+	.about {
+		max-width: 62ch;
+		margin: var(--space-sm) 0 var(--space-md);
+	}
+	.more {
+		margin-top: 1.5rem;
+	}
+</style>

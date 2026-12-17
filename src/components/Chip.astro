@@ -1,0 +1,41 @@
+---
+/**
+ * A filter link shaped as a pill, filled in when it is the filter in use.
+ * `count` is shown after the label.
+ */
+interface Props {
+	href: string;
+	current?: boolean;
+	count?: number;
+}
+const { href, current, count } = Astro.props;
+---
+
+<a class="chip" href={href} aria-current={current ? 'true' : undefined}>
+	<slot />
+	{count !== undefined && <span class="count">{count}</span>}
+</a>
+
+<style>
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45em;
+		min-height: 2.5rem;
+		padding-inline: var(--space-md);
+		border: 2px solid var(--color-charcoal);
+		border-radius: var(--radius-pill);
+		background: transparent;
+		color: var(--color-charcoal);
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+	.chip[aria-current='true'] {
+		background: var(--color-charcoal);
+		color: var(--color-cream);
+	}
+	.count {
+		font-weight: 500;
+		opacity: 0.75;
+	}
+</style>

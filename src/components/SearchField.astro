@@ -1,0 +1,60 @@
+---
+/**
+ * A search box: a magnifier and a text field inside one rounded border,
+ * which shows the focus ring for the whole box.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type Props = HTMLAttributes<'input'>;
+const { id, class: className, ...rest } = Astro.props;
+---
+
+<label class:list={['search', className]} for={id}>
+	<Icon name="search" />
+	<input id={id} type="search" {...rest} />
+</label>
+
+<style>
+	.search {
+		display: flex;
+		flex: 1 1 18rem;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 3rem;
+		padding-inline: 1.1rem;
+		border: 2px solid var(--color-charcoal);
+		border-radius: var(--radius-pill);
+		background: var(--color-cream-light);
+		font-size: var(--text-base);
+	}
+	.search:focus-within {
+		outline: 3px solid var(--color-charcoal);
+		outline-offset: 3px;
+	}
+	.search :global(svg) {
+		flex: 0 0 auto;
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+	}
+	input {
+		flex: 1;
+		min-width: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+	}
+	/* The ring is drawn around the whole box (above), not the field inside it. */
+	input:focus-visible {
+		outline: none;
+	}
+	input::placeholder {
+		color: #5c5249;
+		opacity: 1;
+	}
+</style>

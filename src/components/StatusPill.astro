@@ -1,5 +1,5 @@
 ---
-/** The kit's status pill: a coloured dot and the status in capitals. */
+/** A proposal's status: a small marker shaped and coloured for the status, and its name in capitals. */
 import type { StatusView } from '../site/status.ts';
 interface Props {
 	status: StatusView;
@@ -7,4 +7,38 @@ interface Props {
 const { status } = Astro.props;
 ---
 
-<span class={`status status--${status.tone} caps`}><i></i>{status.label}</span>
+<span class:list={['status', status.tone, 'caps']}><i></i>{status.label}</span>
+
+<style>
+	.status {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		white-space: nowrap;
+	}
+	i {
+		flex: 0 0 auto;
+		width: 0.75rem;
+		height: 0.75rem;
+		border: 2px solid var(--color-charcoal);
+	}
+	.active i {
+		border-radius: 50%;
+		background: var(--color-green-sage);
+	}
+	.pending i {
+		border-radius: 50%;
+		border-style: dashed;
+	}
+	.passed i {
+		background: var(--color-green-sage);
+	}
+	.failed i {
+		border-radius: 0;
+		background: var(--color-red);
+		transform: rotate(45deg) scale(0.85);
+	}
+	.legacy i {
+		background: transparent;
+	}
+</style>

@@ -1,5 +1,6 @@
 ---
-/** One proposal as a card in the kit's proposal list: slug, title, summary, status, body and date. */
+/** One proposal as a card in a proposal list: slug, title, summary, status, body and date. */
+import type { HTMLAttributes } from 'astro/types';
 import StatusPill from './StatusPill.astro';
 import type { Body, Proposal } from '../loaders/governance.ts';
 import { proposalPath } from '../governance/links.ts';
@@ -7,23 +8,71 @@ import { titleOf } from '../governance/proposals.ts';
 import { bodyNameOf } from '../site/proposals.ts';
 import { cardDate, statusOf } from '../site/status.ts';
 
-interface Props {
+interface Props extends HTMLAttributes<'div'> {
 	proposal: Proposal;
 	bodies: readonly Body[];
 	now: number;
 }
-const { proposal, bodies, now } = Astro.props;
+const { proposal, bodies, now, class: className, ...rest } = Astro.props;
 const date = cardDate(proposal, now);
 ---
 
-<div class="prow" data-slug={proposal.slug} data-source={proposal.source}>
-	<p class="slug caps">{proposal.slug}</p>
+<div class:list={['card', className]} data-slug={proposal.slug} data-source={proposal.source} {...rest}>
+	<p class="number caps">{proposal.slug}</p>
 	<div>
 		<h3><a href={proposalPath(proposal.slug)}>{titleOf(proposal)}</a></h3>
-		{proposal.summary && <p class="sum">{proposal.summary}</p>}
+		{proposal.summary && <p class="summary">{proposal.summary}</p>}
 	</div>
-	<div class="side-meta">
+	<div class="meta">
 		<StatusPill status={statusOf(proposal, now)} />
 		<span class="caps muted">{bodyNameOf(proposal, bodies)}{date && ` · ${date}`}</span>
 	</div>
 </div>
+
+<style>
+	.card {
+		display: grid;
+		gap: 0.35rem var(--space-lg);
+		padding: 1.25rem 1.5rem;
+		border: var(--rule);
+		border-radius: var(--radius-md);
+		background: var(--color-cream-light);
+	}
+	.number {
+		font-weight: 700;
+	}
+	h3 {
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: 1.375rem;
+		line-height: 1.2;
+	}
+	h3 a {
+		text-decoration: underline 2px transparent;
+		text-underline-offset: 0.2em;
+	}
+	h3 a:hover {
+		text-decoration-color: var(--color-orange);
+	}
+	.summary {
+		font-size: var(--text-sm);
+		line-height: 1.5;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem var(--space-md);
+	}
+	/* Three columns once the list is wide enough: slug, title, status. */
+	@container (min-width: 640px) {
+		.card {
+			grid-template-columns: 6.5rem minmax(0, 1fr) 12rem;
+			align-items: start;
+		}
+		.meta {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+</style>

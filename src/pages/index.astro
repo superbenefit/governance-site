@@ -9,10 +9,15 @@
  * Rendered on request, so the counts and the recent proposals are live.
  */
 import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import ButtonRow from '../components/ButtonRow.astro';
+import CodeLink from '../components/CodeLink.astro';
+import DataUnavailable from '../components/DataUnavailable.astro';
 import Divider from '../components/Divider.astro';
 import Icon from '../components/Icon.astro';
-import ProposalCard from '../components/ProposalCard.astro';
-import DataUnavailable from '../components/DataUnavailable.astro';
+import ListRow from '../components/ListRow.astro';
+import MoreLink from '../components/MoreLink.astro';
+import ProposalList from '../components/ProposalList.astro';
 import { getCollection, getLiveCollection } from 'astro:content';
 import { cachePage } from '../cache.ts';
 import { membershipsIn } from '../governance/describe.ts';
@@ -60,24 +65,24 @@ const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md
 
 <Base description="SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies." above="green">
 	<main>
-		<section class="ph ph--green">
+		<section class="hero">
 			<div class="wrap">
 				<h1 class="display">SuperBenefit governance</h1>
-				<p class="ph__intro">This site publishes SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.</p>
-				<div class="ph__actions">
-					<a class="btn btn--ink" href="/proposals/">Browse proposals <Icon name="right" /></a>
-					<a class="btn btn--line" href="/policies/">Agreements and policies</a>
-				</div>
+				<p class="intro-line">This site publishes SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.</p>
+				<ButtonRow class="hero-actions">
+					<Button variant="ink" href="/proposals/">Browse proposals <Icon name="right" /></Button>
+					<Button href="/policies/">Agreements and policies</Button>
+				</ButtonRow>
 			</div>
 		</section>
 		<Divider top="green" bottom="cream" />
 		<section class="sec">
 			<div class="wrap">
-				<div class="sec__top">
+				<div class="top">
 					<h2 class="h2">Governing bodies</h2>
-					<a class="more" href="/members/">Membership Bodies <Icon name="right" /></a>
+					<MoreLink href="/members/">Membership Bodies <Icon name="right" /></MoreLink>
 				</div>
-				<p class="lede intro">
+				<p class="intro">
 					SuperBenefit has three governing bodies. Each one's page shows what it decides, how it votes, its proposals, its people and its rules.
 				</p>
 				{
@@ -85,38 +90,34 @@ const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md
 						<DataUnavailable />
 					) : (
 						featured.map((body) => (
-							<div class="spec2 spec2--3">
+							<ListRow columns={3}>
 								<a class="doclink" href={siteBodyPath(body)}>{siteBody(body).name}</a>
 								<p>{siteBody(body).purpose ?? body.description}</p>
 								<p><span class="muted">{decidesLine(body, membershipsIn(body, memberList).length)}</span></p>
-							</div>
+							</ListRow>
 						))
 					)
 				}
 			</div>
 		</section>
 		<Divider top="cream" bottom="paper" />
-		<section class="sec sec--alt">
+		<section class="sec alt">
 			<div class="wrap">
-				<div class="sec__top">
+				<div class="top">
 					<h2 class="h2">Recent proposals</h2>
-					{proposalList && <a class="more" href="/proposals/">All {proposalList.length} proposals <Icon name="right" /></a>}
+					{proposalList && <MoreLink href="/proposals/">All {proposalList.length} proposals <Icon name="right" /></MoreLink>}
 				</div>
 				{
 					!recent || !bodyList ? (
 						<DataUnavailable />
 					) : (
 						<>
-							<p class="lede intro">
+							<p class="intro">
 								{openCount === 0
 									? 'No proposals are open for voting right now. These are the most recent ones.'
 									: `${openCount} ${openCount === 1 ? 'proposal is' : 'proposals are'} open for voting. These are the most recent proposals.`}
 							</p>
-							<div class="plist">
-								{recent.map((p) => (
-									<ProposalCard proposal={p} bodies={bodyList} now={now} />
-								))}
-							</div>
+							<ProposalList proposals={recent} bodies={bodyList} now={now} />
 						</>
 					)
 				}
@@ -125,41 +126,41 @@ const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md
 		<Divider top="paper" bottom="cream" />
 		<section class="sec">
 			<div class="wrap">
-				<div class="sec__top">
+				<div class="top">
 					<h2 class="h2">Agreements and policies</h2>
-					<a class="more" href="/policies/">All agreements and policies <Icon name="right" /></a>
+					<MoreLink href="/policies/">All agreements and policies <Icon name="right" /></MoreLink>
 				</div>
-				<p class="lede intro">
+				<p class="intro">
 					Agreements set out how members work together. Policies set out how decisions are made and how work gets done.
 				</p>
-				<div class="grid2 grid2--docs">
+				<div class="docs">
 					<div>
-						<h3 class="h3" style="margin-bottom: 1rem">Agreements</h3>
+						<h3 class="h3 group">Agreements</h3>
 						{AGREEMENTS.map((d) => (
-							<div class="spec2 spec2--2">
+							<ListRow class="doc">
 								<a class="doclink" href={d.href}>{d.title}</a>
 								<p>{d.description}</p>
-							</div>
+							</ListRow>
 						))}
 					</div>
 					<div>
-						<h3 class="h3" style="margin-bottom: 1rem">Policies</h3>
-						<h4 class="caps" style="margin-bottom: .5rem">SuperBenefit Community</h4>
+						<h3 class="h3 group">Policies</h3>
+						<h4 class="caps sub">SuperBenefit Community</h4>
 						<div>
 							{COMMUNITY_POLICIES.map((d) => (
-								<div class="spec2 spec2--2">
+								<ListRow class="doc">
 									<a class="doclink" href={d.href}>{d.title}</a>
 									<p>{d.description}</p>
-								</div>
+								</ListRow>
 							))}
 						</div>
-						<h4 class="caps" style="margin: 1.5rem 0 .5rem">Rules for every body</h4>
+						<h4 class="caps sub later">Rules for every body</h4>
 						<div>
 							{RULES.map((d) => (
-								<div class="spec2 spec2--2">
+								<ListRow class="doc">
 									<a class="doclink" href={d.href}>{d.title}</a>
 									<p>{d.description}</p>
-								</div>
+								</ListRow>
 							))}
 						</div>
 					</div>
@@ -167,38 +168,119 @@ const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md
 			</div>
 		</section>
 		<Divider top="cream" bottom="paper" />
-		<section class="sec sec--alt">
+		<section class="sec alt">
 			<div class="wrap">
-				<div class="sec__top">
+				<div class="top">
 					<h2 class="h2">API</h2>
-					<a class="more" href="/metagovernance/#api">API documentation <Icon name="right" /></a>
+					<MoreLink href="/metagovernance/#api">API documentation <Icon name="right" /></MoreLink>
 				</div>
-				<p class="lede intro">
+				<p class="intro">
 					This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data.
 				</p>
 				<div>
 					{HOME_API.map((e) => (
-						<div class="spec2 spec2--2">
-							<a class="code" href={e.href} style="justify-self: start">{e.path}</a>
+						<ListRow>
+							<CodeLink href={e.href}>{e.path}</CodeLink>
 							<p>{e.text}</p>
-						</div>
+						</ListRow>
 					))}
 				</div>
 			</div>
 		</section>
 		<Divider top="paper" bottom="green" />
-		<section class="sec sec--sage">
+		<section class="sec sage">
 			<div class="wrap">
-				<div class="sec__top">
+				<div class="top">
 					<h2 class="h2">Metagovernance</h2>
 				</div>
-				<p class="lede intro">
+				<p class="intro">
 					How governance itself works and changes: amending agreements and policies, how the bodies are set up on-chain, keeping the governance repository, standards for documents and proposals, and the public Governance API.
 				</p>
-				<div class="row-gap">
-					<a class="btn btn--ink" href="/metagovernance/">How governance changes <Icon name="right" /></a>
-				</div>
+				<ButtonRow>
+					<Button variant="ink" href="/metagovernance/">How governance changes <Icon name="right" /></Button>
+				</ButtonRow>
 			</div>
 		</section>
 	</main>
 </Base>
+
+<style>
+	.hero {
+		padding-block: var(--space-xl) var(--space-xl-half);
+		background: var(--color-green-sage);
+	}
+	@media (min-width: 900px) {
+		.hero {
+			padding-block: 5.5rem 4.5rem;
+		}
+	}
+	.hero h1 {
+		max-width: 14ch;
+		margin-top: var(--space-md);
+		font-size: clamp(2.75rem, 1.7rem + 4.4vw, 5.25rem);
+	}
+	.intro-line {
+		max-width: 34ch;
+		margin-top: var(--space-lg);
+		font-family: var(--font-serif);
+		font-style: italic;
+		font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+		line-height: 1.4;
+	}
+	.hero .hero-actions {
+		gap: var(--space-md);
+		margin-top: var(--space-xl-half);
+	}
+
+	.sec {
+		padding-block: var(--space-xl);
+		background: var(--color-cream);
+	}
+	@media (min-width: 900px) {
+		.sec {
+			padding-block: 6.5rem;
+		}
+	}
+	.alt {
+		background: var(--color-cream-light);
+	}
+	.sage {
+		background: var(--color-green-sage);
+	}
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--space-md);
+		margin-bottom: var(--space-lg);
+	}
+	.intro {
+		max-width: 62ch;
+		margin: -0.5rem 0 var(--space-lg);
+	}
+
+	/* Agreements and policies: one column, two side by side from 1280px. */
+	.docs {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-xl-half);
+	}
+	@media (min-width: 1280px) {
+		.docs {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+		.docs .doc {
+			grid-template-columns: 9rem minmax(0, 1fr);
+		}
+	}
+	.group {
+		margin-bottom: var(--space-md);
+	}
+	.sub {
+		margin-bottom: var(--space-sm);
+	}
+	.later {
+		margin-top: 1.5rem;
+	}
+</style>

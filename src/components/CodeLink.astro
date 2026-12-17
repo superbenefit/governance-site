@@ -1,0 +1,21 @@
+---
+/** A link whose text is a path or other code, such as an API endpoint, in a small bordered box. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'>;
+const { class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['code', className]} {...rest}><slot /></a>
+
+<style>
+	.code {
+		justify-self: start;
+		padding: 0.1em 0.4em;
+		border: 1px solid var(--color-charcoal);
+		border-radius: 4px;
+		background: var(--color-cream-light);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+	}
+</style>

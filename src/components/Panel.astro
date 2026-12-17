@@ -1,0 +1,62 @@
+---
+/**
+ * One section of a body's page, in a bordered box: a heading bar in the
+ * colour set by the surrounding `Panels`, with an optional link beside the
+ * heading (the `action` slot), and the content below it. `prose` styles the
+ * content as running text.
+ */
+interface Props {
+	/** The heading's id, the target of the page's contents list. */
+	id: string;
+	title: string;
+	prose?: boolean;
+}
+const { id, title, prose } = Astro.props;
+---
+
+<section class="panel" aria-labelledby={id}>
+	<div class="head">
+		<h2 id={id} class="h3">{title}</h2>
+		<slot name="action" />
+	</div>
+	<div class:list={['body', { prose }]}>
+		<slot />
+	</div>
+</section>
+
+<style>
+	.panel {
+		overflow: hidden;
+		border: var(--rule);
+		border-radius: var(--radius-md);
+		background: var(--color-cream-light);
+		scroll-margin-top: var(--space-md);
+	}
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-sm) var(--space-md);
+		padding: 0.9rem 1.5rem;
+		border-bottom: var(--rule);
+		background: var(--panel-color);
+		color: var(--panel-ink);
+	}
+	.head > :global(a) {
+		font-size: var(--text-sm);
+	}
+	.body {
+		padding: 1.25rem 1.5rem 1.5rem;
+		container-type: inline-size;
+	}
+	.body > :global(:first-child) {
+		margin-top: 0;
+	}
+	@media (max-width: 559px) {
+		.head,
+		.body {
+			padding-inline: 1rem;
+		}
+	}
+</style>

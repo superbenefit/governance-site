@@ -1,0 +1,29 @@
+---
+/** A list of proposal cards. */
+import ProposalCard from './ProposalCard.astro';
+import type { Body, Proposal } from '../loaders/governance.ts';
+
+interface Props {
+	proposals: readonly Proposal[];
+	bodies: readonly Body[];
+	now: number;
+	/** The card colour: `paper` (lighter than the page, the default) or `cream` (on a paper panel). */
+	tone?: 'paper' | 'cream';
+}
+const { proposals, bodies, now, tone = 'paper' } = Astro.props;
+---
+
+<div class:list={['list', tone]}>
+	{proposals.map((p) => <ProposalCard class="item" proposal={p} bodies={bodies} now={now} />)}
+</div>
+
+<style>
+	.list {
+		display: grid;
+		gap: var(--space-md);
+		container-type: inline-size;
+	}
+	.cream .item {
+		background: var(--color-cream);
+	}
+</style>

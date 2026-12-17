@@ -1,0 +1,72 @@
+---
+/**
+ * A pill-shaped link button: `ink` (filled charcoal) for the main action, or
+ * `line` (outlined) for the others. An arrow or other icon in the label nudges
+ * right on hover.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+	variant?: 'ink' | 'line';
+}
+const { variant = 'line', class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['button', variant, className]} {...rest}><slot /></a>
+
+<style>
+	.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6em;
+		min-height: 3rem;
+		padding: 0.7em 1.6em;
+		border: 2px solid transparent;
+		border-radius: var(--radius-pill);
+		font-weight: 600;
+		font-size: var(--text-base);
+		letter-spacing: 0.01em;
+		line-height: 1.2;
+	}
+	.button :global(svg) {
+		width: 1.1em;
+		height: 1.1em;
+		flex: 0 0 auto;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.ink {
+		background: var(--color-charcoal);
+		color: var(--color-cream);
+	}
+	.ink:hover {
+		background: var(--color-black);
+	}
+	.line {
+		border-color: currentcolor;
+	}
+	.line:hover {
+		background: var(--color-charcoal);
+		color: var(--color-cream);
+		border-color: var(--color-charcoal);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.button {
+			transition:
+				background-color var(--transition-fast),
+				color var(--transition-fast);
+		}
+		.button :global(svg) {
+			transition: transform var(--transition-fast);
+		}
+		.button:hover :global(svg) {
+			transform: translateX(3px);
+		}
+	}
+</style>

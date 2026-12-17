@@ -71,7 +71,7 @@ governance-site/
 │   ├── loaders/governance.ts # The live and documents loaders: the only code that knows the server
 │   ├── pages/                # Overview, body pages, metagovernance, proposals, members, search, policies, documents
 │   ├── site/                 # Page structure: navigation, body names, filters, statuses
-│   ├── styles/               # relaunch.css (design) and governance.css
+│   ├── styles/               # tokens.css, base.css and prose.css: the only global CSS
 │   ├── cache.ts              # Route caching for governance pages
 │   ├── content.config.ts     # The docs collection
 │   └── live.config.ts        # Live collections: bodies, proposals, members, activities

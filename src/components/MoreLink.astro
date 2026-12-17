@@ -1,0 +1,41 @@
+---
+/**
+ * A link to more of something, underlined in orange, with an icon after the
+ * label (an arrow, or the external-link mark) that nudges right on hover.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'>;
+const { class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['more', className]} {...rest}><slot /></a>
+
+<style>
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		min-height: 2.75rem;
+		font-weight: 600;
+		text-decoration: underline 2px var(--color-orange);
+		text-underline-offset: 0.3em;
+	}
+	.more :global(svg) {
+		width: 1.1em;
+		height: 1.1em;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.more :global(svg) {
+			transition: transform var(--transition-fast);
+		}
+		.more:hover :global(svg) {
+			transform: translateX(3px);
+		}
+	}
+</style>

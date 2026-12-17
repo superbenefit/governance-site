@@ -14,7 +14,6 @@
 import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/Button.astro';
 import ButtonRow from '../../components/ButtonRow.astro';
-import CodeLink from '../../components/CodeLink.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import Icon from '../../components/Icon.astro';
 import Ledger from '../../components/Ledger.astro';
@@ -27,7 +26,7 @@ import { cachePage } from '../../cache.ts';
 import { directoryFor, kindName, membershipsIn, permissionLines } from '../../governance/describe.ts';
 import { addressOf, etherscanAddress, memberPath, shortAddress } from '../../governance/links.ts';
 import { PROPOSAL_TYPES } from '../../governance/proposals.ts';
-import { API_LINKS, DAO_URI } from '../../loaders/governance.ts';
+import { API_REFERENCE, DAO_URI } from '../../loaders/governance.ts';
 import { orderBodies, siteBody } from '../../site/bodies.ts';
 import { sideCounts } from '../../site/counts.ts';
 import { docLinks } from '../../site/docs.ts';
@@ -321,17 +320,9 @@ const toc = [
 			<p class="intro">
 				This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data. Its <a href={DAO_URI}>daoURI document</a> links to everything else it publishes.
 			</p>
-			<div class="rows">
-				{API_LINKS.endpoints.map((e) => (
-					<ListRow>
-						<CodeLink href={e.href}>{e.path}</CodeLink>
-						<p>{e.text}</p>
-					</ListRow>
-				))}
-			</div>
-			<ButtonRow class="openapi">
-				<Button href={API_LINKS.docs}>
-					OpenAPI specification <Icon name="right" />
+			<ButtonRow class="reference">
+				<Button href={API_REFERENCE}>
+					API reference <Icon name="right" />
 				</Button>
 			</ButtonRow>
 		</Panel>
@@ -372,7 +363,7 @@ const toc = [
 	}
 	.prose + h3,
 	.rows,
-	.openapi {
+	.reference {
 		margin-top: 1.5rem;
 	}
 	.templates {

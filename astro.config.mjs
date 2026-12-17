@@ -84,8 +84,11 @@ export default defineConfig({
 		'/members/directory/[address]': { maxAge: 43200 },
 	},
 	// The old site's proposal URLs, and the governing bodies' old pages
-	// (src/legacy-redirects.mjs).
-	redirects: legacyRedirects,
+	// (src/legacy-redirects.mjs). /api goes to the governance server's API
+	// reference: the server's Worker route is /api/*, so /api without a slash
+	// comes to this site. 302, like the server's own /api/ redirect, so it can
+	// point at a later version.
+	redirects: { ...legacyRedirects, '/api': { status: 302, destination: '/api/v1/' } },
 	// Links between governance documents point at site pages
 	// (src/plugins/governance-links.mjs), and legacy proposal texts get the
 	// page's heading levels and gateway links (src/plugins/snapshot-proposals.mjs).

@@ -27,7 +27,7 @@ npm install
 | `npm run deploy` | `cf deploy`: build and deploy to Cloudflare. Not part of the development workflow; Workers Builds deploys |
 | `npm run api:types` | Regenerate `types/governance-api.d.ts` from the server's `/api/v1/openapi.json` |
 
-`dev`, `check` and `build` read the governance documents from the governance server: `https://governance.superbenefit.org/api/v1/documents`, or `GOVERNANCE_URL` when it is set in the shell. They fail when the server can't be reached. `GOVERNANCE_URL` in `.dev.vars` only points the on-demand routes at a local server in `astro dev`; set it in the shell as well to read the documents from there.
+`dev`, `check` and `build` read the governance server at `https://governance.superbenefit.org`, or at `GOVERNANCE_URL` when it is set in the shell. They fail when the server can't be reached. `GOVERNANCE_URL` is an `astro:env` variable (`astro.config.mjs`), so it can also be set in a `.env` file.
 
 ### Running the built Worker
 
@@ -41,9 +41,9 @@ curl http://localhost:4321/administration/
 
 ### Governance data in local dev
 
-Governance pages read the governance server's API through the live loader. In `npm run dev`, set `GOVERNANCE_URL` to a server origin (for example `http://127.0.0.1:8787` when the server runs locally) in `.dev.vars` or in the environment. `cloudflare.config.ts` declares `GOVERNANCE_URL` as a secret in `development` mode only, so builds never carry it. It takes precedence over the `GOVERNANCE` binding.
+Governance pages read the governance server's API through the live loader. In `npm run dev` it reads `https://governance.superbenefit.org`, or `GOVERNANCE_URL` when it is set (for example `http://127.0.0.1:8787` when the server runs locally). The deployed Worker always uses the `GOVERNANCE` service binding.
 
-Without it, governance pages get an error from the loader and show their "data unavailable" state.
+When the server can't be reached, governance pages show their "data unavailable" state.
 
 ### Regenerating the API types
 
@@ -84,7 +84,7 @@ governance-site/
 │   ├── content.config.ts      # The docs and snapshotProposals collections
 │   └── live.config.ts         # Live collections: bodies, proposals, members, activities
 ├── scripts/api-types.mjs      # `npm run api:types`
-├── types/                     # Generated API types and the cloudflare:workers declaration
+├── types/                     # Generated API types
 ├── astro.config.mjs           # Astro and adapter config
 ├── cloudflare.config.ts       # Worker settings (written into the Build Output's worker.config.json)
 └── LICENSE                    # MIT

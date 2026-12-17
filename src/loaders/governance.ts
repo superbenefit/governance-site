@@ -5,9 +5,9 @@
  * Live loader (docs/PLAN.md §7, Live collections): every request goes to the
  * server's read-only API (§6). In production it goes through the
  * `GOVERNANCE` service binding with `fetch`, never RPC methods, because
- * Workers Cache only covers `fetch` (§2). In local dev, `GOVERNANCE_URL` (set
- * in `.dev.vars`) takes precedence and the request goes to that origin with
- * the global `fetch`.
+ * Workers Cache only covers `fetch` (§2). `astro dev` sends it to
+ * `GOVERNANCE_URL`, or else the server's public origin, with the global
+ * `fetch`.
  *
  * - `loadCollection` fetches the whole document (DAOIP-2 has no paging) and
  *   filters it here.
@@ -21,8 +21,8 @@
  *   `LiveEntryNotFoundError`.
  *
  * Build-time loaders (§7, Documents): at build time, `documentsLoader` reads
- * `/api/v1/documents` once over HTTPS, from `GOVERNANCE_URL` in the build's
- * environment or else the server's public origin, and fills the `docs`
+ * `/api/v1/documents` once over HTTPS, from `GOVERNANCE_URL` or else the
+ * server's public origin, and fills the `docs`
  * collection (src/content.config.ts). `snapshotProposalsLoader` reads the 16
  * legacy Snapshot proposals the same way and fills `snapshotProposals` with
  * their Markdown text. A build that cannot read them fails, so it never
@@ -31,6 +31,7 @@
  * Types come from the server's OpenAPI document (`npm run api:types`), so the
  * site has no second schema of the API.
  */
+import { GOVERNANCE_URL } from 'astro:env/server';
 import type { LiveDataCollection, LiveDataEntry } from 'astro';
 import type { LiveLoader, Loader } from 'astro/loaders';
 import type { components } from '../../types/governance-api';
@@ -163,35 +164,19 @@ export const API_LINKS = {
  */
 const SERVICE_ORIGIN = 'https://governance-server';
 
-interface Fetcher {
-	fetch(request: Request): Promise<Response>;
-}
-
-function isFetcher(value: unknown): value is Fetcher {
-	return typeof value === 'object' && value !== null && typeof (value as { fetch?: unknown }).fetch === 'function';
-}
-
 /**
- * The Worker's bindings and vars. Imported on first use, not at the top of
- * the module: `astro sync` and `astro check` load the live config in Node,
- * where `cloudflare:workers` does not exist.
+ * GET a path of the API. `astro dev` reads `GOVERNANCE_URL`, or else the
+ * server's public origin, with the global `fetch`; the deployed Worker uses
+ * the `GOVERNANCE` service binding. `cloudflare:workers` is imported on first
+ * use, not at the top of the module, because `astro sync` (run by `astro
+ * check` and `astro build`) loads src/live.config.ts in Node, where that
+ * module does not exist.
  */
-async function workerEnv(): Promise<Readonly<Record<string, unknown>>> {
-	const { env } = await import('cloudflare:workers');
-	return env;
-}
-
-/** GET a path of the API, through GOVERNANCE_URL in local dev, else the binding. */
 async function request(path: string): Promise<Response> {
 	const headers = { Accept: 'application/json' };
-	const env = await workerEnv();
-	const base = env.GOVERNANCE_URL;
-	if (typeof base === 'string' && base.trim() !== '') {
-		return fetch(new Request(new URL(path, base), { headers }));
-	}
-	const binding = env.GOVERNANCE;
-	if (isFetcher(binding)) return binding.fetch(new Request(new URL(path, SERVICE_ORIGIN), { headers }));
-	throw new GovernanceError('The governance server is not configured: no GOVERNANCE binding or GOVERNANCE_URL.');
+	if (import.meta.env.DEV) return fetch(new Request(new URL(path, GOVERNANCE_URL ?? DOCUMENTS_ORIGIN), { headers }));
+	const { env } = await import('cloudflare:workers');
+	return env.GOVERNANCE.fetch(new Request(new URL(path, SERVICE_ORIGIN), { headers }));
 }
 
 /** The JSON document at `path`, or null when the server answers 404. */
@@ -407,17 +392,12 @@ export function governanceLoader<C extends GovernanceCollection>(collection: C):
 export type GovernanceDocument = Schemas['Document'];
 type DocumentSet = Schemas['Documents'];
 
-/** Origin the build reads the documents and legacy proposals from when `GOVERNANCE_URL` is not set. */
+/** The server's public origin, read when `GOVERNANCE_URL` is not set. */
 export const DOCUMENTS_ORIGIN = 'https://governance.superbenefit.org';
-
-function buildEnv(name: string): string | undefined {
-	const value = typeof process === 'undefined' ? undefined : process.env[name];
-	return value?.trim() || undefined;
-}
 
 /** A JSON document of the API at build time, from `GOVERNANCE_URL` or else the server's public origin. */
 async function buildRead<T>(path: string): Promise<T> {
-	const url = new URL(path, buildEnv('GOVERNANCE_URL') ?? DOCUMENTS_ORIGIN);
+	const url = new URL(path, GOVERNANCE_URL ?? DOCUMENTS_ORIGIN);
 	let response: Response;
 	try {
 		response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
@@ -500,7 +480,7 @@ export function snapshotProposalsLoader(): Loader {
 			for (const slug of slugs) {
 				const detail = await buildRead<ProposalDetail>(proposalPath(slug));
 				if (typeof detail.markdown !== 'string') {
-					const url = new URL(proposalPath(slug), buildEnv('GOVERNANCE_URL') ?? DOCUMENTS_ORIGIN);
+					const url = new URL(proposalPath(slug), GOVERNANCE_URL ?? DOCUMENTS_ORIGIN);
 					throw new GovernanceError(
 						`${url.href} has no \`markdown\` field, so this governance server is older than the site and can't give the text of legacy proposal ${slug}.`,
 					);

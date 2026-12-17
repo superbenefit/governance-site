@@ -15,8 +15,6 @@
  *
  * A body the server adds later that isn't listed here keeps the server's name
  * and its server key (`bodyKey()`), and links to the home page.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Body } from '../loaders/governance.ts';
 import { bodyKey } from '../loaders/governance.ts';

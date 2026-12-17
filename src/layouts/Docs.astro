@@ -21,12 +21,14 @@ interface Props {
 	noindex?: boolean;
 	/** The sidebar link to mark as current, when the URL alone can't tell (a proposal's body). */
 	sideHref?: string;
+	/** Index the page's content for search. Only prerendered pages can be indexed. */
+	searchable?: boolean;
 }
-const { title, description, section, counts, toc = [], filters, noindex, sideHref } = Astro.props;
+const { title, description, section, counts, toc = [], filters, noindex, sideHref, searchable } = Astro.props;
 const current = (sideHref && itemByHref(sideHref)) || currentItem(Astro.url);
 const group = currentGroup(current, section);
-// The phone dropdown is named for the group it lists, as in the kit; search
-// isn't a section and takes its plain name.
+// The phone dropdown is named for the group it lists; search isn't a
+// section and takes its plain name.
 const barLabel = section === 'Search' ? 'Search' : group.label;
 ---
 
@@ -35,7 +37,7 @@ const barLabel = section === 'Search' ? 'Search' : group.label;
 		<Mbar group={group} label={barLabel} current={current} counts={counts} toc={toc} filters={filters} />
 		<div class:list={['docs', { 'with-toc': toc.length > 0 }]}>
 			<Side current={current} counts={counts} />
-			<main>
+			<main data-pagefind-body={searchable ? '' : undefined}>
 				<slot />
 			</main>
 			{toc.length > 0 && <Toc entries={toc} />}

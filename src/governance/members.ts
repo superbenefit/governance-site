@@ -1,5 +1,5 @@
 /**
- * The member list and member pages (docs/PLAN.md §7 Member page, R2, R4): who
+ * The member list and member pages: who
  * belongs to each body, each membership with its evidence, a token holder's
  * voting power beside its balance and delegate, and the member's votes from
  * the `activities` collection, as pure functions of the server's documents.
@@ -11,8 +11,6 @@
  * - A member's votes are newest first. Every vote and approval is listed,
  *   and one the member replaced later is marked as not counting, as on the
  *   proposal page.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Activity, Body, Member } from '../loaders/governance.ts';
 import { bodyKey } from '../loaders/governance.ts';

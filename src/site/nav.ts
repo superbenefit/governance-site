@@ -18,8 +18,6 @@
  * governance is built and changed is in Metagovernance, so it doesn't clutter
  * them. The proposal, voting and dispute policies apply to every body, so
  * they sit in their own sidebar group (DOC_OWNERS).
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 
 export interface NavLink {

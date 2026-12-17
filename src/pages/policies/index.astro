@@ -27,7 +27,7 @@ const groups = GROUPS.map((g) => ({ ...g, docs: docs.filter(g.test) })).filter((
 const toc = groups.map((g) => ({ slug: g.id, text: g.title }));
 ---
 
-<Docs title="Agreements and policies" description="Every SuperBenefit agreement, policy and proposal template, grouped by the body it belongs to." section="Policies" toc={toc}>
+<Docs title="Agreements and policies" description="Every SuperBenefit agreement, policy and proposal template, grouped by the body it belongs to." section="Policies" toc={toc} searchable>
 	<PageHead
 		kicker="Policies"
 		title="Agreements and policies"

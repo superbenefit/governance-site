@@ -1,11 +1,9 @@
 /**
- * Plain-language descriptions of a governance body (docs/PLAN.md §7 Body
- * page, R1): its settings, and who can do what, including grants to anyone
+ * Plain-language descriptions of a governance body: its settings, and who can do what, including grants to anyone
  * (`ANY_ADDR`) and what each permission's condition currently allows.
  *
  * Everything here is a pure function of the server's documents, so the pages
- * only lay the results out. Plain erasable TypeScript, so Node's type
- * stripping can load it in tests.
+ * only lay the results out.
  */
 import type { Body, Member } from '../loaders/governance.ts';
 import { siteBody } from '../site/bodies.ts';

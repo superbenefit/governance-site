@@ -2,10 +2,10 @@
  * The governance loaders: the only code in the site that knows the governance
  * server.
  *
- * Live loader (docs/PLAN.md §7, Live collections): every request goes to the
- * server's read-only API (§6). In production it goes through the
+ * Live loader: every request goes to the
+ * server's read-only API. In production it goes through the
  * `GOVERNANCE` service binding with `fetch`, never RPC methods, because
- * Workers Cache only covers `fetch` (§2). `astro dev` sends it to
+ * Workers Cache only covers `fetch`. `astro dev` sends it to
  * `GOVERNANCE_URL`, or else the server's public origin, with the global
  * `fetch`.
  *
@@ -20,7 +20,7 @@
  *   entry comes back as `undefined`, which Astro turns into a
  *   `LiveEntryNotFoundError`.
  *
- * Build-time loaders (§7, Documents): at build time, `documentsLoader` reads
+ * Build-time loaders: at build time, `documentsLoader` reads
  * `/api/v1/documents` once over HTTPS, from `GOVERNANCE_URL` or else the
  * server's public origin, and fills the `docs`
  * collection (src/content.config.ts). `snapshotProposalsLoader` reads the 16
@@ -387,7 +387,7 @@ export function governanceLoader<C extends GovernanceCollection>(collection: C):
 }
 
 // Documents: the governance repository's agreements, policies, proposal
-// templates and guides, read once per build (§7, Documents).
+// templates and guides, read once per build.
 
 export type GovernanceDocument = Schemas['Document'];
 type DocumentSet = Schemas['Documents'];

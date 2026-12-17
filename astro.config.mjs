@@ -6,17 +6,47 @@ import { legacyRedirects } from './src/legacy-redirects.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { governanceLinks } from './src/plugins/governance-links.mjs';
 import { snapshotProposals } from './src/plugins/snapshot-proposals.mjs';
+import { fileURLToPath } from 'node:url';
+import * as pagefind from 'pagefind';
+
+/**
+ * Builds the search index for the prerendered pages after the build, as
+ * Starlight's integrations/pagefind.ts does, with Pagefind's Node API. Pages
+ * mark the text to index with `data-pagefind-body` (src/layouts/Docs.astro).
+ * The index is written to `pagefind/` in the build output and served with the
+ * other static files.
+ * @returns {import('astro').AstroIntegration}
+ */
+function pagefindIndex() {
+	return {
+		name: 'pagefind-index',
+		hooks: {
+			'astro:build:done': async ({ dir, logger }) => {
+				try {
+					const { index, errors } = await pagefind.createIndex();
+					if (!index) throw new Error(errors.join('\n'));
+					const added = await index.addDirectory({ path: fileURLToPath(dir) });
+					if (added.errors.length > 0) throw new Error(added.errors.join('\n'));
+					logger.info(`Pagefind read ${added.page_count} HTML files.`);
+					const written = await index.writeFiles({ outputPath: fileURLToPath(new URL('./pagefind/', dir)) });
+					if (written.errors.length > 0) throw new Error(written.errors.join('\n'));
+				} finally {
+					await pagefind.close();
+				}
+			},
+		},
+	};
+}
 
 // Static output (Astro's default): agreements, policies, the Policies index
 // and the 404 page are prerendered, and routes that set
 // `export const prerender = false` render on request in the Worker built by
-// the Cloudflare adapter. The site is plain Astro: the layouts, header,
-// sidebar and styles follow the relaunch mockup kit (src/layouts,
-// src/components, src/styles).
+// the Cloudflare adapter.
 export default defineConfig({
 	site: 'https://governance.superbenefit.org',
 	// The site has no images to transform, so no Cloudflare Images binding.
 	adapter: cloudflare({ imageService: 'passthrough' }),
+	integrations: [pagefindIndex()],
 	// No sessions: the adapter then provisions no KV namespace.
 	session: false,
 	// GOVERNANCE_URL: a governance server origin for builds and `astro dev`,
@@ -28,7 +58,7 @@ export default defineConfig({
 			GOVERNANCE_URL: envField.string({ context: 'server', access: 'public', optional: true, url: true }),
 		},
 	},
-	// Route caching in Workers Cache (docs/PLAN.md §7 Caching). The Cloudflare
+	// Route caching in Workers Cache. The Cloudflare
 	// provider also turns on `"cache": { "enabled": true }` in the Worker's
 	// config in the Build Output (.cloudflare/output/v1/workers/default/
 	// worker.config.json). It is still experimental, so astro and

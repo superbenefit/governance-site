@@ -1,6 +1,5 @@
 /**
- * How the site words a proposal's state, as the mockup kit shows it:
- * a status pill (its tone), a label and the filter group it falls in.
+ * How the site words a proposal's state: a status pill (its tone), a label and the filter group it falls in.
  *
  * - An open Aragon proposal is "Open" until its end date, then "Voting ended,
  *   result pending" until the server archives it with its outcome.
@@ -9,8 +8,6 @@
  * - A legacy Snapshot proposal (status `closed`) is "Passed" when its final
  *   tally has more For (or Approve, or Yes) than Against (or Reject, or No),
  *   "Not passed" when it has fewer, and "Closed" when the tally can't tell.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Proposal } from '../loaders/governance.ts';
 import { votingEnded } from '../governance/proposal.ts';

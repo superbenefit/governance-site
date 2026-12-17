@@ -1,30 +1,25 @@
 ---
 /**
- * /search/?q=: searches the site on the server, with no index to build or
- * package to add: the governance documents (title, description and text),
- * the sections' pages, the proposals (number, title and summary) and the
- * members (ENS name and address). A result matches when every word of the
- * query appears in it; documents with every word in their title are listed first.
+ * /search/?q=: the governance documents are searched in the browser with the
+ * Pagefind index built from the prerendered pages (astro.config.mjs). The
+ * proposals and members, which change between deploys, are matched here on
+ * the server: a proposal by number, title and summary, a member by ENS name
+ * and address. Without JavaScript the page lists those matches only.
  */
 import Docs from '../../layouts/Docs.astro';
 import PageHead from '../../components/PageHead.astro';
 import SearchField from '../../components/SearchField.astro';
-import { getCollection, getLiveCollection } from 'astro:content';
+import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { proposalPath, memberPath, shortAddress } from '../../governance/links.ts';
 import { titleOf } from '../../governance/proposals.ts';
 import { sideCounts } from '../../site/counts.ts';
-import { docLinks } from '../../site/docs.ts';
 import { matchesText, newestFirst } from '../../site/proposals.ts';
 
 export const prerender = false;
 
 const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 200);
 const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-const has = (text: string) => {
-	const lower = text.toLowerCase();
-	return words.every((w) => lower.includes(w));
-};
 
 const [proposals, members] = await Promise.all([getLiveCollection('proposals'), getLiveCollection('members')]);
 cachePage(Astro.cache, [proposals, members]);
@@ -32,27 +27,10 @@ const proposalList = proposals.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
 const counts = sideCounts(proposalList, memberList, Math.floor(Date.now() / 1000));
 
-const PAGES = [
-	{ title: 'SuperBenefit Community', href: '/community/', text: 'Community governance: its proposals, delegates, agreements and voting rules.' },
-	{ title: 'SuperBenefit DAO', href: '/dao/', text: 'Operational governance: its proposals, signers and agreements.' },
-	{ title: 'General Circle', href: '/administration/', text: 'Administration: the General Circle, its signers, proposals and policies.' },
-	{ title: 'Metagovernance', href: '/metagovernance/', text: 'How governance changes, the on-chain setup, the governance repository, standards and the API.' },
-];
-
 type Hit = { title: string; href: string; kind: string; text?: string };
 let hits: Hit[] = [];
 if (words.length) {
-	const entries = await getCollection('docs');
-	const bodies = new Map(entries.map((e) => [e.data.title, e.body ?? '']));
-	const docs = docLinks(await getCollection('docs'));
 	hits = [
-		...PAGES.filter((p) => has(`${p.title} ${p.text}`)).map((p) => ({ ...p, kind: 'Section' })),
-		// Documents whose title holds every word come first, then those that
-		// match only in their description or text.
-		...docs
-			.filter((d) => has(`${d.title} ${d.description ?? ''} ${bodies.get(d.title) ?? ''}`))
-			.sort((a, b) => Number(has(b.title)) - Number(has(a.title)))
-			.map((d) => ({ title: d.title, href: d.href, kind: d.kind, text: d.description })),
 		...newestFirst((proposalList ?? []).filter((p) => matchesText(p, q))).map((p) => ({
 			title: titleOf(p),
 			href: proposalPath(p.slug),
@@ -60,7 +38,10 @@ if (words.length) {
 			text: p.summary ?? undefined,
 		})),
 		...(memberList ?? [])
-			.filter((m) => has(`${m.ensName ?? ''} ${m.address}`))
+			.filter((m) => {
+				const text = `${m.ensName ?? ''} ${m.address}`.toLowerCase();
+				return words.every((w) => text.includes(w));
+			})
 			.map((m) => ({ title: m.ensName ?? shortAddress(m.address), href: memberPath(m.address), kind: 'Member', text: m.ensName ? m.address : undefined })),
 	];
 }
@@ -74,34 +55,89 @@ const shown = hits.slice(0, 50);
 	</form>
 	{
 		q && (
-			<p class="count muted">
-				{hits.length === 0
-					? `Nothing matches “${q}”.`
-					: `${hits.length} ${hits.length === 1 ? 'result' : 'results'} for “${q}”${hits.length > shown.length ? `, showing the first ${shown.length}` : ''}.`}
-			</p>
-		)
-	}
-	{
-		shown.length > 0 && (
-			<div class="results">
-				{shown.map((h) => (
-					<div>
-						<p class="caps muted">{h.kind}</p>
-						<h3>
-							<a href={h.href}>{h.title}</a>
-						</h3>
-						{h.text && <p>{h.text}</p>}
-					</div>
-				))}
-			</div>
+			<search-results data-q={q} data-live={hits.length}>
+				<p class="count muted" aria-live="polite">
+					{hits.length === 0
+						? `No proposals or members match “${q}”.`
+						: `${hits.length} ${hits.length === 1 ? 'proposal or member matches' : 'proposals and members match'} “${q}”${hits.length > shown.length ? `, showing the first ${shown.length}` : ''}.`}
+				</p>
+				<div class="results">
+					{shown.map((h) => (
+						<div>
+							<p class="caps muted">{h.kind}</p>
+							<h3>
+								<a href={h.href}>{h.title}</a>
+							</h3>
+							{h.text && <p>{h.text}</p>}
+						</div>
+					))}
+				</div>
+			</search-results>
 		)
 	}
 </Docs>
+
+<script>
+	// The build writes the Pagefind index, so it isn't there under `astro dev`.
+	const BUNDLE = '/pagefind/pagefind.js';
+	const MAX_DOCUMENTS = 20;
+
+	type PagefindResult = { url: string; excerpt: string; meta: { title?: string; kind?: string } };
+	type Pagefind = { search: (q: string) => Promise<{ results: { data: () => Promise<PagefindResult> }[] }> };
+
+	/** Adds the matching documents from the Pagefind index above the server's proposal and member matches. */
+	class SearchResults extends HTMLElement {
+		async connectedCallback() {
+			const q = this.dataset.q ?? '';
+			const live = Number(this.dataset.live ?? 0);
+			let pagefind: Pagefind;
+			try {
+				pagefind = await import(/* @vite-ignore */ BUNDLE);
+			} catch {
+				return;
+			}
+			const search = await pagefind.search(q);
+			const documents = await Promise.all(search.results.slice(0, MAX_DOCUMENTS).map((r) => r.data()));
+			const list = this.querySelector('.results');
+			const count = this.querySelector('.count');
+			if (!list || !count) return;
+			const items = document.createDocumentFragment();
+			for (const doc of documents) items.appendChild(documentHit(doc));
+			list.insertBefore(items, list.firstChild);
+			const total = documents.length + live;
+			count.textContent = total === 0 ? `Nothing matches “${q}”.` : `${total} ${total === 1 ? 'result' : 'results'} for “${q}”.`;
+		}
+	}
+
+	/** One document, in the markup the server uses for the other results. Pagefind's excerpt is safe as HTML; its meta values are not. */
+	function documentHit(doc: PagefindResult): HTMLElement {
+		const item = document.createElement('div');
+		const kind = document.createElement('p');
+		kind.className = 'caps muted';
+		kind.textContent = doc.meta.kind ?? 'Document';
+		const heading = document.createElement('h3');
+		const link = document.createElement('a');
+		link.href = doc.url;
+		link.textContent = doc.meta.title ?? doc.url;
+		heading.appendChild(link);
+		const excerpt = document.createElement('p');
+		excerpt.innerHTML = doc.excerpt;
+		item.appendChild(kind);
+		item.appendChild(heading);
+		item.appendChild(excerpt);
+		return item;
+	}
+
+	customElements.define('search-results', SearchResults);
+</script>
 
 <style>
 	form {
 		max-width: 40rem;
 		margin-top: 1.5rem;
+	}
+	search-results {
+		display: block;
 	}
 	.count {
 		margin-top: 1.5rem;
@@ -109,22 +145,29 @@ const shown = hits.slice(0, 50);
 	.results {
 		display: grid;
 		margin-top: 1rem;
+	}
+	.results:not(:empty) {
 		border-bottom: var(--rule);
 	}
-	.results > div {
+	/* The script adds results without this page's scope, so the rules below reach them with :global(). */
+	.results > :global(div) {
 		display: grid;
 		gap: 0.35rem;
 		padding-block: 1.1rem;
 		border-top: var(--rule);
 	}
-	h3 {
+	.results :global(h3) {
 		font-family: var(--font-serif);
 		font-weight: 700;
 		font-size: 1.375rem;
 		line-height: 1.2;
 	}
-	.results p {
+	.results :global(p) {
 		font-size: var(--text-sm);
 		line-height: 1.5;
+	}
+	.results :global(mark) {
+		background: var(--color-gold);
+		color: inherit;
 	}
 </style>

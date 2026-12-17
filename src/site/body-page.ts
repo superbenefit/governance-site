@@ -1,12 +1,10 @@
 /**
- * What a governing body's page shows, in the kit's words: how a vote works,
+ * What a governing body's page shows: how a vote works,
  * its delegates (token voting) or signers (multisig).
  *
  * The voting rules come from the body's contract settings, worded as the
  * Voting Policy words them ("Community Governance Rules"); the contract
  * decides, so the page reads the contract.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Body, Member } from '../loaders/governance.ts';
 import { formatDuration, formatRatio, formatToken, membershipsIn } from '../governance/describe.ts';

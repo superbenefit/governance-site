@@ -1,5 +1,5 @@
 /**
- * The proposal page (docs/PLAN.md §7 Proposal page, R3, R4, R5): which view
+ * The proposal page: which view
  * a proposal gets, its status line, who can vote, its tally, votes, decoded
  * actions and evidence, as pure functions of the server's proposal detail
  * document (a `proposals` entry). The page only lays them out.
@@ -12,8 +12,6 @@
  * server's order, and only the one marked `current` (each voter's latest)
  * counts. Earlier votes of a voter who voted again (vote replacement) are
  * shown as replaced, so the record stays complete.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Activity, Body, Proposal } from '../loaders/governance.ts';
 import { formatToken, memberNoun } from './describe.ts';
@@ -22,7 +20,7 @@ import type { Evidence } from './links.ts';
 type Action = NonNullable<Proposal['actions']>[number];
 
 /**
- * Which of the three proposal pages (§7) a proposal gets:
+ * Which of the three proposal pages a proposal gets:
  * - `legacy`: a Snapshot proposal, served as is;
  * - `open`: an Aragon proposal with status `OPEN` (not archived yet);
  * - `archived`: an Aragon proposal with its final outcome, which never changes.

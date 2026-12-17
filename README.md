@@ -55,7 +55,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Changes to agreements, policies and othe
 - Governance text lives in the [governance repository](https://github.com/superbenefit/governance). The governance server loads it on every push and starts a site build, which prerenders a page for each agreement and policy.
 - The overview, the body pages, Metagovernance, proposals, members and search render in the Worker. They read bodies, proposals and members through Astro live collections from the governance server, which collects them every 12 hours. Pages are cached for 12 hours, archived and legacy proposals for 30 days.
 - Community, DAO and Administration each have one page with everything about that body. Metagovernance covers how governance itself works and changes.
-- Every page's content is in its HTML; none of it needs JavaScript.
+- Every page's content is in its HTML. The one exception is the search page's document results, which come from a [Pagefind](https://pagefind.app/) index built with the site.
 
 See [Architecture Guide](.docs/ARCHITECTURE.md) for detailed information.
 

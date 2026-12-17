@@ -3,32 +3,36 @@
  * is served, and the text it shows. src/pages/og/[...slug].ts draws them at
  * build time, and src/layouts/Base.astro names a page's image in its head.
  *
- * - The home page: /og/index.png. Pages without an image of their own use it.
+ * - The home page: /og/index.png, with the site's name alone. Pages without an
+ *   image of their own use it.
  * - Each governance document: /og/<its entry id>.png, with its kind and the
  *   body it belongs to.
- * - The three featured bodies' pages: /og/community.png and so on, with what
- *   each body decides.
+ * - The three featured bodies' pages: /og/community.png and so on, with the
+ *   body's name alone.
  * - Each proposal as of the build: /og/proposals/<slug>.png, with its number
  *   and body. Status is left out: it changes between builds.
+ *
+ * An image carries no description. The text beside it already shows the page's
+ * description, so a line on the image only adds what that text doesn't say.
  */
 import { LEGACY_LABEL, titleOf } from '../governance/proposals.ts';
-import { SITE_BODIES, siteBodyOf, type SiteBody } from './bodies.ts';
+import { SITE_BODIES, siteBodyOf } from './bodies.ts';
 import { docKind } from './docs.ts';
 import { docSection } from './nav.ts';
 
 /** The site's name: the browser tab title and the home page's preview title. */
 export const SITE_NAME = 'SuperBenefit Governance';
 
-/** The home page's description, in its head and on its preview image. */
+/** The home page's description, in its head. */
 export const HOME_DESCRIPTION = "SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.";
 
 /** The image of the home page, and of every page without its own. */
 export const SITE_IMAGE = '/og/index.png';
 
-/** The text of one image: a title and one line under it. */
+/** The text of one image: a title and, for some, one line under it. */
 export interface PreviewText {
 	title: string;
-	line: string;
+	line?: string;
 }
 
 /** The path of the image with this key: `/og/<key>.png`. */
@@ -58,8 +62,5 @@ export function proposalText(slug: string, proposal: { name?: string; body?: str
 
 /** The featured bodies, each with its page's image key (`community`) and text. */
 export function bodyTexts(): { key: string; text: PreviewText }[] {
-	return SITE_BODIES.filter((b): b is SiteBody & { purpose: string } => b.featured && Boolean(b.purpose)).map((b) => ({
-		key: b.key,
-		text: { title: b.name, line: b.purpose },
-	}));
+	return SITE_BODIES.filter((b) => b.featured).map((b) => ({ key: b.key, text: { title: b.name } }));
 }

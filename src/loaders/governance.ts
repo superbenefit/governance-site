@@ -22,18 +22,17 @@
  *
  * Documents loader (§7, Documents): at build time, `documentsLoader` reads
  * `/api/v1/documents` once over HTTPS, from `GOVERNANCE_URL` in the build's
- * environment or else the server's public origin, and fills the
- * `docs` collection and the `rootDocs` collection (src/content.config.ts).
- * A build that cannot read the documents fails, so it never replaces the live
- * site with an empty one.
+ * environment or else the server's public origin, and fills the `docs`
+ * collection (src/content.config.ts). A build that cannot read the documents
+ * fails, so it never replaces the live site with an empty one.
  *
  * Types come from the server's OpenAPI document (`npm run api:types`), so the
  * site has no second schema of the API.
  */
 import type { LiveDataCollection, LiveDataEntry } from 'astro';
 import type { LiveLoader, Loader } from 'astro/loaders';
-import { slug as githubSlug } from 'github-slugger';
 import type { components } from '../../types/governance-api';
+import { documentId } from '../site/docs.ts';
 
 type Schemas = components['schemas'];
 
@@ -405,44 +404,6 @@ type DocumentSet = Schemas['Documents'];
 /** Origin the build reads the documents from when `GOVERNANCE_URL` is not set. */
 export const DOCUMENTS_ORIGIN = 'https://governance.superbenefit.org';
 
-/**
- * Where the entries sit, relative to the project root: each document keeps
- * its repository path under it in `filePath`, which src/site/docs.ts reads
- * back. The files themselves don't exist.
- */
-export const DOCUMENTS_DIR = 'src/content/docs/';
-
-/**
- * The documents the site renders at their own routes (src/pages), with their
- * ids in the `rootDocs` collection. Every other document is in `docs`.
- */
-export const ROOT_DOCUMENTS: Readonly<Record<string, string>> = {
-	'CODE_OF_CONDUCT.md': 'code-of-conduct',
-	'CONTRIBUTING.md': 'contributing',
-};
-
-/**
- * Where the published paths are left for src/plugins/governance-links.mjs,
- * which runs inside Astro's Markdown processor and has no other way to know
- * them.
- */
-export const DOCUMENT_PATHS = Symbol.for('superbenefit.governance.documentPaths');
-
-/**
- * The entry id of a document, as Astro's glob() loader would give the same
- * file: each path segment slugged with github-slugger, without `.md`, and
- * without a trailing `/index` (the root `index.md` is `index`, which the
- * site does not publish: the home page takes its place).
- */
-export function documentId(path: string): string {
-	return path
-		.replace(/\.md$/, '')
-		.split('/')
-		.map((segment) => githubSlug(segment))
-		.join('/')
-		.replace(/\/index$/, '');
-}
-
 function buildEnv(name: string): string | undefined {
 	const value = typeof process === 'undefined' ? undefined : process.env[name];
 	return value?.trim() || undefined;
@@ -466,62 +427,41 @@ async function fetchDocuments(): Promise<DocumentSet> {
 	if (!Array.isArray(set?.documents) || set.documents.length === 0) {
 		throw new GovernanceError(`${url.href} has no documents: the server has not loaded the governance repository yet.`);
 	}
-	(globalThis as Record<symbol, unknown>)[DOCUMENT_PATHS] = set.documents.map((doc) => doc.path);
 	return set;
 }
 
-/** Shared by both collections of one content sync, so a build reads the documents once. */
-let pending: { at: number; set: Promise<DocumentSet> } | undefined;
-const REUSE_MS = 60_000;
-
-/** Forgets the last read, so the next one goes to the server (tests). */
-export function forgetDocuments(): void {
-	pending = undefined;
-}
-
-/** The documents, read at most once a minute; a failed read is not reused. */
-export function readDocuments(now = Date.now()): Promise<DocumentSet> {
-	if (!pending || now - pending.at > REUSE_MS) {
-		const set = fetchDocuments();
-		pending = { at: now, set };
-		set.catch(() => {
-			if (pending?.set === set) pending = undefined;
-		});
-	}
-	return pending.set;
-}
-
 /**
- * A content loader for the `docs` collection (every document but the root
- * documents) or the `rootDocs` collection (the root documents). Entries are
- * parsed with the collection's schema and rendered with the site's Markdown
- * processor, as the glob() loader would render the same files.
+ * The content loader of the `docs` collection: every published document,
+ * with its repository path in `path`. Each entry is parsed with the
+ * collection's schema and rendered with the site's Markdown processor.
+ *
+ * The Markdown is rendered with its front matter plus a `governance` key that
+ * holds the document's path and every published path: the links plugin
+ * (src/plugins/governance-links.mjs) reads them there to point links between
+ * documents at their pages.
  */
-export function documentsLoader(collection: 'docs' | 'rootDocs'): Loader {
+export function documentsLoader(): Loader {
 	return {
-		name: `governance-${collection}`,
-		async load({ store, parseData, renderMarkdown, generateDigest, config }) {
-			const set = await readDocuments();
-			const paths = set.documents.map((doc) => doc.path);
-			const wanted = set.documents.filter((doc) => (collection === 'rootDocs') === Object.hasOwn(ROOT_DOCUMENTS, doc.path));
+		name: 'governance-documents',
+		async load({ store, parseData, renderMarkdown, generateDigest }) {
+			const set = await fetchDocuments();
+			const published = set.documents.map((doc) => doc.path);
 			const ids = new Map<string, string>();
-			for (const doc of wanted) {
-				const id = collection === 'rootDocs' ? ROOT_DOCUMENTS[doc.path] : documentId(doc.path);
+			for (const doc of set.documents) {
+				const id = documentId(doc.path);
 				const clash = ids.get(id);
 				if (clash) throw new GovernanceError(`The governance documents ${clash} and ${doc.path} would both be published as ${id}.`);
 				ids.set(id, doc.path);
-				const filePath = DOCUMENTS_DIR + doc.path;
 				// A document is rendered again when it or the set of published
 				// paths changes, because its links depend on both.
-				const digest = generateDigest(JSON.stringify({ doc, paths }));
-				const existing = store.get(id);
-				if (existing && existing.digest === digest && existing.filePath === filePath) continue;
-				const fileURL = new URL(filePath, config.root);
-				const data = await parseData({ id, data: doc.frontmatter, filePath: decodeURIComponent(fileURL.pathname) });
+				const digest = generateDigest(JSON.stringify({ doc, published }));
+				if (store.get(id)?.digest === digest) continue;
+				const data = await parseData({ id, data: { ...doc.frontmatter, path: doc.path } });
 				const body = doc.body.trim();
-				// JSON is YAML, so the processor gets the front matter as glob() would pass it.
-				const rendered = await renderMarkdown(`---\n${JSON.stringify(doc.frontmatter)}\n---\n${body}`, { fileURL });
-				store.set({ id, data, body, filePath, digest, rendered });
+				const frontmatter = { ...doc.frontmatter, governance: { path: doc.path, published } };
+				// JSON is YAML, so this is ordinary front matter to the processor.
+				const rendered = await renderMarkdown(`---\n${JSON.stringify(frontmatter)}\n---\n${body}`);
+				store.set({ id, data, body, digest, rendered });
 			}
 			for (const id of store.keys()) if (!ids.has(id)) store.delete(id);
 		},

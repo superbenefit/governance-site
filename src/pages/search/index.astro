@@ -41,9 +41,9 @@ const PAGES = [
 type Hit = { title: string; href: string; kind: string; text?: string };
 let hits: Hit[] = [];
 if (words.length) {
-	const entries = [...(await getCollection('docs')), ...(await getCollection('rootDocs'))];
+	const entries = await getCollection('docs');
 	const bodies = new Map(entries.map((e) => [e.data.title, e.body ?? '']));
-	const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+	const docs = docLinks(await getCollection('docs'));
 	hits = [
 		...PAGES.filter((p) => has(`${p.title} ${p.text}`)).map((p) => ({ ...p, kind: 'Section' })),
 		// Documents whose title holds every word come first, then those that

@@ -43,7 +43,7 @@ const { bodyKey, kicker, description } = Astro.props;
 const site = siteBodyByKey(bodyKey)!;
 
 const [bodies, proposals, members] = Astro.props.live;
-const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+const docs = docLinks(await getCollection('docs'));
 
 const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];

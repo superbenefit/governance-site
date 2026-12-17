@@ -14,19 +14,17 @@ import Callout from './Callout.astro';
 import Icon from './Icon.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { docLinks, docPath, isIndex } from '../site/docs.ts';
+import { docLinks, isIndex } from '../site/docs.ts';
 import { sectionLink } from '../site/nav.ts';
-import { ROOT_DOCUMENTS } from '../loaders/governance.ts';
 
 interface Props {
-	entry: CollectionEntry<'docs'> | CollectionEntry<'rootDocs'>;
+	entry: CollectionEntry<'docs'>;
 }
 const { entry } = Astro.props;
-const root = entry.collection === 'rootDocs';
 
 const { Content, headings } = await render(entry);
-const path = root ? (Object.keys(ROOT_DOCUMENTS).find((p) => ROOT_DOCUMENTS[p] === entry.id) ?? docPath(entry)) : docPath(entry);
-const all = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+const { path } = entry.data;
+const all = docLinks(await getCollection('docs'));
 const self = all.find((d) => d.path === path);
 const section = self?.section ?? 'Policies';
 const sectionHref = sectionLink(section)?.href ?? '/policies/';

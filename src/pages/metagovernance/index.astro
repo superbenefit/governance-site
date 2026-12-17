@@ -33,7 +33,7 @@ const [bodies, proposals, members] = await Promise.all([
 	getLiveCollection('members'),
 ]);
 cachePage(Astro.cache, [bodies, proposals, members]);
-const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs'));
+const docs = docLinks(await getCollection('docs'));
 const doc = (path: string) => docs.find((d) => d.path === path);
 const templates = docs.filter((d) => d.path.startsWith('proposals/templates/'));
 const metaDocs = docs.filter((d) => d.section === 'Metagovernance');

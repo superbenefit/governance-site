@@ -12,7 +12,7 @@ import { getCollection } from 'astro:content';
 import { docLinks, isFolderListing, SHARED_RULES } from '../../site/docs.ts';
 import type { DocLink } from '../../site/docs.ts';
 
-const docs = docLinks(await getCollection('docs'), await getCollection('rootDocs')).filter((d) => !isFolderListing(d));
+const docs = docLinks(await getCollection('docs')).filter((d) => !isFolderListing(d));
 const shared = new Set<string>(SHARED_RULES);
 const GROUPS: { id: string; title: string; href?: string; text: string; test: (d: DocLink) => boolean }[] = [
 	{ id: 'community', title: 'SuperBenefit Community', href: '/community/', text: 'Agreements and standards for everyone in the SuperBenefit community, and how its token votes work.', test: (d) => d.section === 'Community' },

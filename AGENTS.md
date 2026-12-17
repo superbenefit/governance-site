@@ -29,7 +29,7 @@ After a server API change, run `npm run api:types`, commit `types/governance-api
 
 ## Layout
 
-- `src/content.config.ts`: the `docs` collection and `rootDocs` (code of conduct, contributing guide), both filled by `documentsLoader` from the server. Change a document in the governance repository, never here.
+- `src/content.config.ts`: the `docs` collection, filled by `documentsLoader` from the server, with each document's repository path in `path`. Change a document in the governance repository, never here.
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
 - `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path. It calls the server with `fetch` over the service binding, never RPC methods: Workers Cache only covers `fetch`.
 - `src/governance/`: pure TypeScript behind the pages.

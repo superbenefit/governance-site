@@ -11,7 +11,6 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import ButtonRow from '../components/ButtonRow.astro';
-import CodeLink from '../components/CodeLink.astro';
 import DataUnavailable from '../components/DataUnavailable.astro';
 import Divider from '../components/Divider.astro';
 import Icon from '../components/Icon.astro';
@@ -25,7 +24,7 @@ import { decidesLine, orderBodies, siteBody, siteBodyPath, SITE_BODIES } from '.
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
 import { docLinks, SHARED_RULES, VOTING_POLICY } from '../site/docs.ts';
-import { API_LINKS } from '../loaders/governance.ts';
+import { API_REFERENCE } from '../loaders/governance.ts';
 import { HOME_DESCRIPTION } from '../site/og.ts';
 
 export const prerender = false;
@@ -58,10 +57,6 @@ const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => 
 const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
 const COMMUNITY_POLICIES = pick([VOTING_POLICY]);
 const RULES = pick(SHARED_RULES);
-// The home page names four endpoints; Metagovernance lists them all.
-const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md', '/api/v1/openapi.json']
-	.map((path) => API_LINKS.endpoints.find((e) => e.path === path))
-	.filter((e) => e !== undefined);
 ---
 
 <Base description={HOME_DESCRIPTION} above="green">
@@ -173,19 +168,11 @@ const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md
 			<div class="wrap">
 				<div class="top">
 					<h2 class="h2">API</h2>
-					<MoreLink href="/metagovernance/#api">API documentation <Icon name="right" /></MoreLink>
+					<MoreLink href={API_REFERENCE}>API reference <Icon name="right" /></MoreLink>
 				</div>
 				<p class="intro">
 					This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data.
 				</p>
-				<div>
-					{HOME_API.map((e) => (
-						<ListRow>
-							<CodeLink href={e.href}>{e.path}</CodeLink>
-							<p>{e.text}</p>
-						</ListRow>
-					))}
-				</div>
 			</div>
 		</section>
 		<Divider top="paper" bottom="green" />

@@ -24,7 +24,7 @@ import NotFound from '../../components/NotFound.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import ExplorerButtons from '../../components/ExplorerButtons.astro';
 import EvidenceLinks from '../../components/EvidenceLinks.astro';
-import { getLiveCollection, getLiveEntry } from 'astro:content';
+import { getEntry, getLiveCollection, getLiveEntry, render } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { isNotFound, kindName, membershipsIn } from '../../governance/describe.ts';
 import { accountLink, addressOf, etherscanAddress, etherscanBlock, ipfsCid, ipfsUrl, memberAddressSet, shortAddress, shortCid } from '../../governance/links.ts';
@@ -32,7 +32,7 @@ import { actionViews, proposalView, recordRows, voteRows, votingEnded } from '..
 import { titleOf } from '../../governance/proposals.ts';
 import { siteBodyOf, siteBodyPath } from '../../site/bodies.ts';
 import { sideCounts } from '../../site/counts.ts';
-import { approvalsOf, decidedByLine, legacyDescription, resultLine, shortHash, snapshotSpace, tallyBars, votesLine } from '../../site/record.ts';
+import { approvalsOf, decidedByLine, resultLine, shortHash, snapshotSpace, tallyBars, votesLine } from '../../site/record.ts';
 import { formatDate, formatRange, statusOf } from '../../site/status.ts';
 
 export const prerender = false;
@@ -62,10 +62,12 @@ const account = (id: string) => accountLink(id, memberSet);
 const status = proposal ? statusOf(proposal, now) : undefined;
 const open = view === 'open';
 const legacy = view === 'legacy';
-// A legacy description still holds its Markdown; give it headings and lists, and the authors to the ledger.
-const legacyText = legacy && proposal?.description ? legacyDescription(proposal.description) : undefined;
-const description = legacyText?.html ?? proposal?.description;
-const authors = legacyText?.authors;
+// The proposal's text: a legacy proposal's Markdown from the snapshotProposals
+// collection, or an on-chain proposal's HTML from its live entry.
+const snapshot = legacy && proposal ? await getEntry('snapshotProposals', proposal.slug) : undefined;
+const authors = snapshot?.data.authors?.join(', ');
+const text = snapshot ? await render(snapshot) : result.entry?.rendered ? await render(result.entry) : undefined;
+const Content = text?.Content;
 const ended = proposal && open ? votingEnded(proposal, now) : false;
 const signers = body && memberList ? membershipsIn(body, memberList).length : undefined;
 const decided = body ? decidedByLine(body, signers) : '';
@@ -196,8 +198,10 @@ const toc = legacy
 			<h2 id={legacy ? 'proposal' : 'proposes'} class="h3" style="margin-top: 2.5rem">
 				{legacy ? 'The proposal' : 'What it proposes'}
 			</h2>
-			{description ? (
-				<div class="prose proposal-description" style="margin-top: 1rem" set:html={description} />
+			{Content ? (
+				<div class="prose proposal-description" style="margin-top: 1rem">
+					<Content />
+				</div>
 			) : (
 				<p style="margin-top: 1rem" class="muted">This proposal has no description.</p>
 			)}

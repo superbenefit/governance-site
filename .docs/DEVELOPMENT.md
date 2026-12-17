@@ -75,13 +75,13 @@ governance-site/
 │   │   └── governance.ts      # The live loader: the only code that knows the server
 │   ├── pages/                 # index (overview), community, dao, administration, metagovernance,
 │   │                          #   proposals, members, search, policies, [...slug] (documents)
-│   ├── plugins/               # governance-links.mjs (links between documents)
+│   ├── plugins/               # governance-links.mjs (links between documents), snapshot-proposals.mjs (legacy proposal text)
 │   ├── cache.ts               # cachePage(): route caching for governance pages
 │   ├── legacy-redirects.mjs   # Old proposal and body URLs
 │   ├── styles/
 │   │   ├── relaunch.css       # SuperBenefit's relaunch design: tokens and components
 │   │   └── governance.css     # Parts only the governance pages need
-│   ├── content.config.ts      # The docs collection
+│   ├── content.config.ts      # The docs and snapshotProposals collections
 │   └── live.config.ts         # Live collections: bodies, proposals, members, activities
 ├── scripts/api-types.mjs      # `npm run api:types`
 ├── types/                     # Generated API types and the cloudflare:workers declaration

@@ -57,7 +57,7 @@ The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`, a
 
 ## Pages
 
-The site is organised for a reader who wants to understand how SuperBenefit governs itself. The header menu has a search box, then Members (with Community, DAO, Administration and Directory under it), Proposals, Policies and Metagovernance; `src/site/nav.ts` holds it and the sidebar.
+The site is organised for a reader who wants to understand how SuperBenefit governs itself. The header menu has a search box, then Members (with Community, DAO, Administration and Directory under it), Proposals, Policies and Metagovernance; `src/site/nav.ts` holds it and the sidebar. The menu is built the way Starlight builds its mobile menu: a Menu button with `popovertarget` and a `popover` pane in the header (`src/components/Header.astro`). The browser opens and closes it, with or without JavaScript; the pane's full-screen styles apply only under `:popover-open`, and in a browser without popover support the links show as a plain list under the header. A small script makes the rest of the page inert while the menu is open.
 
 | Route | File | Shows |
 |---|---|---|

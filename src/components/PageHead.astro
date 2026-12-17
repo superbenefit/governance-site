@@ -2,7 +2,9 @@
 /**
  * The top of a page: the breadcrumb trail, a small label above the title
  * (or, in the `meta` slot, a row such as a proposal's status and number),
- * the title and a one-paragraph summary, over a rule.
+ * the title and a one-paragraph summary, over a rule. Set `rule={false}` when
+ * what follows starts with a rule of its own, such as a Ledger, so the page
+ * doesn't show two lines.
  */
 import type { HTMLAttributes } from 'astro/types';
 
@@ -20,8 +22,10 @@ interface Props extends HTMLAttributes<'div'> {
 	monoTitle?: boolean;
 	/** Set the summary in the monospace face and let it break anywhere (an address). */
 	monoLede?: boolean;
+	/** Draw the rule under the title block. On by default. */
+	rule?: boolean;
 }
-const { title, crumbs, kicker, lede, monoTitle, monoLede, class: className, ...rest } = Astro.props;
+const { title, crumbs, kicker, lede, monoTitle, monoLede, rule = true, class: className, ...rest } = Astro.props;
 ---
 
 {
@@ -36,7 +40,7 @@ const { title, crumbs, kicker, lede, monoTitle, monoLede, class: className, ...r
 		</p>
 	)
 }
-<div class:list={['page-head', className]} {...rest}>
+<div class:list={['page-head', { ruled: rule }, className]} {...rest}>
 	{kicker && <p class="caps" data-pagefind-meta="kind">{kicker}</p>}
 	{Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
 	<h1 class:list={['display', { mono: monoTitle }]}>{title}</h1>
@@ -59,6 +63,8 @@ const { title, crumbs, kicker, lede, monoTitle, monoLede, class: className, ...r
 
 	.page-head {
 		margin-bottom: var(--space-lg);
+	}
+	.ruled {
 		padding-bottom: var(--space-lg);
 		border-bottom: var(--rule);
 	}

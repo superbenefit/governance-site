@@ -38,6 +38,8 @@ Links between governance files are written for GitHub (`../voting-policy.md`). `
 
 The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`, and the first version of this site had body pages under `/governance/`. `src/legacy-redirects.mjs` maps each of the 16 proposal URLs to `/proposals/<n>-L`, and `/governance/`, `/governance/sbp`, the DAO body's address, `/governance/gcp`, `/governance/admin` and `/proposals/templates` to `/`, `/community/`, `/dao/`, `/administration/`, `/metagovernance/#admin` and `/policies/#templates`, and Astro's `redirects` turns the map into 301 redirects, both in the static assets' `_redirects` file and in the Worker's router, where they take precedence over `/proposals/[slug]`.
 
+`astro.config.mjs` adds one more redirect, a 302 from `/api` to `/api/v1/`, the governance server's API reference. The server's Worker route is `/api/*`, which doesn't cover `/api` without a slash, so that address comes to this site.
+
 ## Live collections
 
 `src/live.config.ts` defines four live collections that mirror the server's documents (plan §6, §7). All are backed by one loader, `src/loaders/governance.ts`, the only code in the site that knows the server: no other file under `src/` names the binding, `GOVERNANCE_URL` or an API path.

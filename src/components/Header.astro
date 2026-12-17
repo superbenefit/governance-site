@@ -1,9 +1,8 @@
 ---
 /**
  * The site header: the SuperBenefit | Governance lockup and a Menu button, at
- * every screen width. The button opens the menu pane: a search box and the
- * section links, with the three bodies and the directory indented under
- * Members.
+ * every screen width. The button opens the menu pane (MenuContent): a search
+ * box and the section links.
  *
  * The menu is built the way Starlight builds its mobile menu
  * (MobileMenuToggle.astro and PageFrame.astro): a button with
@@ -12,15 +11,20 @@
  * a click outside it closes it. The pane's full-screen styles apply only while
  * it is open (`:popover-open`), so a closed pane can't cover the page. The
  * script only keeps keyboard focus in the header and menu while it is open.
+ *
+ * A browser without popover support would show the pane as part of the page
+ * and give the button nothing to do. There the header shows a `<details>`
+ * disclosure instead: its summary is the Menu button, the menu is closed when
+ * the page loads, and the browser opens and closes it without JavaScript.
  */
 import Icon from './Icon.astro';
-import { HEADER_NAV, currentHeader } from '../site/nav.ts';
+import MenuContent from './MenuContent.astro';
 
 interface Props {
 	/** The header label of the page's section, when the page knows it (a document's body). */
 	section?: string;
 }
-const current = currentHeader(Astro.url, Astro.props.section);
+const { section } = Astro.props;
 ---
 
 <header class="header">
@@ -38,35 +42,19 @@ const current = currentHeader(Astro.url, Astro.props.section);
 				<span class="close-menu">Close</span>
 			</button>
 			<div id="site-menu" class="menu-pane" popover>
-				<div class="wrap menu-content">
-					<form action="/search/" method="get" role="search">
-						<label class="menu-search">
-							<Icon name="search" />
-							<input name="q" type="search" placeholder="Search governance" aria-label="Search governance" />
-						</label>
-					</form>
-					<ul>
-						{HEADER_NAV.map((link) => (
-							<>
-								<li>
-									<a href={link.href} aria-current={link === current ? 'page' : undefined}>
-										{link.label}
-										<Icon name="right" />
-									</a>
-								</li>
-								{link.children?.map((child) => (
-									<li class="sub">
-										<a href={child.href} aria-current={Astro.url.pathname === child.href ? 'page' : undefined}>
-											{child.label}
-											<Icon name="right" />
-										</a>
-									</li>
-								))}
-							</>
-						))}
-					</ul>
-				</div>
+				<MenuContent section={section} />
 			</div>
+			<details class="menu-disclosure">
+				<summary class="menu-button">
+					<Icon name="menu" class="open-menu" />
+					<Icon name="close" class="close-menu" />
+					<span class="open-menu">Menu</span>
+					<span class="close-menu">Close</span>
+				</summary>
+				<div class="menu-dropdown">
+					<MenuContent section={section} />
+				</div>
+			</details>
 		</nav>
 	</div>
 	<div class="stripe"></div>
@@ -189,8 +177,8 @@ const current = currentHeader(Astro.url, Astro.props.section);
 		stroke-linecap: round;
 	}
 	/* The button reads Menu, and Close while the pane is open (Starlight's selectors). */
-	.menu-button:has(~ :popover-open) :global(.open-menu),
-	.menu-button:not(:has(~ :popover-open)) :global(.close-menu) {
+	button.menu-button:has(~ :popover-open) :global(.open-menu),
+	button.menu-button:not(:has(~ :popover-open)) :global(.close-menu) {
 		display: none;
 	}
 
@@ -217,99 +205,39 @@ const current = currentHeader(Astro.url, Astro.props.section);
 		top: 0;
 	}
 
-	.menu-content {
-		padding-block: var(--space-lg) var(--space-xl);
+	/* The disclosure's summary is the Menu button. Its `display` already drops
+	   the disclosure triangle; WebKit needs its marker hidden as well (MDN:
+	   <summary>, "Default style"). */
+	summary.menu-button::-webkit-details-marker {
+		display: none;
 	}
-	.menu-search {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		min-height: 3rem;
-		margin-bottom: var(--space-lg);
-		padding-inline: 1.1rem;
-		border: 2px solid rgba(237, 221, 200, 0.6);
-		border-radius: var(--radius-pill);
-		font-size: var(--text-base);
-	}
-	.menu-search:focus-within {
-		outline: 3px solid var(--color-cream);
-		outline-offset: 3px;
-	}
-	.menu-search :global(svg) {
-		flex: 0 0 auto;
-		width: 1.1rem;
-		height: 1.1rem;
-		fill: none;
-		stroke: currentcolor;
-		stroke-width: 2.25;
-		stroke-linecap: round;
-	}
-	.menu-search input {
-		flex: 1;
-		min-width: 0;
-		border: 0;
-		background: transparent;
-		color: inherit;
-		font: inherit;
-	}
-	.menu-search input::placeholder {
-		color: rgba(237, 221, 200, 0.8);
+	.menu-disclosure[open] :global(.open-menu),
+	.menu-disclosure:not([open]) :global(.close-menu) {
+		display: none;
 	}
 
-	li {
-		border-top: 2px solid rgba(237, 221, 200, 0.25);
-	}
-	li:last-child {
-		border-bottom: 2px solid rgba(237, 221, 200, 0.25);
-	}
-	li a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		min-height: 4.25rem;
-		font-family: var(--font-serif);
-		font-weight: 700;
-		font-size: 1.75rem;
-		letter-spacing: -0.01em;
-	}
-	li a[aria-current='page'] {
-		text-decoration: underline 3px var(--color-orange);
-		text-underline-offset: 0.3em;
-	}
-	li a :global(svg) {
-		width: 1.5rem;
-		height: 1.5rem;
-		fill: none;
-		stroke: currentcolor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	.sub a {
-		min-height: 3.25rem;
-		padding-left: 1.5rem;
-		font-family: var(--font-sans);
-		font-weight: 500;
-		font-size: 1.125rem;
-		letter-spacing: 0;
-	}
-	.sub a :global(svg) {
-		width: 1.15rem;
-		height: 1.15rem;
-	}
-
-	/* An engine without popover support ignores the rules above: the menu then
-	   shows as a plain list of links under the header, and the button, which
-	   would do nothing there, is hidden. */
-	@supports not selector(:popover-open) {
-		.bar {
-			flex-wrap: wrap;
-		}
-		nav {
-			flex-basis: 100%;
-		}
-		.menu-button {
+	/* Where the browser supports popover, the disclosure is not used. */
+	@supports selector(:popover-open) {
+		.menu-disclosure {
 			display: none;
+		}
+	}
+	/* Where it doesn't, the popover button and pane are not used, and the open
+	   disclosure drops down below the header bar, over the page. */
+	@supports not selector(:popover-open) {
+		.header {
+			position: relative;
+		}
+		button.menu-button,
+		.menu-pane {
+			display: none;
+		}
+		.menu-dropdown {
+			position: absolute;
+			inset: 100% 0 auto;
+			z-index: 1;
+			background: var(--color-black);
+			color: var(--color-cream);
 		}
 	}
 </style>

@@ -1,11 +1,17 @@
 ---
 /**
- * The site header from the mockup kit: the SuperBenefit | Governance lockup
- * and a Menu button, at every screen width. The button opens a full-screen
- * sheet with a search box and the section links (the kit's Menu-390 screen).
- * Members holds the three bodies and the directory as indented rows under
- * it. The sheet is an HTML popover, so it works without JavaScript, and Esc
- * or the Close button shuts it.
+ * The site header: the SuperBenefit | Governance lockup and a Menu button, at
+ * every screen width. The button opens the menu pane: a search box and the
+ * section links, with the three bodies and the directory indented under
+ * Members.
+ *
+ * The menu is built the way Starlight builds its mobile menu
+ * (MobileMenuToggle.astro and PageFrame.astro): a button with
+ * `popovertarget` right before a `popover` pane. The browser opens and closes
+ * the pane, with or without JavaScript: the button toggles it, and Escape or
+ * a click outside it closes it. The pane's full-screen styles apply only while
+ * it is open (`:popover-open`), so a closed pane can't cover the page. The
+ * script only keeps keyboard focus in the header and menu while it is open.
  */
 import Icon from './Icon.astro';
 import { HEADER_NAV, currentHeader } from '../site/nav.ts';
@@ -17,59 +23,284 @@ interface Props {
 const current = currentHeader(Astro.url, Astro.props.section);
 ---
 
-<header class="hd on-ink">
-	<div class="wrap hd__bar">
+<header class="header on-ink">
+	<div class="wrap bar">
 		<div class="lock">
-			<a class="hd__brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="36" height="36" /><span>SuperBenefit</span></a>
+			<a class="brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="36" height="36" /><span>SuperBenefit</span></a>
 			<span class="sep" aria-hidden="true"></span>
 			<a class="name" href="/">Governance</a>
 		</div>
-		<div class="hd__right">
-			<button class="hd__menu" type="button" popovertarget="menu"><Icon name="menu" /> Menu</button>
-		</div>
+		<nav aria-label="Governance">
+			<button class="menu-button" type="button" popovertarget="site-menu">
+				<Icon name="menu" class="open-menu" />
+				<Icon name="close" class="close-menu" />
+				<span class="open-menu">Menu</span>
+				<span class="close-menu">Close</span>
+			</button>
+			<div id="site-menu" class="menu-pane" popover>
+				<div class="wrap menu-content">
+					<form action="/search/" method="get" role="search">
+						<label class="menu-search">
+							<Icon name="search" />
+							<input name="q" type="search" placeholder="Search governance" aria-label="Search governance" />
+						</label>
+					</form>
+					<ul>
+						{HEADER_NAV.map((link) => (
+							<>
+								<li>
+									<a href={link.href} aria-current={link === current ? 'page' : undefined}>
+										{link.label}
+										<Icon name="right" />
+									</a>
+								</li>
+								{link.children?.map((child) => (
+									<li class="sub">
+										<a href={child.href} aria-current={Astro.url.pathname === child.href ? 'page' : undefined}>
+											{child.label}
+											<Icon name="right" />
+										</a>
+									</li>
+								))}
+							</>
+						))}
+					</ul>
+				</div>
+			</div>
+		</nav>
 	</div>
 	<div class="stripe"></div>
 </header>
-<div id="menu" class="menu on-ink" popover>
-	<div class="wrap hd__bar">
-		<div class="lock">
-			<a class="hd__brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="36" height="36" /><span>SuperBenefit</span></a>
-			<span class="sep" aria-hidden="true"></span>
-			<a class="name" href="/">Governance</a>
-		</div>
-		<div class="hd__right">
-			<button class="hd__menu" type="button" popovertarget="menu" popovertargetaction="hide"><Icon name="close" /> Close</button>
-		</div>
-	</div>
-	<div class="stripe"></div>
-	<nav class="sheet-menu on-ink" aria-label="Governance">
-		<div class="wrap">
-			<form action="/search/" method="get" role="search">
-				<label class="search">
-					<Icon name="search" />
-					<input name="q" type="search" placeholder="Search governance" aria-label="Search governance" />
-				</label>
-			</form>
-			<ul>
-				{HEADER_NAV.map((link) => (
-					<>
-						<li>
-							<a href={link.href} aria-current={link === current ? 'page' : undefined}>
-								{link.label}
-								<Icon name="right" />
-							</a>
-						</li>
-						{link.children?.map((child) => (
-							<li class="sub">
-								<a href={child.href} aria-current={Astro.url.pathname === child.href ? 'page' : undefined}>
-									{child.label}
-									<Icon name="right" />
-								</a>
-							</li>
-						))}
-					</>
-				))}
-			</ul>
-		</div>
-	</nav>
-</div>
+
+<script>
+	// The popover opens and closes without JavaScript. While it is open, this
+	// makes the rest of the page inert so keyboard focus stays in the header
+	// and menu, as Starlight's PageFrame.astro does.
+	const menu = document.getElementById('site-menu');
+	menu?.addEventListener('toggle', (event) => {
+		const open = (event as ToggleEvent).newState === 'open';
+		document.querySelectorAll<HTMLElement>('.skip, #content, footer').forEach((element) => {
+			element.toggleAttribute('inert', open);
+		});
+	});
+</script>
+
+<style>
+	.header {
+		/* The bar and the 12px colour band under it: where the open menu starts. */
+		--menu-top: calc(var(--header-height) + 12px);
+		background: var(--color-black);
+		color: var(--color-cream);
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-md);
+		min-height: var(--header-height);
+	}
+
+	.lock {
+		display: flex;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 0.85rem;
+		min-width: 0;
+	}
+	.brand {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 2.75rem;
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: var(--text-lg);
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+	.brand img {
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+	}
+	@media (max-width: 559px) {
+		.brand span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+	.sep {
+		flex: 0 0 auto;
+		align-self: center;
+		width: 2px;
+		height: 1.6rem;
+		background: rgba(237, 221, 200, 0.45);
+	}
+	.name {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding-top: 0.12em;
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.menu-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 2.75rem;
+		padding-inline: 1rem;
+		border: 2px solid var(--color-cream);
+		border-radius: var(--radius-pill);
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+	.menu-button :global(svg) {
+		width: 1.25em;
+		height: 1.25em;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+	}
+	/* The button reads Menu, and Close while the pane is open (Starlight's selectors). */
+	.menu-button:has(~ :popover-open) :global(.open-menu),
+	.menu-button:not(:has(~ :popover-open)) :global(.close-menu) {
+		display: none;
+	}
+
+	/* Open: the pane fills the screen below the header bar. */
+	.menu-pane:popover-open {
+		position: fixed;
+		inset: var(--menu-top) 0 0;
+		width: auto;
+		height: auto;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--color-black);
+		color: var(--color-cream);
+		overflow-y: auto;
+	}
+	/* While the menu is open, the header stays at the top of the screen and the
+	   page behind the menu doesn't scroll. */
+	:global(body:has(#site-menu:popover-open)) {
+		overflow: hidden;
+	}
+	:global(body:has(#site-menu:popover-open)) .header {
+		position: sticky;
+		top: 0;
+	}
+
+	.menu-content {
+		padding-block: var(--space-lg) var(--space-xl);
+	}
+	.menu-search {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 3rem;
+		margin-bottom: var(--space-lg);
+		padding-inline: 1.1rem;
+		border: 2px solid rgba(237, 221, 200, 0.6);
+		border-radius: var(--radius-pill);
+		font-size: var(--text-base);
+	}
+	.menu-search:focus-within {
+		outline: 3px solid var(--color-cream);
+		outline-offset: 3px;
+	}
+	.menu-search :global(svg) {
+		flex: 0 0 auto;
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+	}
+	.menu-search input {
+		flex: 1;
+		min-width: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+	}
+	.menu-search input::placeholder {
+		color: rgba(237, 221, 200, 0.8);
+	}
+
+	li {
+		border-top: 2px solid rgba(237, 221, 200, 0.25);
+	}
+	li:last-child {
+		border-bottom: 2px solid rgba(237, 221, 200, 0.25);
+	}
+	li a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 4.25rem;
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: 1.75rem;
+		letter-spacing: -0.01em;
+	}
+	li a[aria-current='page'] {
+		text-decoration: underline 3px var(--color-orange);
+		text-underline-offset: 0.3em;
+	}
+	li a :global(svg) {
+		width: 1.5rem;
+		height: 1.5rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.sub a {
+		min-height: 3.25rem;
+		padding-left: 1.5rem;
+		font-family: var(--font-sans);
+		font-weight: 500;
+		font-size: 1.125rem;
+		letter-spacing: 0;
+	}
+	.sub a :global(svg) {
+		width: 1.15rem;
+		height: 1.15rem;
+	}
+
+	/* An engine without popover support ignores the rules above: the menu then
+	   shows as a plain list of links under the header, and the button, which
+	   would do nothing there, is hidden. */
+	@supports not selector(:popover-open) {
+		.bar {
+			flex-wrap: wrap;
+		}
+		nav {
+			flex-basis: 100%;
+		}
+		.menu-button {
+			display: none;
+		}
+	}
+</style>

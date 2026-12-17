@@ -134,19 +134,6 @@ body { background: var(--color-cream); }
 .demo { display:flex; flex-wrap:wrap; gap: var(--space-md); align-items:center; padding: 1.5rem; border: var(--rule); border-radius: var(--radius-md); background: var(--color-cream-light); }
 .demo--ink { background: var(--color-black); color: var(--color-cream); }
 
-/* Lockup: SuperBenefit links home to superbenefit.org, the property name links to the property */
-.lock { display:flex; align-items:center; gap:.75rem; min-width:0; }
-.lock .hd__brand { flex: 0 0 auto; }
-.lock .sep { width:2px; height:1.5rem; background: rgba(237,221,200,.45); flex:0 0 auto; }
-.lock .name { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.8125rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
-.lock .name i { width:.65rem; height:.65rem; border-radius:50%; margin-right:.55rem; border:2px solid var(--color-cream); }
-@media (max-width: 559px) { .lock .hd__brand span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path: inset(50%); white-space:nowrap; } }
-.hd__right { display:flex; align-items:center; gap: var(--space-sm); }
-.hd__icon { display:inline-grid; place-items:center; width:2.75rem; height:2.75rem; border:2px solid rgba(237,221,200,.6); border-radius:50%; color: var(--color-cream); background: transparent; }
-.hd__icon svg { width:1.15rem; height:1.15rem; fill:none; stroke:currentcolor; stroke-width:2.25; stroke-linecap:round; }
-@media (min-width:1024px){ .hd__icon { display:none; } }
-.hd__note { display:none; font-size:.875rem; color: rgba(237,221,200,.85); }
-@media (min-width:700px){ .hd__note { display:inline; } }
 .page { background: var(--color-cream); color: var(--color-charcoal); min-height: 100%; }
 .grid2 { display:grid; gap: var(--space-xl-half); }
 @media (min-width:1024px){ .grid2 { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); } }
@@ -163,7 +150,6 @@ body { background: var(--color-cream); }
 .tbl-wrap { border-radius: 0; }
 .tbl th, .tbl td { padding-left: 0; }
 .tbl td + td, .tbl th + th { padding-left: 1rem; }
-.sheet-menu .lbl { margin: var(--space-lg) 0 var(--space-sm); color: rgba(237,221,200,.8); }
 
 /* Proposal cards and narrow rows (gen_gov.py NARROW) */
 @media (max-width: 699px) { .spec2 { grid-template-columns: 1fr !important; gap: .25rem !important; } }
@@ -190,23 +176,8 @@ body { background: var(--color-cream); }
 .select.mdrop ul a { display: flex; align-items: center; min-height: 2.5rem; padding-inline: .75rem; border-radius: var(--radius-pill); font-weight: 500; }
 .select.mdrop ul a[aria-current] { background: var(--color-charcoal); color: var(--color-cream); font-weight: 600; }
 
-/* Lockup in the header and footer (common.py LOCK_STYLE, FT_STYLE) */
-.lock { gap: .85rem; }
-.lock .hd__brand { min-height: 2.75rem; line-height: 1; font-size: var(--text-lg); }
-.lock .sep { height: 1.6rem; align-self: center; }
-.lock .name { min-height: 2.75rem; font-size: .875rem; font-weight: 500; line-height: 1; padding-top: .12em; }
 .ft__base { flex-direction: column; justify-content: center; text-align: center; gap: 1.25rem; padding-block: 2rem 1.25rem; }
-button.hd__menu { background: transparent; color: inherit; font: inherit; font-size: .875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 
-/* The menu (gen_gov.py menu390): a full-screen sheet with its own header, at every width */
-.menu { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--color-black); color: var(--color-cream); overflow-y: auto; }
-.menu::backdrop { background: var(--color-black); }
-.menu .sheet-menu { min-height: 0; }
-.sheet-menu .search { background: transparent; border-color: rgba(237,221,200,.6); color: var(--color-cream); margin-bottom: var(--space-lg); }
-.sheet-menu .search input::placeholder { color: rgba(237,221,200,.8); }
-.sheet-menu .search:focus-within { outline-color: #edddc8; }
-/* The kit's stylesheet swaps the button for inline links at 1024px; this site keeps the button. */
-@media (min-width: 1024px) { .hd__menu { display: inline-flex; } }
 
 /* Search results */
 .results { display: grid; gap: 0; border-bottom: var(--rule); }
@@ -242,9 +213,6 @@ a.code { text-decoration: none; }
 .evidence a { color: inherit; }
 
 /* The header: the lockup never shrinks. */
-.hd__bar > .lock { flex: 0 0 auto; }
-.sheet-menu li.sub a { min-height: 3.25rem; padding-left: 1.5rem; font-family: var(--font-sans); font-weight: 500; font-size: 1.125rem; letter-spacing: 0; }
-.sheet-menu li.sub a svg { width: 1.15rem; height: 1.15rem; }
 
 /* Space between the breadcrumbs and the page head, which the kit set flush. */
 .crumbs + .dhead { margin-top: var(--space-md); }

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SuperBenefit's governance site (governance.superbenefit.org): plain Astro 7, built as a Cloudflare Worker with `@astrojs/cloudflare`. Its design is SuperBenefit's relaunch design: `src/styles/relaunch.css` holds its tokens and components.
+SuperBenefit's governance site (governance.superbenefit.org): plain Astro 7, built as a Cloudflare Worker with `@astrojs/cloudflare`. Every fact a page states comes from the governance data or the governance documents. Copy is plain, direct English.
 
 - Agreements and policies come from the [governance](https://github.com/superbenefit/governance) repository. The governance server loads them on every push and serves them at `/api/v1/documents`; the build reads them from there and prerenders a page for each, plus `/policies/` (the index of every agreement, policy and template), `/code-of-conduct/` and `/contributing/`. When they change, the server starts a site build through its Workers Builds deploy hook.
 - The overview (`/`), the three governing bodies' pages (`/community/`, `/dao/`, `/administration/`), `/metagovernance/`, `/proposals/`, `/members/` (Membership Bodies), `/members/directory/`, `/search/` and the proposal and member detail pages (`/members/directory/<address>/`; the old `/members/<address>/` and `/members/?...` links redirect there) render on request in the Worker. They read the [governance server](https://github.com/superbenefit/governance-server)'s DAOIP-2 API through Astro live collections.
@@ -23,33 +23,42 @@ npm run build      # Build Output in .cloudflare/output/v1/: assets (static page
 npm run api:types  # regenerate types/governance-api.d.ts from the server's OpenAPI document
 ```
 
+After a server API change, run `npm run api:types`, commit `types/governance-api.d.ts`, and run `npm run check`.
+
 `npm run check` and `npm run build` read the governance documents from `https://governance.superbenefit.org/api/v1/documents`, or from `GOVERNANCE_URL` when it is set in the shell (for a local server: `GOVERNANCE_URL=http://localhost:8787 npm run build`). They fail when the server can't be reached.
 
 ## Layout
 
 - `src/content.config.ts`: the `docs` collection and `rootDocs` (code of conduct, contributing guide), both filled by `documentsLoader` from the server. Change a document in the governance repository, never here.
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`.
-- `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path.
+- `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path. It calls the server with `fetch` over the service binding, never RPC methods: Workers Cache only covers `fetch`.
 - `src/governance/`: pure TypeScript behind the pages.
 - `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered document pages (`[...slug].astro`, `/policies/`, `/code-of-conduct/`, `/contributing/`).
 - `src/layouts/`: `Base` (header, footer) and `Docs` (sidebar, page, table of contents, mobile section menu).
 - `src/components/`: the design's components (`Header`, `Footer`, `Side`, `Toc`, `Mbar`, `ProposalCard`, `StatusPill`, `Callout` and others), `BodyPage` (the shared body page) and `DocPage` (a governance document).
-- `src/site/`: pure TypeScript for the page structure: navigation and sidebar (`nav.ts`), the site's names for the bodies (`bodies.ts`), proposal filters, statuses and counts.
+- `src/site/`: pure TypeScript for the page structure: the header navigation and sidebar groups (`nav.ts`), the site's names for the bodies (`bodies.ts`), proposal filters, statuses and counts.
 - `src/plugins/governance-links.mjs`: a Sätteri Markdown plugin that points links between governance documents at site pages, or at GitHub for files the server doesn't publish.
 - `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`, and from the old `/governance/` body pages to the new ones.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered. Call it in the page file, never in a component: a component's frontmatter runs after the response headers are sent, so its caching is lost. The body pages load their data with `loadBodyPageData()` (`src/site/body-data.ts`) for this reason.
-- `src/styles/`: `relaunch.css` (the design's tokens and components) and `governance.css` (the governance pages' own parts).
+- `src/styles/`: the global stylesheets.
 - `types/`: generated API types and the `cloudflare:workers` declaration.
+- `astro.config.mjs`: integrations, the Markdown processor and `routeRules`. A new governance route goes in `routeRules`.
 - `.docs/`: ARCHITECTURE.md, CONTENT.md, DEVELOPMENT.md and research notes.
 
 ## Rules
 
-- New pages reuse the layouts in `src/layouts/`, the components in `src/components/` and the classes in `relaunch.css`. Check a rendered page at desktop and mobile widths before calling it done.
-- Every fact a page states comes from the governance data or the governance documents. Write copy in plain, direct English.
-- The header navigation and the sidebar groups live in `src/site/nav.ts`.
-- A new governance route goes in `routeRules` in `astro.config.mjs`.
-- Call the governance server with `fetch` over the service binding, never RPC methods: Workers Cache only covers `fetch`.
-- After a server API change, run `npm run api:types`, commit `types/governance-api.d.ts`, and run `npm run check`.
+- **Requirement:** documented best practice and reliable, conventional code. No unnecessary hand-rolled code, no hacks, no departures from Astro's loader and content model, and no hand-rolled Markdown.
+- **Markdown:** all Markdown is rendered by Astro's renderer, through a build-time loader's `renderMarkdown()`, and shown with `render()` and `<Content />`. HTML from the server reaches pages through a live entry's `rendered.html`. Never build HTML from Markdown with regular expressions or string templates. If the server's data doesn't fit, change the server.
+- **Loaders:** `filePath` and `fileURL` only for real files. Data the site needs goes in the collection schema. Markdown plugins get data through frontmatter. No global variables.
+- **Styles:** global CSS is only `tokens.css`, `base.css` and `prose.css`. Everything else goes in the component's scoped `<style>`. No inline `style` attributes, no `!important`, no rule that undoes another.
+- **Mockup kit:** a picture of how pages look. Never copy its CSS, markup, class names or comments.
+- **Interaction:** the header menu follows Starlight's [`MobileMenuToggle.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/src/components/MobileMenuToggle.astro) and [`PageFrame.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/src/components/PageFrame.astro): one button with `popovertarget`, one popover pane, the open state styled with `:popover-open`, and a script only for focus. Other disclosures use the element MDN documents for them, such as `<details>` elements sharing a `name`. Check them in Firefox (Gecko), Chromium and WebKit, and with JavaScript off, before calling them done.
+- **Search:** Pagefind, run at build time the way Starlight runs it. Don't write text search by hand.
+- **Types and config:** use the types `cf` generates; no hand-written module declarations. Plain values in `bindings.text()`, secrets through `cf`.
+- **Comments** describe this repository's code. Other repositories are linked by full URL. No references to files, tests or tools that aren't here.
+- **Not without asking the owner:** tests, CI, workflows, Dependabot or new dependencies.
+- **Done means checked:** `npm run check` and `npm run build` pass, and each changed page is compared with its mockup at 1440px and 390px. The PR description lists each Astro, Starlight, Cloudflare, Pagefind or MDN page the work was checked against.
+- **PRs:** plain, descriptive titles and descriptions with no jargon. Dependent PRs are linked as a native GitHub stack.
 
 ## Deploy
 

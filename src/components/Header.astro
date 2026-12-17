@@ -297,19 +297,4 @@ const current = currentHeader(Astro.url, Astro.props.section);
 		width: 1.15rem;
 		height: 1.15rem;
 	}
-
-	/* An engine without popover support ignores the rules above: the menu then
-	   shows as a plain list of links under the header, and the button, which
-	   would do nothing there, is hidden. */
-	@supports not selector(:popover-open) {
-		.bar {
-			flex-wrap: wrap;
-		}
-		nav {
-			flex-basis: 100%;
-		}
-		.menu-button {
-			display: none;
-		}
-	}
 </style>

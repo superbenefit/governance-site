@@ -500,7 +500,10 @@ export function snapshotProposalsLoader(): Loader {
 			for (const slug of slugs) {
 				const detail = await buildRead<ProposalDetail>(proposalPath(slug));
 				if (typeof detail.markdown !== 'string') {
-					throw new GovernanceError(`The governance server sends no Markdown text for legacy proposal ${slug}.`);
+					const url = new URL(proposalPath(slug), buildEnv('GOVERNANCE_URL') ?? DOCUMENTS_ORIGIN);
+					throw new GovernanceError(
+						`${url.href} has no \`markdown\` field, so this governance server is older than the site and can't give the text of legacy proposal ${slug}.`,
+					);
 				}
 				const digest = generateDigest({ markdown: detail.markdown, authors: detail.authors ?? null });
 				if (store.get(slug)?.digest === digest) continue;

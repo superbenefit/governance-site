@@ -58,8 +58,8 @@ export default defineConfig({
 	// page's heading levels and gateway links (src/plugins/snapshot-proposals.mjs).
 	// Sätteri is Astro's default Markdown processor.
 	markdown: { processor: satteri({ mdastPlugins: [governanceLinks, snapshotProposals] }) },
-	// The relaunch's fonts, as in sb-website's astro.config.mjs. relaunch.css reads
-	// --font-playfair (headings) and --font-inter (body text).
+	// The relaunch's fonts, as in sb-website's astro.config.mjs. src/styles/tokens.css
+	// reads --font-playfair (headings) and --font-inter (body text).
 	fonts: [
 		{ provider: fontProviders.google(), name: 'Playfair Display', cssVariable: '--font-playfair', weights: ['400 900'], styles: ['normal', 'italic'], display: 'swap', fallbacks: ['Georgia', 'Times New Roman', 'serif'] },
 		{ provider: fontProviders.google(), name: 'Inter', cssVariable: '--font-inter', weights: ['100 900'], styles: ['normal'], display: 'swap', fallbacks: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'] },

@@ -1,0 +1,43 @@
+/* The SuperBenefit design's custom properties that this site uses. */
+:root {
+	--color-cream: #edddc8;
+	--color-cream-light: #f5ede0;
+	--color-charcoal: #2d2d2d;
+	--color-black: #1a1a1a;
+	--color-orange: #f5872c;
+	--color-red: #c4401a;
+	--color-red-deep: #8f3b24;
+	--color-green: #7a9a4e;
+	--color-green-sage: #8dad5c;
+	--color-gold: #d4a843;
+
+	/* The font families and their fallbacks are set in astro.config.mjs. */
+	--font-serif: var(--font-playfair);
+	--font-sans: var(--font-inter);
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+	--text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+	--text-base: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+	--text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.375rem);
+	--text-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+	--text-2xl: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+
+	--space-xs: 0.25rem;
+	--space-sm: 0.5rem;
+	--space-md: 1rem;
+	--space-lg: 2rem;
+	--space-xl-half: 3rem;
+	--space-xl: 4rem;
+
+	--radius-md: 12px;
+	--radius-pill: 50px;
+
+	--max-width: 1200px;
+	--header-height: 4rem;
+	--transition-fast: 150ms ease;
+
+	--rule: 2px solid var(--color-charcoal);
+	/* The colour band under the header and above the footer's copyright line. */
+	--stripe: linear-gradient(to bottom, var(--color-red) 0 25%, var(--color-orange) 25% 50%, var(--color-gold) 50% 75%, var(--color-green) 75% 100%);
+}

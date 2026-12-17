@@ -23,7 +23,7 @@ interface Props {
 const { group, label = group.label, current, counts = {}, toc = [], filters } = Astro.props;
 ---
 
-<div class="mbar">
+<div class="menu-bar">
 	<details name="page-menu">
 		<summary>{label} <Icon name="down" /></summary>
 		<ul>
@@ -56,7 +56,7 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 </div>
 
 <style>
-	.mbar {
+	.menu-bar {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: flex-start;
@@ -67,7 +67,7 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 	}
 
 	@media (min-width: 1024px) {
-		.mbar {
+		.menu-bar {
 			display: none;
 		}
 	}

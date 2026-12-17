@@ -6,8 +6,14 @@
 import Callout from './Callout.astro';
 ---
 
-<div class="data-unavailable" role="status">
-	<Callout label="Data unavailable" style="margin-top: 1rem">
+<div role="status">
+	<Callout class="note" label="Data unavailable">
 		<p><b>Data unavailable.</b> The governance records can't be loaded right now. Please try again in a few minutes.</p>
 	</Callout>
 </div>
+
+<style>
+	.note {
+		margin-top: var(--space-md);
+	}
+</style>

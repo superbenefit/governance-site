@@ -1,0 +1,33 @@
+---
+/**
+ * A stack of panels for one body, each headed in the body's colour:
+ * green for the Community, orange for the DAO, gold for the General
+ * Circle, deep red for metagovernance.
+ */
+interface Props {
+	body: 'community' | 'dao' | 'administration' | 'meta';
+}
+const { body } = Astro.props;
+---
+
+<div class:list={['panels', body]} data-body={body}><slot /></div>
+
+<style>
+	.panels {
+		display: grid;
+		gap: var(--space-lg);
+		margin-top: var(--space-lg);
+		--panel-color: var(--color-green-sage);
+		--panel-ink: var(--color-charcoal);
+	}
+	.dao {
+		--panel-color: var(--color-orange);
+	}
+	.administration {
+		--panel-color: var(--color-gold);
+	}
+	.meta {
+		--panel-color: var(--color-red-deep);
+		--panel-ink: var(--color-cream);
+	}
+</style>

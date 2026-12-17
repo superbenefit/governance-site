@@ -1,6 +1,6 @@
 /**
  * How the site words a proposal's state, as the mockup kit shows it:
- * a status pill (`.status--*`), a label and the filter group it falls in.
+ * a status pill (its tone), a label and the filter group it falls in.
  *
  * - An open Aragon proposal is "Open" until its end date, then "Voting ended,
  *   result pending" until the server archives it with its outcome.
@@ -27,7 +27,7 @@ export type StatusGroup = (typeof STATUS_GROUPS)[number]['key'] | 'closed';
 
 export interface StatusView {
 	label: string;
-	/** The `.status--*` modifier: active, pending, passed, failed or legacy. */
+	/** The status pill's tone: active, pending, passed, failed or legacy. */
 	tone: 'active' | 'pending' | 'passed' | 'failed' | 'legacy';
 	group: StatusGroup;
 }

@@ -1,13 +1,14 @@
 ---
 /**
  * Every page: the document head (title, description, Open Graph, canonical
- * URL, the relaunch fonts and styles), a skip link, the kit header and footer.
+ * URL, fonts and global styles), a skip link, the header and the footer.
  */
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import '../styles/relaunch.css';
-import '../styles/governance.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/prose.css';
 
 interface Props {
 	/** The page's own title; the site name is added after it. Omit on the home page. */
@@ -50,12 +51,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 	</head>
 	<body>
 		<a class="skip" href="#content">Skip to content</a>
-		<div class="page">
-			<Header section={section} />
-			<div id="content">
-				<slot />
-			</div>
-			<Footer above={above} />
+		<Header section={section} />
+		<div id="content">
+			<slot />
 		</div>
+		<Footer above={above} />
 	</body>
 </html>
+
+<style>
+	/* Off screen until it has keyboard focus. */
+	.skip {
+		position: absolute;
+		top: 0;
+		left: -999px;
+		z-index: 20;
+		padding: 0.75rem 1rem;
+		background: var(--color-cream);
+		color: var(--color-charcoal);
+	}
+	.skip:focus {
+		left: 1rem;
+	}
+</style>

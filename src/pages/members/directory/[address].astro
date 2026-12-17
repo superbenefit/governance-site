@@ -1,7 +1,6 @@
 ---
 /**
- * /members/directory/[address]/: one member, in the kit's design language (the kit has
- * no member screen; this follows its record pages): each membership with its
+ * /members/directory/[address]/: one member: each membership with its
  * role, a token holder's voting power, balance and delegate, and the
  * evidence for it; then the member's votes and approvals, each linking to
  * its proposal.
@@ -12,9 +11,14 @@
  */
 import Base from '../../../layouts/Base.astro';
 import Docs from '../../../layouts/Docs.astro';
+import Button from '../../../components/Button.astro';
+import ButtonRow from '../../../components/ButtonRow.astro';
+import DataTable from '../../../components/DataTable.astro';
 import DataUnavailable from '../../../components/DataUnavailable.astro';
 import EvidenceLinks from '../../../components/EvidenceLinks.astro';
+import Ledger from '../../../components/Ledger.astro';
 import NotFound from '../../../components/NotFound.astro';
+import PageHead from '../../../components/PageHead.astro';
 import { getLiveCollection, getLiveEntry } from 'astro:content';
 import { cachePage } from '../../../cache.ts';
 import { isNotFound } from '../../../governance/describe.ts';
@@ -79,19 +83,16 @@ const toc = [
 			toc={toc}
 			sideHref="/members/directory/"
 		>
-			<p class="crumbs caps">
-				<a href="/members/">Members</a>
-				<span aria-hidden="true">/</span>
-				<a href="/members/directory/">Directory</a>
-				<span aria-hidden="true">/</span>
-				<span>{name}</span>
-			</p>
-			<div class="dhead governance-member" data-address={member.address}>
-				<p class="caps">Member</p>
-				<h1 class={member.ensName ? 'display' : 'display mono'}>{name}</h1>
-				<p class="lede mono" style="word-break: break-all">{member.address}</p>
-			</div>
-			<dl class="ledger">
+			<PageHead
+				data-address={member.address}
+				crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Directory', href: '/members/directory/' }, { label: name }]}
+				kicker="Member"
+				title={name}
+				monoTitle={!member.ensName}
+				lede={member.address}
+				monoLede
+			/>
+			<Ledger>
 				<div>
 					<dt class="caps">Takes part in</dt>
 					<dd>
@@ -115,124 +116,149 @@ const toc = [
 						<dd>{votes.length}</dd>
 					</div>
 				)}
-			</dl>
-			<div class="row-gap" style="margin-top: 1.5rem">
-				<a class="btn btn--line" href={etherscanAddress(member.address)} rel="external noopener">
+			</Ledger>
+			<ButtonRow class="explorers">
+				<Button href={etherscanAddress(member.address)} rel="external noopener">
 					Etherscan
-				</a>
-				<a class="btn btn--line" href={blockscoutAddress(member.address)} rel="external noopener">
+				</Button>
+				<Button href={blockscoutAddress(member.address)} rel="external noopener">
 					Blockscout
-				</a>
-			</div>
+				</Button>
+			</ButtonRow>
 
-			<h2 id="memberships" class="h3" style="margin-top: 2.5rem">
+			<h2 id="memberships" class="h3">
 				Memberships
 			</h2>
-			<div class="tbl-wrap" style="margin-top: 1rem">
-				<table class="tbl governance-memberships" style="min-width: 30rem">
-					<thead>
-						<tr>
-							<th scope="col">Body</th>
-							<th scope="col">Role</th>
-							{tokenColumns && <th scope="col" class="num">Voting power</th>}
-							{tokenColumns && <th scope="col" class="num">Balance</th>}
-							{tokenColumns && <th scope="col">Delegate</th>}
-							<th scope="col">Record</th>
+			<DataTable class="governance-memberships">
+				<thead>
+					<tr>
+						<th scope="col">Body</th>
+						<th scope="col">Role</th>
+						{tokenColumns && <th scope="col" class="num">Voting power</th>}
+						{tokenColumns && <th scope="col" class="num">Balance</th>}
+						{tokenColumns && <th scope="col">Delegate</th>}
+						<th scope="col">Record</th>
+					</tr>
+				</thead>
+				<tbody>
+					{memberships.map((m) => (
+						<tr data-body={m.body} data-role={m.role}>
+							<td>
+								<a href={m.bodyHref}>{m.bodyName}</a>
+							</td>
+							<td>{m.roleLabel}</td>
+							{tokenColumns && <td class="num">{m.weight ?? ''}</td>}
+							{tokenColumns && <td class="num">{m.balance ?? ''}</td>}
+							{tokenColumns && (
+								<td>
+									{m.role !== 'holder' && m.delegate === undefined ? (
+										''
+									) : m.delegate === undefined ? (
+										'Never delegated'
+									) : m.delegate.self ? (
+										'Themselves'
+									) : (
+										<a class="mono" href={memberPath(m.delegate.address)}>
+											{shortAddress(m.delegate.address)}
+										</a>
+									)}
+								</td>
+							)}
+							<td>
+								<EvidenceLinks evidence={m.evidence} wrap />
+							</td>
 						</tr>
-					</thead>
-					<tbody>
-						{memberships.map((m) => (
-							<tr data-body={m.body} data-role={m.role}>
-								<td>
-									<a href={m.bodyHref}>{m.bodyName}</a>
-								</td>
-								<td>{m.roleLabel}</td>
-								{tokenColumns && <td class="num">{m.weight ?? ''}</td>}
-								{tokenColumns && <td class="num">{m.balance ?? ''}</td>}
-								{tokenColumns && (
-									<td>
-										{m.role !== 'holder' && m.delegate === undefined ? (
-											''
-										) : m.delegate === undefined ? (
-											'Never delegated'
-										) : m.delegate.self ? (
-											'Themselves'
-										) : (
-											<a class="mono" href={memberPath(m.delegate.address)}>
-												{shortAddress(m.delegate.address)}
-											</a>
-										)}
-									</td>
-								)}
-								<td>
-									<EvidenceLinks evidence={m.evidence} />
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			</div>
-			{tokenColumns && (
-				<p class="muted" style="margin-top: .75rem">
-					Voting power is the SPRB delegated to this member, which can differ from their own balance.
-				</p>
-			)}
+					))}
+				</tbody>
+			</DataTable>
+			{tokenColumns && <p class="after muted">Voting power is the SPRB delegated to this member, which can differ from their own balance.</p>}
 
-			<h2 id="votes" class="h3" style="margin-top: 2.5rem">
+			<h2 id="votes" class="h3">
 				Votes
 			</h2>
 			{!votes ? (
 				<DataUnavailable />
 			) : votes.length === 0 ? (
-				<p style="margin-top: .75rem">This member has not voted on or approved any proposal.</p>
+				<p class="after">This member has not voted on or approved any proposal.</p>
 			) : (
 				<>
-					<p style="margin-top: .75rem">
+					<p class="after">
 						{votes.length} {votes.length === 1 ? 'vote or approval' : 'votes and approvals'}, newest first.
 						{votes.length > counting && ' A vote the member later replaced is struck through and does not count.'}
 					</p>
-					<div class="tbl-wrap" style="margin-top: 1rem">
-						<table class="tbl member-votes" style="min-width: 36rem">
-							<thead>
-								<tr>
-									<th scope="col">Proposal</th>
-									<th scope="col">Vote</th>
-									<th scope="col" class="num">Voting power</th>
-									<th scope="col">When</th>
-									{anyEvidence && <th scope="col">Evidence</th>}
-								</tr>
-							</thead>
-							<tbody>
-								{votes.map((vote) => (
-									<tr data-activity={vote.id} data-slug={vote.slug} data-counts={String(vote.counts)}>
+					<DataTable class="member-votes">
+						<thead>
+							<tr>
+								<th scope="col">Proposal</th>
+								<th scope="col">Vote</th>
+								<th scope="col" class="num">Voting power</th>
+								<th scope="col">When</th>
+								{anyEvidence && <th scope="col">Evidence</th>}
+							</tr>
+						</thead>
+						<tbody>
+							{votes.map((vote) => (
+								<tr data-activity={vote.id} data-slug={vote.slug} data-counts={String(vote.counts)}>
+									<td>
+										<a href={vote.proposalHref}>{vote.slug}</a>
+									</td>
+									<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
+									<td class="num">{vote.weight}</td>
+									<td class="when">{formatTime(vote.time)}</td>
+									{anyEvidence && (
 										<td>
-											<a href={vote.proposalHref}>{vote.slug}</a>
+											{vote.evidence ? (
+												<EvidenceLinks evidence={vote.evidence} />
+											) : vote.ipfs ? (
+												<span class="signed">
+													<a href={ipfsUrl(vote.ipfs)} rel="external noopener">
+														Signed vote
+													</a>
+												</span>
+											) : (
+												'Snapshot'
+											)}
 										</td>
-										<td>{vote.counts ? vote.choice : <s>{vote.choice}</s>}</td>
-										<td class="num">{vote.weight}</td>
-										<td class="when">{formatTime(vote.time)}</td>
-										{anyEvidence && (
-											<td>
-												{vote.evidence ? (
-													<EvidenceLinks evidence={vote.evidence} />
-												) : vote.ipfs ? (
-													<span class="evidence">
-														<a href={ipfsUrl(vote.ipfs)} rel="external noopener">
-															Signed vote
-														</a>
-													</span>
-												) : (
-													'Snapshot'
-												)}
-											</td>
-										)}
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
+									)}
+								</tr>
+							))}
+						</tbody>
+					</DataTable>
 				</>
 			)}
 		</Docs>
 	)
 }
+
+<style>
+	.explorers {
+		margin-top: 1.5rem;
+	}
+	h2 {
+		margin-top: 2.5rem;
+	}
+	.governance-memberships,
+	.member-votes {
+		margin-top: var(--space-md);
+	}
+	.governance-memberships :global(table) {
+		min-width: 30rem;
+	}
+	.member-votes :global(table) {
+		min-width: 36rem;
+	}
+	.after {
+		margin-top: 0.75rem;
+	}
+	.when {
+		white-space: nowrap;
+	}
+	.signed {
+		font-size: var(--text-sm);
+		white-space: nowrap;
+	}
+	/* A vote the member later replaced. */
+	s {
+		opacity: 0.7;
+	}
+</style>

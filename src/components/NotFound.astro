@@ -1,15 +1,55 @@
 ---
-/** The kit's error block, for a page or record that does not exist. */
+/** The block shown for a page or record that does not exist: a large 404, the title and a message. */
 interface Props {
 	title: string;
 }
 const { title } = Astro.props;
 ---
 
-<main class="err">
+<main>
 	<div class="wrap">
-		<p class="err__code" aria-hidden="true">404</p>
+		<p class="code" aria-hidden="true">404</p>
 		<h1>{title}</h1>
 		<p class="msg"><slot /></p>
 	</div>
 </main>
+
+<style>
+	main {
+		padding-block: var(--space-xl) calc(var(--space-xl) + 80px);
+		background: var(--color-charcoal);
+		color: var(--color-cream);
+		text-align: left;
+	}
+	@media (min-width: 900px) {
+		main {
+			padding-block: 5.5rem calc(120px + 5.5rem);
+		}
+	}
+	:focus-visible {
+		outline-color: var(--color-cream);
+	}
+	.code {
+		font-family: var(--font-serif);
+		font-weight: 900;
+		font-size: clamp(7rem, 4rem + 14vw, 15rem);
+		line-height: 1;
+		letter-spacing: -0.03em;
+		color: var(--color-orange);
+	}
+	h1 {
+		margin-top: var(--space-lg);
+		font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+	}
+	.msg {
+		max-width: 40ch;
+		margin-top: var(--space-md);
+		font-size: var(--text-lg);
+		line-height: 1.5;
+	}
+	.msg :global(a) {
+		color: inherit;
+		text-decoration: underline 2px var(--color-orange);
+		text-underline-offset: 0.2em;
+	}
+</style>

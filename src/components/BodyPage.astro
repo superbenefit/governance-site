@@ -1,8 +1,7 @@
 ---
 /**
- * A governing body's page (/community/, /dao/, /administration/): the kit's
- * Gov-Body screen, holding everything a reader needs about that body in one
- * place: what it decides, how a vote works, its proposals, who takes part
+ * A governing body's page (/community/, /dao/, /administration/), holding
+ * everything a reader needs about that body in one place: what it decides, how a vote works, its proposals, who takes part
  * (delegates for token voting, signers for a multisig), and the agreements
  * and policies that belong to it. How the body is set up on-chain, and how
  * governance itself changes, are on /metagovernance/.
@@ -10,10 +9,20 @@
  * Rendered on request, so counts, members and proposals are live.
  */
 import Docs from '../layouts/Docs.astro';
-import Icon from './Icon.astro';
+import Bar from './Bar.astro';
+import Button from './Button.astro';
+import ButtonRow from './ButtonRow.astro';
 import Callout from './Callout.astro';
-import ProposalCard from './ProposalCard.astro';
+import DataTable from './DataTable.astro';
 import DataUnavailable from './DataUnavailable.astro';
+import Icon from './Icon.astro';
+import Ledger from './Ledger.astro';
+import ListRow from './ListRow.astro';
+import MoreLink from './MoreLink.astro';
+import PageHead from './PageHead.astro';
+import Panel from './Panel.astro';
+import Panels from './Panels.astro';
+import ProposalList from './ProposalList.astro';
 import { getCollection } from 'astro:content';
 import type { BodyPageData } from '../site/body-data.ts';
 import { membershipsIn } from '../governance/describe.ts';
@@ -81,250 +90,252 @@ const toc = [
 ---
 
 <Docs title={site.name} description={description} section={site.section} counts={counts} toc={toc}>
-	<p class="crumbs caps">
-		<a href="/members/">Members</a>
-		<span aria-hidden="true">/</span>
-		<span>{site.name}</span>
-	</p>
-	<div class="dhead" data-body={bodyKey}>
-		<p class="caps">{kicker}</p>
-		<h1 class="display">{site.name}</h1>
-		<p class="lede">{site.purpose}</p>
-	</div>
+	<PageHead crumbs={[{ label: 'Members', href: '/members/' }, { label: site.name }]} kicker={kicker} title={site.name} lede={site.purpose} data-body={bodyKey} />
 	{
 		!body ? (
 			<DataUnavailable />
 		) : (
-			<div class="bsecs" data-body={bodyKey}>
-				<section class="bsec" aria-labelledby="decides">
-					<div class="bsec__head">
-						<h2 id="decides" class="h3">What it decides</h2>
-					</div>
-					<div class="bsec__body prose">
-						<slot name="decides" />
-					</div>
-				</section>
+			<Panels body={bodyKey}>
+				<Panel id="decides" title="What it decides" prose>
+					<slot name="decides" />
+				</Panel>
 
-				<section class="bsec" aria-labelledby="vote">
-					<div class="bsec__head">
-						<h2 id="vote" class="h3">How a vote works</h2>
-						<a class="more" href="/policies/metagovernance/voting-policy/">Voting policy <Icon name="right" /></a>
-					</div>
-					<div class="bsec__body">
-				<dl class="ledger">
-					{voteRows(body, signerCount).map((row) => (
-						<div>
-							<dt class="caps">{row.label}</dt>
-							<dd>{row.value}</dd>
-						</div>
-					))}
-				</dl>
-					</div>
-				</section>
+				<Panel id="vote" title="How a vote works">
+					<MoreLink slot="action" href="/policies/metagovernance/voting-policy/">
+						Voting policy <Icon name="right" />
+					</MoreLink>
+					<Ledger flush>
+						{voteRows(body, signerCount).map((row) => (
+							<div>
+								<dt class="caps">{row.label}</dt>
+								<dd>{row.value}</dd>
+							</div>
+						))}
+					</Ledger>
+				</Panel>
 
-				<section class="bsec" aria-labelledby="proposals">
-				<div class="bsec__head">
-					<h2 id="proposals" class="h3">Proposals</h2>
+				<Panel id="proposals" title="Proposals">
 					{own && own.length > 0 && (
-						<a class="more" href={`/proposals/?body=${bodyKey}`}>
+						<MoreLink slot="action" href={`/proposals/?body=${bodyKey}`}>
 							{own.length === 1 ? 'In the proposals list' : `All ${own.length} proposals`} <Icon name="right" />
-						</a>
+						</MoreLink>
 					)}
-				</div>
-				<div class="bsec__body">
-				{!shown ? (
-					<DataUnavailable />
-				) : shown.length === 0 ? (
-					<Callout>
-						<p>
-							{site.name} has no proposals yet. New proposals will be listed here and on the <a href="/proposals/">Proposals</a> page.
-						</p>
-					</Callout>
-				) : (
-					<div class="plist">
-						{shown.map((p) => (
-							<ProposalCard proposal={p} bodies={bodyList} now={now} />
-						))}
-					</div>
-				)}
-				</div>
-				</section>
+					{!shown ? (
+						<DataUnavailable />
+					) : shown.length === 0 ? (
+						<Callout>
+							<p>
+								{site.name} has no proposals yet. New proposals will be listed here and on the <a href="/proposals/">Proposals</a> page.
+							</p>
+						</Callout>
+					) : (
+						<ProposalList proposals={shown} bodies={bodyList} now={now} tone="cream" />
+					)}
+				</Panel>
 
-				<section class="bsec" aria-labelledby="people">
-				<div class="bsec__head">
-					<h2 id="people" class="h3">{tokenVoting ? 'Delegates' : 'Signers'}</h2>
-					<a class="more" href={`/members/directory/?body=${bodyKey}`}>Member directory <Icon name="right" /></a>
-				</div>
-				<div class="bsec__body">
-				{!memberships ? (
-					<DataUnavailable />
-				) : tokenVoting ? (
-					<>
-						<p style="max-width: 62ch">
-							Each holder votes with their own tokens unless they delegate them to someone else.{' '}
-							<a class="doclink" href="/policies/metagovernance/voting-policy/#delegation">How delegation works</a>
-						</p>
-						{delegates.length === 0 ? (
-							<p style="margin-top: 1rem" class="muted">No one has delegated voting power yet.</p>
-						) : (
-							<div style="margin-top: 1.5rem">
-								<div class="tbl-wrap">
-									<table class="tbl body-delegates">
-										<thead>
-											<tr>
-												<th scope="col">Delegate</th>
-												<th scope="col" class="num">Voting power</th>
-												<th scope="col">Share</th>
-												<th scope="col">Delegated by</th>
-											</tr>
-										</thead>
-										<tbody>
-											{delegates.slice(0, DELEGATES_SHOWN).map((d) => (
-												<tr>
-													<td>
-														<a class={d.member.ensName ? undefined : 'mono'} href={memberPath(d.member.address)}>
-															{d.member.ensName ?? shortAddress(d.member.address)}
-														</a>
-													</td>
-													<td class="num">{d.power}</td>
-													<td>
-														<span class="share" aria-hidden="true">
-															<span style={`width: ${d.bar}%`}></span>
-														</span>{' '}
-														{d.share}
-													</td>
-													<td>{d.delegatedBy}</td>
-												</tr>
-											))}
-										</tbody>
-									</table>
-								</div>
-							</div>
-						)}
-						{delegates.length > 0 && (
-							<div class="row-gap" style="margin-top: 1.25rem">
-								<a class="btn btn--line" href={`/members/directory/?body=${bodyKey}`}>
-									{delegates.length > DELEGATES_SHOWN ? `All ${delegates.length} delegates` : 'All members'} <Icon name="right" />
-								</a>
-								{delegates.length > DELEGATES_SHOWN && (
-									<span class="muted">
-										Showing {DELEGATES_SHOWN} of {delegates.length}
-									</span>
-								)}
-							</div>
-						)}
-					</>
-				) : signers && signers.length === 0 ? (
-					<p class="muted">This body has no signers.</p>
-				) : (
-					<div>
-						<div class="tbl-wrap">
-							<table class="tbl body-signers" style="min-width: 0">
-								<thead>
-									<tr>
-										<th scope="col" style="width: 50%">Signer</th>
-										<th scope="col">Address record</th>
-									</tr>
-								</thead>
-								<tbody>
-									{signers?.map(({ member }) => (
+				<Panel id="people" title={tokenVoting ? 'Delegates' : 'Signers'}>
+					<MoreLink slot="action" href={`/members/directory/?body=${bodyKey}`}>
+						Member directory <Icon name="right" />
+					</MoreLink>
+					{!memberships ? (
+						<DataUnavailable />
+					) : tokenVoting ? (
+						<>
+							<p class="note">
+								Each holder votes with their own tokens unless they delegate them to someone else.{' '}
+								<a class="doclink" href="/policies/metagovernance/voting-policy/#delegation">How delegation works</a>
+							</p>
+							{delegates.length === 0 ? (
+								<p class="no-delegates muted">No one has delegated voting power yet.</p>
+							) : (
+								<DataTable class="body-delegates">
+									<thead>
 										<tr>
-											<td>
-												<a class={member.ensName ? undefined : 'mono'} href={memberPath(member.address)}>
-													{member.ensName ?? shortAddress(member.address)}
-												</a>
-											</td>
-											<td>
-												<a href={etherscanAddress(member.address)} rel="external noopener" aria-label={`${member.ensName ?? shortAddress(member.address)} on Etherscan`}>
-													View on Etherscan
-												</a>
-											</td>
+											<th scope="col">Delegate</th>
+											<th scope="col" class="num">Voting power</th>
+											<th scope="col">Share</th>
+											<th scope="col">Delegated by</th>
 										</tr>
-									))}
-								</tbody>
-							</table>
-						</div>
-					</div>
-				)}
-				</div>
-				</section>
+									</thead>
+									<tbody>
+										{delegates.slice(0, DELEGATES_SHOWN).map((d) => (
+											<tr>
+												<td>
+													<a class={d.member.ensName ? undefined : 'mono'} href={memberPath(d.member.address)}>
+														{d.member.ensName ?? shortAddress(d.member.address)}
+													</a>
+												</td>
+												<td class="num">{d.power}</td>
+												<td class="share-cell">
+													<Bar class="share" percent={d.bar} aria-hidden="true" /> {d.share}
+												</td>
+												<td>{d.delegatedBy}</td>
+											</tr>
+										))}
+									</tbody>
+								</DataTable>
+							)}
+							{delegates.length > 0 && (
+								<ButtonRow class="more-people">
+									<Button href={`/members/directory/?body=${bodyKey}`}>
+										{delegates.length > DELEGATES_SHOWN ? `All ${delegates.length} delegates` : 'All members'} <Icon name="right" />
+									</Button>
+									{delegates.length > DELEGATES_SHOWN && (
+										<span class="muted">
+											Showing {DELEGATES_SHOWN} of {delegates.length}
+										</span>
+									)}
+								</ButtonRow>
+							)}
+						</>
+					) : signers && signers.length === 0 ? (
+						<p class="muted">This body has no signers.</p>
+					) : (
+						<DataTable class="body-signers">
+							<thead>
+								<tr>
+									<th scope="col" class="half">Signer</th>
+									<th scope="col">Address record</th>
+								</tr>
+							</thead>
+							<tbody>
+								{signers?.map(({ member }) => (
+									<tr>
+										<td>
+											<a class={member.ensName ? undefined : 'mono'} href={memberPath(member.address)}>
+												{member.ensName ?? shortAddress(member.address)}
+											</a>
+										</td>
+										<td>
+											<a href={etherscanAddress(member.address)} rel="external noopener" aria-label={`${member.ensName ?? shortAddress(member.address)} on Etherscan`}>
+												View on Etherscan
+											</a>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</DataTable>
+					)}
+				</Panel>
 
-				<section class="bsec" aria-labelledby="documents">
-				<div class="bsec__head">
-					<h2 id="documents" class="h3">Agreements and policies</h2>
-				</div>
-				<div class="bsec__body">
-				{ownDocs.length > 0 && (
-					<div>
-						{ownDocs.map((d) => (
-							<div class="spec2 spec2--2">
-								<a class="doclink" href={d.href}>
-									{d.title}
-								</a>
-								<p>{d.description}</p>
-							</div>
-						))}
-					</div>
-				)}
-				{sharedDocs.length > 0 && (
-					<>
-						<h3 class="caps" style="margin-top: 2rem">Rules for every body</h3>
-						<div style="margin-top: .5rem">
-							{sharedDocs.map((d) => (
-								<div class="spec2 spec2--2">
+				<Panel id="documents" title="Agreements and policies">
+					{ownDocs.length > 0 && (
+						<div>
+							{ownDocs.map((d) => (
+								<ListRow class="doc">
 									<a class="doclink" href={d.href}>
 										{d.title}
 									</a>
 									<p>{d.description}</p>
-								</div>
+								</ListRow>
 							))}
 						</div>
-					</>
-				)}
-				</div>
-				</section>
+					)}
+					{sharedDocs.length > 0 && (
+						<>
+							<h3 class="shared caps">Rules for every body</h3>
+							<div class="shared-list">
+								{sharedDocs.map((d) => (
+									<ListRow class="doc">
+										<a class="doclink" href={d.href}>
+											{d.title}
+										</a>
+										<p>{d.description}</p>
+									</ListRow>
+								))}
+							</div>
+						</>
+					)}
+				</Panel>
 
-				<section class="bsec" aria-labelledby="tech">
-				<div class="bsec__head">
-					<h2 id="tech" class="h3">Technical details</h2>
-					<a class="more" href="/metagovernance/#setup">On-chain setup <Icon name="right" /></a>
-				</div>
-				<div class="bsec__body">
-				<dl class="ledger">
-					<div>
-						<dt class="caps">Contract</dt>
-						<dd>
-							{KIND_NAMES[body.kind] ?? 'Aragon plugin'}
-							{body.build && `, version ${body.build}`},{' '}
-							<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
-								{shortAddress(addressOf(body.id))}
-							</a>
-						</dd>
-					</div>
-					{token && (
+				<Panel id="tech" title="Technical details">
+					<MoreLink slot="action" href="/metagovernance/#setup">
+						On-chain setup <Icon name="right" />
+					</MoreLink>
+					<Ledger flush>
 						<div>
-							<dt class="caps">Token</dt>
+							<dt class="caps">Contract</dt>
 							<dd>
-								{VOTING_TOKEN}
-								{holders !== undefined && `, held by ${holders} addresses`},{' '}
-								<a class="mono" href={etherscanAddress(token)} rel="external noopener">
-									{shortAddress(addressOf(token))}
+								{KIND_NAMES[body.kind] ?? 'Aragon plugin'}
+								{body.build && `, version ${body.build}`},{' '}
+								<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
+									{shortAddress(addressOf(body.id))}
 								</a>
 							</dd>
 						</div>
-					)}
-					{body.slug && (
-						<div>
-							<dt class="caps">Proposal numbers</dt>
-							<dd>
-								{body.slug}-1, {body.slug}-2 and so on
-							</dd>
-						</div>
-					)}
-				</dl>
-				</div>
-				</section>
-			</div>
+						{token && (
+							<div>
+								<dt class="caps">Token</dt>
+								<dd>
+									{VOTING_TOKEN}
+									{holders !== undefined && `, held by ${holders} addresses`},{' '}
+									<a class="mono" href={etherscanAddress(token)} rel="external noopener">
+										{shortAddress(addressOf(token))}
+									</a>
+								</dd>
+							</div>
+						)}
+						{body.slug && (
+							<div>
+								<dt class="caps">Proposal numbers</dt>
+								<dd>
+									{body.slug}-1, {body.slug}-2 and so on
+								</dd>
+							</div>
+						)}
+					</Ledger>
+				</Panel>
+			</Panels>
 		)
 	}
 </Docs>
+
+<style>
+	.note {
+		max-width: 62ch;
+	}
+	.no-delegates {
+		margin-top: var(--space-md);
+	}
+	.body-delegates {
+		margin-top: 1.5rem;
+	}
+	.body-delegates td,
+	.body-delegates th,
+	.body-signers td,
+	.body-signers th {
+		padding-right: 0;
+	}
+	.share-cell {
+		white-space: nowrap;
+	}
+	.share {
+		width: 4rem;
+		height: 10px;
+		margin-left: 0.4rem;
+	}
+	/* In a narrow panel the share column gives way to the names. */
+	@container (max-width: 30rem) {
+		.body-delegates th:nth-child(3),
+		.body-delegates td:nth-child(3) {
+			display: none;
+		}
+	}
+	.more-people {
+		margin-top: 1.25rem;
+	}
+	.half {
+		width: 50%;
+	}
+
+	.doc:first-child {
+		padding-top: 0;
+		border-top: 0;
+	}
+	.shared {
+		margin-top: var(--space-lg);
+	}
+	.shared-list {
+		margin-top: var(--space-sm);
+	}
+</style>

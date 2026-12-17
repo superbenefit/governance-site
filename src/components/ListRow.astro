@@ -1,0 +1,40 @@
+---
+/**
+ * One row of a list of links with their descriptions (documents, bodies,
+ * API endpoints): two or three columns between rules, stacked on narrow
+ * screens. Each child of the slot is one column.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+	columns?: 2 | 3;
+}
+const { columns = 2, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['row', `cols-${columns}`, className]} {...rest}><slot /></div>
+
+<style>
+	.row {
+		display: grid;
+		align-items: baseline;
+		gap: var(--space-md);
+		padding-block: var(--space-md);
+		border-top: var(--rule);
+	}
+	.row:last-child {
+		border-bottom: var(--rule);
+	}
+	.cols-2 {
+		grid-template-columns: 15rem minmax(0, 1fr);
+	}
+	.cols-3 {
+		grid-template-columns: 15rem minmax(0, 1fr) 13rem;
+	}
+	@media (max-width: 699px) {
+		.row {
+			grid-template-columns: 1fr;
+			gap: 0.25rem;
+		}
+	}
+</style>

@@ -79,8 +79,9 @@ governance-site/
 │   ├── cache.ts               # cachePage(): route caching for governance pages
 │   ├── legacy-redirects.mjs   # Old proposal and body URLs
 │   ├── styles/
-│   │   ├── relaunch.css       # SuperBenefit's relaunch design: tokens and components
-│   │   └── governance.css     # Parts only the governance pages need
+│   │   ├── tokens.css         # The design's custom properties: colours, fonts, sizes, spacing
+│   │   ├── base.css           # Element defaults, the page-width container, shared text styles
+│   │   └── prose.css          # Rendered Markdown and proposal text
 │   ├── content.config.ts      # The docs and snapshotProposals collections
 │   └── live.config.ts         # Live collections: bodies, proposals, members, activities
 ├── scripts/api-types.mjs      # `npm run api:types`

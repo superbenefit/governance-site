@@ -31,7 +31,7 @@ npm run build
 npm run preview
 ```
 
-Open the pages you changed in the preview at desktop and phone width. The site follows SuperBenefit's relaunch design: reuse the layouts in `src/layouts/`, the components in `src/components/` and the classes in `src/styles/relaunch.css`. Every fact a page states must come from the governance data or the governance documents.
+Open the pages you changed in the preview at desktop and phone width. The site follows SuperBenefit's relaunch design: reuse the layouts in `src/layouts/` and the components in `src/components/`. A component's styles go in its own `<style>`; the only global CSS is `src/styles/tokens.css`, `base.css` and `prose.css`. Every fact a page states must come from the governance data or the governance documents.
 
 ### Pull requests
 

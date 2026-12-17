@@ -1,0 +1,18 @@
+---
+/** A row of buttons or links, with any short note beside them, that wraps on narrow screens. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['row', className]} {...rest}><slot /></div>
+
+<style>
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-sm) var(--space-md);
+	}
+</style>

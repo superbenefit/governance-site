@@ -3,11 +3,13 @@
 import { evidenceLinks, type Evidence } from '../governance/links.ts';
 interface Props {
 	evidence: Evidence;
+	/** Let the links wrap onto a second line in a narrow column. */
+	wrap?: boolean;
 }
 const links = evidenceLinks(Astro.props.evidence);
 ---
 
-<span class="evidence">
+<span class:list={['evidence', { wrapping: Astro.props.wrap }]}>
 	{
 		links.map((link, i) => (
 			<>
@@ -19,3 +21,13 @@ const links = evidenceLinks(Astro.props.evidence);
 		))
 	}
 </span>
+
+<style>
+	.evidence {
+		font-size: var(--text-sm);
+		white-space: nowrap;
+	}
+	.wrapping {
+		white-space: normal;
+	}
+</style>

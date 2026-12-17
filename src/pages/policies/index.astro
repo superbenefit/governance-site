@@ -1,13 +1,14 @@
 ---
 /**
  * /policies/: every agreement, policy and proposal template, grouped by the
- * section it belongs to (DOC_OWNERS in src/site/nav.ts). The kit has no
- * screen for it; it uses the kit's document rows (spec2). Policy folder index
+ * section it belongs to (DOC_OWNERS in src/site/nav.ts). Policy folder index
  * pages are left out because their documents are listed here; the agreements'
  * folder pages are agreements, so they stay. Prerendered, like
  * the documents.
  */
 import Docs from '../../layouts/Docs.astro';
+import ListRow from '../../components/ListRow.astro';
+import PageHead from '../../components/PageHead.astro';
 import { getCollection } from 'astro:content';
 import { docLinks, isFolderListing, SHARED_RULES } from '../../site/docs.ts';
 import type { DocLink } from '../../site/docs.ts';
@@ -27,20 +28,18 @@ const toc = groups.map((g) => ({ slug: g.id, text: g.title }));
 ---
 
 <Docs title="Agreements and policies" description="Every SuperBenefit agreement, policy and proposal template, grouped by the body it belongs to." section="Policies" toc={toc}>
-	<div class="dhead">
-		<p class="caps">Policies</p>
-		<h1 class="display">Agreements and policies</h1>
-		<p class="lede">
-			Agreements set out how members work together. Policies set out how decisions are made and how work gets done.
-		</p>
-	</div>
+	<PageHead
+		kicker="Policies"
+		title="Agreements and policies"
+		lede="Agreements set out how members work together. Policies set out how decisions are made and how work gets done."
+	/>
 	{
-		groups.map((g, i) => (
+		groups.map((g) => (
 			<section>
-				<h2 id={g.id} class="h3" style={`margin-top: ${i === 0 ? '2rem' : '2.5rem'}`}>
+				<h2 id={g.id} class="h3">
 					{g.title}
 				</h2>
-				<p style="margin-top: .5rem; max-width: 62ch">
+				<p class="about">
 					{g.text}
 					{g.href && (
 						<>
@@ -49,17 +48,33 @@ const toc = groups.map((g) => ({ slug: g.id, text: g.title }));
 						</>
 					)}
 				</p>
-				<div style="margin-top: 1rem">
+				<div class="list">
 					{g.docs.map((d) => (
-						<div class="spec2 spec2--2">
+						<ListRow>
 							<a class="doclink" href={d.href}>
 								{d.title}
 							</a>
 							<p>{d.description}</p>
-						</div>
+						</ListRow>
 					))}
 				</div>
 			</section>
 		))
 	}
 </Docs>
+
+<style>
+	h2 {
+		margin-top: 2.5rem;
+	}
+	section:first-of-type h2 {
+		margin-top: var(--space-lg);
+	}
+	.about {
+		max-width: 62ch;
+		margin-top: var(--space-sm);
+	}
+	.list {
+		margin-top: var(--space-md);
+	}
+</style>

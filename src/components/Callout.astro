@@ -1,15 +1,39 @@
 ---
-/** The kit's callout: an icon and a short note. */
+/** A short note in a bordered box, with an icon beside it. */
+import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
-interface Props {
+
+interface Props extends HTMLAttributes<'div'> {
 	icon?: 'info' | 'clock';
 	label?: string;
-	style?: string;
 }
-const { icon = 'info', label, style } = Astro.props;
+const { icon = 'info', label, class: className, ...rest } = Astro.props;
 ---
 
-<div class="callout" role={label ? 'note' : undefined} aria-label={label} style={style}>
+<div class:list={['callout', className]} role={label ? 'note' : undefined} aria-label={label} {...rest}>
 	<Icon name={icon} />
 	<slot />
 </div>
+
+<style>
+	.callout {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-md);
+		padding: 1.1rem 1.25rem;
+		border: var(--rule);
+		border-radius: var(--radius-md);
+		background: var(--color-cream-light);
+	}
+	.callout :global(svg) {
+		width: 1.4rem;
+		height: 1.4rem;
+		flex: 0 0 auto;
+		margin-top: 0.1rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+</style>

@@ -1,6 +1,6 @@
 ---
 /**
- * A page with the kit's docs layout: the sidebar, the content and, when the
+ * A page with the docs layout: the sidebar, the content and, when the
  * page has sections, "On this page". Under 1024px the sidebar and the table
  * of contents become the two dropdowns of the bar above the content.
  */
@@ -31,16 +31,35 @@ const barLabel = section === 'Search' ? 'Search' : group.label;
 ---
 
 <Base title={title} description={description} noindex={noindex} section={section}>
-	<div class="sec" style="padding-block: 0">
-		<div class="wrap">
-			<Mbar group={group} label={barLabel} current={current} counts={counts} toc={toc} filters={filters} />
-			<div class={toc.length ? 'docs docs--toc' : 'docs'}>
-				<Side current={current} counts={counts} />
-				<main>
-					<slot />
-				</main>
-				{toc.length > 0 && <Toc entries={toc} />}
-			</div>
+	<div class="wrap">
+		<Mbar group={group} label={barLabel} current={current} counts={counts} toc={toc} filters={filters} />
+		<div class:list={['docs', { 'with-toc': toc.length > 0 }]}>
+			<Side current={current} counts={counts} />
+			<main>
+				<slot />
+			</main>
+			{toc.length > 0 && <Toc entries={toc} />}
 		</div>
 	</div>
 </Base>
+
+<style>
+	/* One column on phones, where the sidebar and the contents list move into
+	   the bar above; the sidebar, the content and "On this page" side by side
+	   from 1024px. */
+	.docs {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-lg);
+		padding-block: var(--space-lg) var(--space-xl);
+	}
+	@media (min-width: 1024px) {
+		.docs {
+			grid-template-columns: 15rem minmax(0, 1fr);
+			gap: var(--space-xl-half);
+		}
+		.with-toc {
+			grid-template-columns: 15rem minmax(0, 1fr) 13rem;
+		}
+	}
+</style>

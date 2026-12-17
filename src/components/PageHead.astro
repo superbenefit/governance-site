@@ -1,0 +1,87 @@
+---
+/**
+ * The top of a page: the breadcrumb trail, a small label above the title
+ * (or, in the `meta` slot, a row such as a proposal's status and number),
+ * the title and a one-paragraph summary, over a rule.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Crumb {
+	label: string;
+	/** Leave out for the current page, the last crumb. */
+	href?: string;
+}
+interface Props extends HTMLAttributes<'div'> {
+	title: string;
+	crumbs?: readonly Crumb[];
+	kicker?: string;
+	lede?: string;
+	/** Set the title in the monospace face (a member known only by address). */
+	monoTitle?: boolean;
+	/** Set the summary in the monospace face and let it break anywhere (an address). */
+	monoLede?: boolean;
+}
+const { title, crumbs, kicker, lede, monoTitle, monoLede, class: className, ...rest } = Astro.props;
+---
+
+{
+	crumbs && crumbs.length > 0 && (
+		<p class="crumbs caps">
+			{crumbs.map((c, i) => (
+				<>
+					{i > 0 && <span aria-hidden="true">/</span>}
+					{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
+				</>
+			))}
+		</p>
+	)
+}
+<div class:list={['page-head', className]} {...rest}>
+	{kicker && <p class="caps">{kicker}</p>}
+	{Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
+	<h1 class:list={['display', { mono: monoTitle }]}>{title}</h1>
+	{lede && <p class:list={['lede', { mono: monoLede, address: monoLede }]}>{lede}</p>}
+</div>
+
+<style>
+	.crumbs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm);
+	}
+	.crumbs a {
+		text-decoration: underline 2px var(--color-orange);
+		text-underline-offset: 0.3em;
+	}
+	.crumbs span[aria-hidden] {
+		opacity: 0.6;
+	}
+
+	.page-head {
+		margin-bottom: var(--space-lg);
+		padding-bottom: var(--space-lg);
+		border-bottom: var(--rule);
+	}
+	.crumbs + .page-head {
+		margin-top: var(--space-md);
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm) var(--space-lg);
+		margin-top: var(--space-md);
+	}
+	h1 {
+		margin-top: var(--space-sm);
+		font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+	}
+	.lede {
+		max-width: 60ch;
+		margin-top: var(--space-md);
+		font-size: var(--text-lg);
+		line-height: 1.5;
+	}
+	.address {
+		word-break: break-all;
+	}
+</style>

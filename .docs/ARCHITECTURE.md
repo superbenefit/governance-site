@@ -120,8 +120,13 @@ There is still no purge.
 
 ## Styling
 
-- `src/styles/relaunch.css`: SuperBenefit's relaunch design tokens and the components the pages use (header, footer, sidebar, cards, ledgers, tables, chips, status pills, callouts).
-- `src/styles/governance.css`: parts only the governance pages need (tallies, permission lists, evidence links).
+Each component and page styles its own markup in a scoped `<style>` ([Astro: scoped styles](https://docs.astro.build/en/guides/styling/#scoped-styles)). A page that places a component passes it a `class` and sets its spacing under that class ([passing a class to a child component](https://docs.astro.build/en/guides/styling/#passing-a-class-to-a-child-component)). The only global stylesheets, imported once in `src/layouts/Base.astro`, are:
+
+- `src/styles/tokens.css`: the design's custom properties (colours, fonts, text sizes, spacing, radii, the rule and the colour band).
+- `src/styles/base.css`: element defaults, the page-width container (`.wrap`) and the shared text styles (`.display`, `.h2`, `.h3`, `.caps`, `.muted`, `.mono`, `.doclink`), which pages share as Starlight's pages share the classes in its global [`util.css`](https://github.com/withastro/starlight/blob/main/packages/starlight/src/style/util.css).
+- `src/styles/prose.css`: rendered Markdown and proposal text, which can't carry a component's scope ([Astro: styling Markdown](https://docs.astro.build/en/guides/styling/#markdown-styling)).
+
+There are no inline `style` attributes and no `!important`. A bar whose length comes from data (vote tallies, voting power shares) is an SVG `<rect>` whose `width` is an attribute, in `src/components/Bar.astro`.
 - Fonts: Playfair Display and Inter come from Astro's fonts config in `astro.config.mjs`.
 
 ## Worker

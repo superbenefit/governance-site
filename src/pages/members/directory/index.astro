@@ -1,15 +1,21 @@
 ---
 /**
  * /members/directory/: everyone who belongs to one of the governing bodies,
- * as the kit's Members screen (Gov-Members): a search box and body chips (links, so
- * filtering works without JavaScript), then a table by Community voting
- * power. The first 10 rows show until `all=1`. Body keys are the site's
+ * with a search box and body chips (links, so filtering works without
+ * JavaScript), then a table by Community voting power. The first 10 rows show until `all=1`. Body keys are the site's
  * (community, dao, administration, admin); the old keys (sbp, cell, gcp)
  * still work. Rendered on request, so the data is live.
  */
 import Docs from '../../../layouts/Docs.astro';
-import Icon from '../../../components/Icon.astro';
+import Button from '../../../components/Button.astro';
+import ButtonRow from '../../../components/ButtonRow.astro';
+import Chip from '../../../components/Chip.astro';
+import ChipGroup from '../../../components/ChipGroup.astro';
+import DataTable from '../../../components/DataTable.astro';
 import DataUnavailable from '../../../components/DataUnavailable.astro';
+import Filters from '../../../components/Filters.astro';
+import PageHead from '../../../components/PageHead.astro';
+import SearchField from '../../../components/SearchField.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../../cache.ts';
 import { formatToken } from '../../../governance/describe.ts';
@@ -77,82 +83,71 @@ const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 10
 ---
 
 <Docs title="Member directory" description="Everyone who belongs to one of SuperBenefit's governing bodies, with their Community voting power." section="Members" counts={counts}>
-	<p class="crumbs caps">
-		<a href="/members/">Members</a>
-		<span aria-hidden="true">/</span>
-		<span>Directory</span>
-	</p>
-	<div class="dhead">
-		<p class="caps">Members</p>
-		<h1 class="display">Member directory</h1>
-		<p class="lede">Everyone who belongs to one of SuperBenefit's governing bodies. Voting power applies to SuperBenefit Community votes.</p>
-	</div>
+	<PageHead
+		crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Directory' }]}
+		kicker="Members"
+		title="Member directory"
+		lede="Everyone who belongs to one of SuperBenefit's governing bodies. Voting power applies to SuperBenefit Community votes."
+	/>
 	{
 		!memberList || !bodyList ? (
 			<DataUnavailable />
 		) : (
 			<>
-				<form class="filters" id="filters" action="/members/directory/" method="get" role="search" aria-label="Filter members">
-					<label class="search" for="m">
-						<Icon name="search" />
-						<input id="m" name="q" type="search" value={q} placeholder="Address or ENS name" aria-label="Search members" />
-					</label>
+				<Filters id="filters" action="/members/directory/" aria-label="Filter members">
+					<SearchField id="m" name="q" value={q} placeholder="Address or ENS name" aria-label="Search members" />
 					{bodyKey && <input type="hidden" name="body" value={bodyKey} />}
-					<div class="group" role="group" aria-label="Body">
+					<ChipGroup label="Body">
 						{chips.map((chip) => (
-							<a class="chip" href={link({ body: chip.key })} aria-current={chip.key === bodyKey ? 'true' : undefined}>
-								{chip.label} <span class="n">{chip.count}</span>
-							</a>
+							<Chip href={link({ body: chip.key })} current={chip.key === bodyKey} count={chip.count}>
+								{chip.label}
+							</Chip>
 						))}
-					</div>
-				</form>
-				<p class="muted" style="margin-bottom: 1rem">Members are shown by wallet address until they set an ENS name. The list is sorted by voting power.</p>
+					</ChipGroup>
+				</Filters>
+				<p class="note muted">Members are shown by wallet address until they set an ENS name. The list is sorted by voting power.</p>
 				{rows.length === 0 ? (
 					<p>
 						No members match. <a href="/members/directory/">Show all members</a>
 					</p>
 				) : (
 					<>
-						<div class="tbl-wrap">
-							<table class="tbl governance-member-list" style="min-width: 40rem">
-								<thead>
-									<tr>
-										<th scope="col" style="width: 26%">Member</th>
-										<th scope="col" style="width: 40%">Takes part in</th>
-										<th scope="col" class="num" style="width: 20%">Voting power</th>
-										<th scope="col" class="num" style="width: 14%">Share</th>
-									</tr>
-								</thead>
-								<tbody>
-									{shown.map((m) => {
-										const p = power(m);
-										const keys = keysOf(m).map((b) => b?.key);
-										const names = SITE_BODIES.filter((b) => keys.includes(b.key)).map((b) => b.name);
-										return (
-											<tr data-address={m.address}>
-												<td>
-													<a class={m.ensName ? undefined : 'mono'} href={memberPath(m.address)}>
-														{m.ensName ?? shortAddress(m.address)}
-													</a>
-												</td>
-												<td>{names.join(', ')}</td>
-												<td class="num">{p > 0n ? formatToken(p.toString()) : ''}</td>
-												<td class="num">{p > 0n ? share(p) : ''}</td>
-											</tr>
-										);
-									})}
-								</tbody>
-							</table>
-						</div>
+						<DataTable class="governance-member-list">
+							<thead>
+								<tr>
+									<th scope="col" class="member">Member</th>
+									<th scope="col" class="bodies">Takes part in</th>
+									<th scope="col" class="num power">Voting power</th>
+									<th scope="col" class="num share">Share</th>
+								</tr>
+							</thead>
+							<tbody>
+								{shown.map((m) => {
+									const p = power(m);
+									const keys = keysOf(m).map((b) => b?.key);
+									const names = SITE_BODIES.filter((b) => keys.includes(b.key)).map((b) => b.name);
+									return (
+										<tr data-address={m.address}>
+											<td>
+												<a class={m.ensName ? undefined : 'mono'} href={memberPath(m.address)}>
+													{m.ensName ?? shortAddress(m.address)}
+												</a>
+											</td>
+											<td>{names.join(', ')}</td>
+											<td class="num">{p > 0n ? formatToken(p.toString()) : ''}</td>
+											<td class="num">{p > 0n ? share(p) : ''}</td>
+										</tr>
+									);
+								})}
+							</tbody>
+						</DataTable>
 						{rows.length > shown.length && (
-							<div class="row-gap" style="margin-top: 1.5rem">
-								<a class="btn btn--line" href={link({ all: true })}>
-									Show {rows.length - shown.length} more
-								</a>
+							<ButtonRow class="more">
+								<Button href={link({ all: true })}>Show {rows.length - shown.length} more</Button>
 								<span class="muted">
 									Showing {shown.length} of {rows.length}
 								</span>
-							</div>
+							</ButtonRow>
 						)}
 					</>
 				)}
@@ -160,3 +155,27 @@ const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 10
 		)
 	}
 </Docs>
+
+<style>
+	.note {
+		margin-bottom: var(--space-md);
+	}
+	.governance-member-list :global(table) {
+		min-width: 40rem;
+	}
+	.member {
+		width: 26%;
+	}
+	.bodies {
+		width: 40%;
+	}
+	.power {
+		width: 20%;
+	}
+	.share {
+		width: 14%;
+	}
+	.more {
+		margin-top: 1.5rem;
+	}
+</style>

@@ -23,11 +23,11 @@ interface Props {
 const current = currentHeader(Astro.url, Astro.props.section);
 ---
 
-<header class="header on-ink">
+<header class="header">
 	<div class="wrap bar">
-		<div class="lock">
+		<div class="identity">
 			<a class="brand" href="https://superbenefit.org"><img src="/sb-icon.jpg" alt="" width="36" height="36" /><span>SuperBenefit</span></a>
-			<span class="sep" aria-hidden="true"></span>
+			<span class="divider" aria-hidden="true"></span>
 			<a class="name" href="/">Governance</a>
 		</div>
 		<nav aria-label="Governance">
@@ -92,6 +92,10 @@ const current = currentHeader(Astro.url, Astro.props.section);
 		background: var(--color-black);
 		color: var(--color-cream);
 	}
+	/* Focus rings show against the black bar and menu. */
+	:focus-visible {
+		outline-color: var(--color-cream);
+	}
 	.bar {
 		display: flex;
 		align-items: center;
@@ -100,7 +104,12 @@ const current = currentHeader(Astro.url, Astro.props.section);
 		min-height: var(--header-height);
 	}
 
-	.lock {
+	.stripe {
+		height: 12px;
+		background: var(--stripe);
+	}
+
+	.identity {
 		display: flex;
 		flex: 0 0 auto;
 		align-items: center;
@@ -134,7 +143,7 @@ const current = currentHeader(Astro.url, Astro.props.section);
 			white-space: nowrap;
 		}
 	}
-	.sep {
+	.divider {
 		flex: 0 0 auto;
 		align-self: center;
 		width: 2px;

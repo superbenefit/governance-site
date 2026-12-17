@@ -1,0 +1,60 @@
+---
+/**
+ * A table between rules, with column heads in small capitals, that scrolls
+ * sideways when it is wider than the page. The table's own markup
+ * (`<thead>`, `<tbody>`, rows and cells) goes in the slot; a cell with the
+ * class `num` is right-aligned with even-width figures. A page sets a
+ * minimum width or column widths by passing a class and styling the table
+ * under it.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['scroll', className]} {...rest}>
+	<table><slot /></table>
+</div>
+
+<style>
+	.scroll {
+		overflow-x: auto;
+	}
+	table {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		border-bottom: var(--rule);
+		font-size: var(--text-sm);
+	}
+	table :global(th),
+	table :global(td) {
+		padding: 0.8rem 1rem 0.8rem 0;
+		border-top: var(--rule);
+		text-align: left;
+		vertical-align: middle;
+	}
+	table :global(th + th),
+	table :global(td + td) {
+		padding-left: 1rem;
+	}
+	table :global(th) {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+	table :global(.num) {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+	table :global(a) {
+		font-weight: 500;
+		text-decoration: underline 2px var(--color-orange);
+		text-underline-offset: 0.25em;
+	}
+	table :global(a.mono) {
+		white-space: nowrap;
+	}
+</style>

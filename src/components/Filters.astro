@@ -1,0 +1,23 @@
+---
+/**
+ * A filter form above a list: a search field and groups of filter links
+ * that wrap onto as many lines as they need. The form submits with GET, so
+ * filtering works without JavaScript.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'form'>;
+const { class: className, ...rest } = Astro.props;
+---
+
+<form class:list={['filters', className]} method="get" role="search" {...rest}><slot /></form>
+
+<style>
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-sm) var(--space-md);
+		margin-bottom: var(--space-lg);
+	}
+</style>

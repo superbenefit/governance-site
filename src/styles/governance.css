@@ -50,12 +50,6 @@ body { background: var(--color-cream); }
 .dhead p.lede { margin-top: var(--space-md); max-width: 60ch; font-size: var(--text-lg); line-height:1.5; }
 .dhead .meta { display:flex; flex-wrap:wrap; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-md); }
 
-/* Mobile docs bar: replaces the sidebar under 1024px */
-.mbar { display:flex; align-items:center; justify-content:space-between; gap: var(--space-md); padding-block:.75rem; border-bottom: var(--rule); }
-.mbar a { display:inline-flex; align-items:center; gap:.5rem; min-height:2.75rem; padding-inline:1rem; border:2px solid var(--color-charcoal); border-radius: var(--radius-pill); font-size:.8125rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
-.mbar svg { width:1.1rem; height:1.1rem; fill:none; stroke:currentcolor; stroke-width:2.25; stroke-linecap:round; }
-@media (min-width:1024px){ .mbar { display:none; } }
-
 /* Filter row: search box and pill toggles */
 .filters { display:flex; flex-wrap:wrap; align-items:center; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-lg); }
 .filters .group { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
@@ -156,25 +150,6 @@ body { background: var(--color-cream); }
 .plist { border-bottom: 0; display: grid; gap: 1rem; }
 .prow { border: var(--rule); border-radius: var(--radius-md); background: var(--color-cream-light); padding: 1.25rem 1.5rem; }
 .doclink { text-decoration: underline 2px var(--color-orange); text-underline-offset: .2em; font-weight: 500; }
-
-/* Phone section menu and "On this page" (gen_gov.py MDROP) */
-.mdrop { position: relative; }
-.mdrop summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: 1rem; border: 2px solid var(--color-charcoal); border-radius: var(--radius-pill); font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; list-style: none; }
-.mdrop summary::-webkit-details-marker { display: none; }
-.mdrop[open] summary { background: var(--color-charcoal); color: var(--color-cream); }
-.mdrop[open] summary svg { transform: rotate(180deg); }
-.mdrop ul { position: absolute; z-index: 5; top: calc(100% + .5rem); left: 0; min-width: 17rem; margin: 0; padding: .5rem; list-style: none; background: var(--color-cream-light); border: var(--rule); border-radius: var(--radius-md); }
-.mdrop--end ul { left: auto; right: 0; }
-.mbar .mdrop ul a { display: flex; align-items: center; min-height: 2.5rem; padding-inline: .75rem; border: 0; border-radius: var(--radius-pill); font-size: .9375rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
-.mbar .mdrop ul .sub a { padding-left: 1.5rem; font-weight: 400; }
-.mbar .mdrop ul a[aria-current] { background: var(--color-charcoal); color: var(--color-cream); font-weight: 600; }
-.mbar .mdrop ul .count { margin-left: auto; padding-left: 1rem; font-size: .75rem; font-weight: 600; opacity: .7; }
-
-/* The sort control on the members page opens like the phone menus */
-.select.mdrop { padding: 0; border: 0; }
-.select.mdrop summary { min-height: 2.5rem; font-size: .875rem; letter-spacing: 0; text-transform: none; }
-.select.mdrop ul a { display: flex; align-items: center; min-height: 2.5rem; padding-inline: .75rem; border-radius: var(--radius-pill); font-weight: 500; }
-.select.mdrop ul a[aria-current] { background: var(--color-charcoal); color: var(--color-cream); font-weight: 600; }
 
 .ft__base { flex-direction: column; justify-content: center; text-align: center; gap: 1.25rem; padding-block: 2rem 1.25rem; }
 

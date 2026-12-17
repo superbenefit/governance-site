@@ -1,10 +1,10 @@
 ---
 /**
- * The bar above the content under 1024px (the kit's 390px screens): a
- * dropdown of the section's pages, named for the section, and either an
- * "On this page" dropdown or a link to the page's filters. Plain <details>,
- * so it works without JavaScript. Both share a name, so the browser closes
- * one when the other opens and the two lists never overlap.
+ * The bar above the content under 1024px: a list of the section's pages,
+ * named for the section, and either "On this page" or a link to the page's
+ * filters. Both lists are <details> elements that share a name, which makes
+ * them an exclusive group: the browser closes one when the other opens, with
+ * no script. An open list takes the bar's full width and pushes the page down.
  */
 import Icon from './Icon.astro';
 import type { TocEntry } from './Toc.astro';
@@ -24,7 +24,7 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 ---
 
 <div class="mbar">
-	<details class="mdrop" name="page-menu">
+	<details name="page-menu">
 		<summary>{label} <Icon name="down" /></summary>
 		<ul>
 			{group.items.map((item) => (
@@ -39,7 +39,7 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 	</details>
 	{
 		toc.length > 0 ? (
-			<details class="mdrop mdrop--end" name="page-menu">
+			<details class="end" name="page-menu">
 				<summary>On this page <Icon name="down" /></summary>
 				<ul>
 					{toc.map((e) => (
@@ -50,7 +50,116 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 				</ul>
 			</details>
 		) : (
-			filters && <a href={`#${filters}`}>Filters</a>
+			filters && <a class="pill" href={`#${filters}`}>Filters</a>
 		)
 	}
 </div>
+
+<style>
+	.mbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--space-sm) var(--space-md);
+		padding-block: 0.75rem;
+		border-bottom: var(--rule);
+	}
+
+	@media (min-width: 1024px) {
+		.mbar {
+			display: none;
+		}
+	}
+
+	summary,
+	.pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		padding-inline: 1rem;
+		border: 2px solid var(--color-charcoal);
+		border-radius: var(--radius-pill);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	summary {
+		cursor: pointer;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary :global(svg) {
+		width: 1.1rem;
+		height: 1.1rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+	}
+
+	/* An open list takes the whole row, so it opens in place under its button. */
+	details[open] {
+		flex-basis: 100%;
+	}
+
+	details[open] summary {
+		background: var(--color-charcoal);
+		color: var(--color-cream);
+	}
+
+	details[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+
+	.end {
+		margin-left: auto;
+		text-align: end;
+	}
+
+	ul {
+		margin: 0.5rem 0 0;
+		padding: 0.5rem;
+		list-style: none;
+		text-align: start;
+		background: var(--color-cream-light);
+		border: var(--rule);
+		border-radius: var(--radius-md);
+	}
+
+	li a {
+		display: flex;
+		align-items: center;
+		min-height: 2.5rem;
+		padding-inline: 0.75rem;
+		border-radius: var(--radius-pill);
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+
+	.sub a {
+		padding-left: 1.5rem;
+		font-weight: 400;
+	}
+
+	a[aria-current] {
+		background: var(--color-charcoal);
+		color: var(--color-cream);
+		font-weight: 600;
+	}
+
+	.count {
+		margin-left: auto;
+		padding-left: 1rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		opacity: 0.7;
+	}
+</style>

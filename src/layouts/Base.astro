@@ -2,6 +2,12 @@
 /**
  * Every page: the document head (title, description, Open Graph, canonical
  * URL, fonts and global styles), a skip link, the header and the footer.
+ *
+ * The Open Graph and Twitter tags name the page's link preview image
+ * (src/pages/og/[...slug].ts), as an absolute URL, as in Starlight's recipe
+ * for Open Graph images (https://hideoo.dev/notes/starlight-og-images). On
+ * the home page the title is the site's name, so the site name tag is left
+ * out there and a link preview doesn't show the name twice.
  */
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
@@ -9,6 +15,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/prose.css';
+import { SITE_IMAGE, SITE_NAME } from '../site/og.ts';
 
 interface Props {
 	/** The page's own title; the site name is added after it. Omit on the home page. */
@@ -21,12 +28,14 @@ interface Props {
 	noindex?: boolean;
 	/** The header link to mark as current, by its label, when the URL alone can't tell (a document's body). */
 	section?: string;
+	/** The page's link preview image (src/site/og.ts). Pages without one use the home page's. */
+	image?: string;
 }
 
-const SITE_NAME = 'SuperBenefit governance';
-const { title, description, above = 'cream', noindex = false, section } = Astro.props;
+const { title, description, above = 'cream', noindex = false, section, image = SITE_IMAGE } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const imageUrl = new URL(image, Astro.site ?? Astro.url);
 ---
 
 <!doctype html>
@@ -40,11 +49,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content={SITE_NAME} />
+		{title && <meta property="og:site_name" content={SITE_NAME} />}
 		<meta property="og:title" content={title ?? SITE_NAME} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical.href} />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:image" content={imageUrl.href} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={title ?? SITE_NAME} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={imageUrl.href} />
 		{noindex && <meta name="robots" content="noindex" />}
 		<Font cssVariable="--font-playfair" preload />
 		<Font cssVariable="--font-inter" preload />

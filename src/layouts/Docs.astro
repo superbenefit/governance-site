@@ -23,8 +23,10 @@ interface Props {
 	sideHref?: string;
 	/** Index the page's content for search. Only prerendered pages can be indexed. */
 	searchable?: boolean;
+	/** The page's link preview image (src/site/og.ts). */
+	image?: string;
 }
-const { title, description, section, counts, toc = [], filters, noindex, sideHref, searchable } = Astro.props;
+const { title, description, section, counts, toc = [], filters, noindex, sideHref, searchable, image } = Astro.props;
 const current = (sideHref && itemByHref(sideHref)) || currentItem(Astro.url);
 const group = currentGroup(current, section);
 // The phone dropdown is named for the group it lists; search isn't a
@@ -32,7 +34,7 @@ const group = currentGroup(current, section);
 const barLabel = section === 'Search' ? 'Search' : group.label;
 ---
 
-<Base title={title} description={description} noindex={noindex} section={section}>
+<Base title={title} description={description} noindex={noindex} section={section} image={image}>
 	<div class="wrap">
 		<Mbar group={group} label={barLabel} current={current} counts={counts} toc={toc} filters={filters} />
 		<div class:list={['docs', { 'with-toc': toc.length > 0 }]}>

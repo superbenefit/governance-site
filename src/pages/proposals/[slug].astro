@@ -40,6 +40,7 @@ import { siteBodyOf, siteBodyPath } from '../../site/bodies.ts';
 import { sideCounts } from '../../site/counts.ts';
 import { approvalsOf, decidedByLine, resultLine, shortHash, snapshotSpace, tallyBars, votesLine } from '../../site/record.ts';
 import { formatDate, formatRange, statusOf } from '../../site/status.ts';
+import { previewImage, proposalKey } from '../../site/og.ts';
 
 export const prerender = false;
 
@@ -74,6 +75,8 @@ const snapshot = legacy && proposal ? await getEntry('snapshotProposals', propos
 const authors = snapshot?.data.authors?.join(', ');
 const text = snapshot ? await render(snapshot) : result.entry?.rendered ? await render(result.entry) : undefined;
 const Content = text?.Content;
+// The preview image drawn at the last build; a proposal made since then uses the site's.
+const image = proposal && (await getEntry('proposalList', proposal.slug)) ? previewImage(proposalKey(proposal.slug)) : undefined;
 const ended = proposal && open ? votingEnded(proposal, now) : false;
 const signers = body && memberList ? membershipsIn(body, memberList).length : undefined;
 const decided = body ? decidedByLine(body, signers) : '';
@@ -118,7 +121,7 @@ const toc = legacy
 			<DataUnavailable />
 		</Docs>
 	) : (
-		<Docs title={`${proposal.slug}: ${title}`} description={proposal.summary ?? `Proposal ${proposal.slug} in SuperBenefit's governance records.`} section="Proposals" counts={counts} toc={toc} sideHref={legacy ? '/proposals/?body=legacy' : site?.featured ? `/proposals/?body=${site.key}` : undefined}>
+		<Docs title={`${proposal.slug}: ${title}`} description={proposal.summary ?? `Proposal ${proposal.slug} in SuperBenefit's governance records.`} section="Proposals" counts={counts} toc={toc} sideHref={legacy ? '/proposals/?body=legacy' : site?.featured ? `/proposals/?body=${site.key}` : undefined} image={image}>
 			<PageHead
 				data-slug={proposal.slug}
 				data-source={proposal.source}

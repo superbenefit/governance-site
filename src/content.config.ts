@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
-import { documentsLoader, snapshotProposalsLoader } from './loaders/governance.ts';
+import { documentsLoader, proposalListLoader, snapshotProposalsLoader } from './loaders/governance.ts';
 
 /**
  * The governance repository's documents, read from the governance server at
@@ -38,5 +38,16 @@ export const collections = {
 	snapshotProposals: defineCollection({
 		loader: snapshotProposalsLoader(),
 		schema: z.object({ authors: z.array(z.string()).optional() }),
+	}),
+	/**
+	 * Every proposal's title, body and source as of the build, by slug
+	 * (proposalListLoader). src/pages/og/[...slug].ts draws a link preview
+	 * image for each. A proposal made after the last build has no image
+	 * until the next build, and its page shows the site's image instead.
+	 * Status is left out on purpose: it changes between builds.
+	 */
+	proposalList: defineCollection({
+		loader: proposalListLoader(),
+		schema: z.object({ name: z.string().optional(), body: z.string().optional(), source: z.enum(['aragon', 'snapshot']) }),
 	}),
 };

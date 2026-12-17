@@ -11,7 +11,7 @@ export default defineConfig({
 		},
 		env: {
 			ASSETS: bindings.assets(),
-			// The governance server's API (docs/PLAN.md §2, §7). Called with fetch,
+			// The governance server's API. Called with fetch,
 			// never RPC methods: Workers Cache only covers fetch.
 			GOVERNANCE: bindings.worker({ worker: 'governance-server' }),
 		},

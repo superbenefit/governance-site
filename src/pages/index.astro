@@ -1,11 +1,11 @@
 ---
 /**
- * /: the home page, as the kit's "Governance overview" screen, reworked as
- * the overview of the site's sections: the three governing bodies (each with
- * its own page), recent proposals, the agreements and the rules every body
- * follows, the Governance API's main endpoints (Metagovernance lists them
- * all), and a pointer to Metagovernance. Each part is its own section, with
- * the kit's wave dividers between them, ending in green above the footer.
+ * /: the home page, an overview of the site's sections: the three governing
+ * bodies (each with its own page), recent proposals, the agreements and the
+ * rules every body follows, the Governance API's main endpoints
+ * (Metagovernance lists them all), and a pointer to Metagovernance. Each part
+ * is its own section, with wave dividers between them, ending in green above
+ * the footer.
  * Rendered on request, so the counts and the recent proposals are live.
  */
 import Base from '../layouts/Base.astro';
@@ -57,7 +57,7 @@ const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => 
 const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
 const COMMUNITY_POLICIES = pick([VOTING_POLICY]);
 const RULES = pick(SHARED_RULES);
-// The kit's home page names these four endpoints; Metagovernance lists them all.
+// The home page names four endpoints; Metagovernance lists them all.
 const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md', '/api/v1/openapi.json']
 	.map((path) => API_LINKS.endpoints.find((e) => e.path === path))
 	.filter((e) => e !== undefined);

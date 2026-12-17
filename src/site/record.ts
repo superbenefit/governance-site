@@ -1,9 +1,6 @@
 /**
- * Wording for one proposal's page, as the kit's Proposal and Record screens
- * show it: who decides, the result as bars, and a one-line summary of the
+ * Wording for one proposal's page: who decides, the result as bars, and a one-line summary of the
  * votes.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Body, Proposal } from '../loaders/governance.ts';
 import { formatToken } from '../governance/describe.ts';

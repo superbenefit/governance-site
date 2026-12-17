@@ -12,7 +12,7 @@ The site is a plain Astro 7 project built as a Cloudflare Worker with `@astrojs/
 - **No live data:** the server collects data every 12 hours (plan §1 Refresh) and nothing on the site tries to be current between runs. A finished proposal is archived by the server once and never changes; an open one shows only its basic information, who can vote and a link to the Aragon app.
 - **No sessions:** `session: false` in `astro.config.mjs`, so the adapter configures no KV namespace.
 - **No image service binding:** the adapter uses `imageService: 'passthrough'`; the site has no images to transform.
-- Pages render fully without JavaScript.
+- Pages render fully without JavaScript. The one exception is the document results on `/search/`, which come from the Pagefind index in the browser.
 
 ## Content
 
@@ -69,7 +69,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 | `/members/` | `src/pages/members/index.astro` | Membership Bodies: the three governing bodies, each with what it decides, how it decides, its member count, its open proposals and links to its page and its members in the directory |
 | `/members/directory/` | `src/pages/members/directory/index.astro` | every member by voting power, ten at a time, with body chips and a search box |
 | `/members/directory/[address]` | `src/pages/members/directory/[address].astro` | each membership (body, role, evidence), a token holder's voting power beside its balance and delegate, and the member's votes and approvals |
-| `/search/` | `src/pages/search/index.astro` | sections, documents, proposals and members matching every word of the query |
+| `/search/` | `src/pages/search/index.astro` | documents from the Pagefind index, then proposals and members matching every word of the query (see Search) |
 | `/policies/` | `src/pages/policies/index.astro` | every agreement, policy and template, grouped by body, then rules for every body, templates and metagovernance |
 
 The body pages use the site's own names for the bodies (`src/site/bodies.ts`): the server's SBP is SuperBenefit Community, the 2-of-2 multisig is SuperBenefit DAO, GCP is the General Circle, and ADMIN is listed as Admin on the Metagovernance page only. Old keys (`sbp`, `gcp`, the DAO's address) still work in filters.
@@ -91,7 +91,7 @@ The body pages use the site's own names for the bodies (`src/site/bodies.ts`): t
 Governance pages are cached in Workers Cache by Astro route caching with the Cloudflare provider (plan §7 Caching).
 
 - **Provider:** `cache: { provider: cacheCloudflare() }` in `astro.config.mjs` (`cacheCloudflare` from `@astrojs/cloudflare/cache`). It sends `Cloudflare-CDN-Cache-Control` and `Cache-Tag` headers and turns on `"cache": { "enabled": true }` in the Worker's config in the Build Output (`.cloudflare/output/v1/workers/default/worker.config.json`). Responses that declare no cache intent get `Cloudflare-CDN-Cache-Control: no-store` from the adapter, so prerendered pages and uncached routes are never cached by accident.
-- **Route rules:** `routeRules` give `/`, `/community`, `/dao`, `/administration`, `/metagovernance`, `/proposals`, `/proposals/[slug]`, `/members`, `/members/directory` and `/members/directory/[address]` `{ maxAge: 43200 }` (`ROUTE_RULE` in `src/cache.ts`): 12 hours, since the server collects data every 12 hours. There is no `swr`. The rules match with or without a trailing slash.
+- **Route rules:** `routeRules` give `/`, `/community`, `/dao`, `/administration`, `/metagovernance`, `/proposals`, `/proposals/[slug]`, `/members`, `/members/directory` and `/members/directory/[address]` `{ maxAge: 43200 }`: 12 hours, since the server collects data every 12 hours. There is no `swr`. The rules match with or without a trailing slash.
 - **Pages:** each governance page calls `cachePage(Astro.cache, results, archived)` from `src/cache.ts` with every `getLiveEntry` / `getLiveCollection` result it rendered from:
   - each result's `cacheHint` tags are passed to `Astro.cache.set()` and accumulate into the `Cache-Tag` header;
   - an archived or legacy proposal page passes `archived`, which sets `Astro.cache.set({ maxAge: 2592000 })` (`ARCHIVE_RULE`, 30 days): its record never changes. An open proposal page keeps the route's 12 hours, so "Voting ended, final record pending" can show up to 12 hours after the end date;
@@ -117,6 +117,15 @@ There is still no purge.
 ## Navigation
 
 `src/site/nav.ts` exports the header links (`HEADER_NAV`) and the fixed sidebar (`SIDEBAR`), used by every page with a sidebar: Members, Community, DAO, Administration, Rules for every body, Records (proposals, agreements and policies) and Metagovernance. On-demand pages show live counts beside the sidebar links; prerendered document pages don't. On small screens the sidebar becomes a menu button named for the current section.
+
+## Search
+
+Search follows [Starlight's site search](https://starlight.astro.build/guides/site-search/), with [Pagefind](https://pagefind.app/):
+
+- **Index:** the `pagefind-index` integration in `astro.config.mjs` runs Pagefind's [Node API](https://pagefind.app/docs/node-api/) in the `astro:build:done` hook, as Starlight's [`integrations/pagefind.ts`](https://github.com/withastro/starlight/blob/main/packages/starlight/src/integrations/pagefind.ts) does. It reads the prerendered HTML in the build output and writes the index to `pagefind/` there, which the Worker serves as static files.
+- **What is indexed:** pages that pass `searchable` to the Docs layout, which puts `data-pagefind-body` on `<main>`: every governance document, the Policies index, Code of conduct and Contributing. `PageHead`'s kicker is the `kind` metadata shown beside a result. The edit link and the previous and next links carry `data-pagefind-ignore`.
+- **What isn't:** pages rendered on request have no HTML file in the build output, so Pagefind can't read them. `/search/` matches proposals (number, title, summary) and members (ENS name, address) from the live collections on the server instead.
+- **The page:** `/search/?q=` lists the live matches. A script loads `/pagefind/pagefind.js` with Pagefind's [JavaScript API](https://pagefind.app/docs/api/) and adds the document results above them, with Pagefind's highlighted excerpt. Without JavaScript, or under `astro dev` where there is no index, the page shows the live matches only.
 
 ## Styling
 

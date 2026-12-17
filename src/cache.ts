@@ -1,25 +1,19 @@
 /**
- * Route caching for the governance pages (docs/PLAN.md §7 Caching).
+ * Route caching for the governance pages.
  *
  * Pages are cached in Workers Cache by Astro route caching with the
  * Cloudflare provider (`cache` in astro.config.mjs).
  *
- * - Every governance route gets `ROUTE_RULE` from `routeRules` in
- *   astro.config.mjs: 12 hours, since the server collects data every 12.
+ * - Every governance route gets 12 hours from `routeRules` in
+ *   astro.config.mjs, since the server collects data every 12.
  * - An archived or legacy proposal page never changes, so it gets
  *   `ARCHIVE_RULE`: 30 days.
  * - Error, not-found and "data unavailable" responses are not cached.
  *
  * A page calls `cachePage()` with the results of its live collection calls,
  * which passes the loader's `cacheHint` tags on.
- *
- * This module is plain erasable TypeScript so Node's type stripping can load
- * it in tests.
  */
 import type { CacheHint, CacheOptions } from 'astro';
-
-/** Every governance route: 12 hours. */
-export const ROUTE_RULE = { maxAge: 43200 } as const;
 
 /** An archived or legacy proposal page: 30 days. */
 export const ARCHIVE_RULE = { maxAge: 2592000 } as const;

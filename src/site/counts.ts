@@ -2,8 +2,6 @@
  * The live counts beside sidebar entries (each body's proposals, All
  * proposals, Open now, Legacy votes, All members), from the proposals,
  * members and bodies a page already loaded.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Body, Member, Proposal } from '../loaders/governance.ts';
 import { bodyKeyOf } from './proposals.ts';

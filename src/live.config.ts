@@ -2,8 +2,8 @@ import { defineLiveCollection } from 'astro:content';
 import { governanceLoader } from './loaders/governance.ts';
 
 /**
- * Governance data, read on request from the governance server's API
- * (docs/PLAN.md §7, Live collections). The four collections mirror the
+ * Governance data, read on request from the governance server's API.
+ * The four collections mirror the
  * server's documents and share one loader, src/loaders/governance.ts.
  *
  * - bodies:     one entry per governance body; id = its key (e.g. `gcp`)

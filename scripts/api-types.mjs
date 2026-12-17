@@ -1,6 +1,5 @@
 // `npm run api:types [source]`: generates types/governance-api.d.ts from the
-// server's OpenAPI document (docs/PLAN.md §7: "Types come from
-// /api/v1/openapi.json"). The loader imports these types into its LiveLoader<…>
+// server's OpenAPI document (/api/v1/openapi.json). The loader imports these types into its LiveLoader<…>
 // generics, so the site has no second schema of the API.
 //
 // The source is, in order: the first argument (a URL or a file path, e.g. the

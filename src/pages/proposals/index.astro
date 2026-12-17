@@ -1,6 +1,6 @@
 ---
 /**
- * /proposals: every proposal, as the kit's Proposals screen. Rendered on
+ * /proposals: every proposal. Rendered on
  * request. Body and status chips are plain links and the search box is a GET
  * form, so filtering works without JavaScript (src/site/proposals.ts).
  */
@@ -30,7 +30,7 @@ import {
 	yearSpan,
 } from '../../site/proposals.ts';
 
-// Small counts read as words in a sentence, as in the kit ("the four admin proposals").
+// Small counts read as words in a sentence ("the four admin proposals").
 const countWord = (n: number) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
 
 export const prerender = false;

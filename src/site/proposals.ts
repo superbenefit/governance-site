@@ -1,5 +1,5 @@
 /**
- * The proposal list as the mockup kit lays it out: body and status chips, a
+ * The proposal list: body and status chips, a
  * text search, and two sections, on-chain proposals and legacy Snapshot
  * votes. The list page loads every proposal once (the API has no paging) and
  * filters here, so the chips can show counts.
@@ -11,8 +11,6 @@
  * - `status`: `open`, `ended`, `passed` or `failed` (STATUS_GROUPS).
  * - `q`: words to find in the slug, title and summary.
  * - `all=1`: show every legacy vote instead of the first few.
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 import type { Body, Proposal } from '../loaders/governance.ts';
 import { sortProposals, titleOf } from '../governance/proposals.ts';

@@ -1,5 +1,5 @@
 /**
- * Links to block explorers for on-chain evidence (docs/PLAN.md R4): every
+ * Links to block explorers for on-chain evidence: every
  * on-chain record links to its transaction and log on Etherscan and
  * Blockscout.
  *
@@ -7,8 +7,6 @@
  * the transaction's log tab, and the log index is shown in the link text:
  * - Etherscan:  https://etherscan.io/tx/<tx>#eventlog
  * - Blockscout: https://eth.blockscout.com/tx/<tx>?tab=logs
- *
- * Plain erasable TypeScript, so Node's type stripping can load it in tests.
  */
 
 export const ETHERSCAN = 'https://etherscan.io';

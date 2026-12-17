@@ -39,6 +39,8 @@ curl http://localhost:4321/administration/
 
 `astro preview` runs the Build Output locally in `workerd` and needs no Cloudflare account. Deploys are not part of the development workflow.
 
+The search index is built by `npm run build`, so document results on `/search/` show only in `npm run preview`. Under `npm run dev` the page lists proposals and members only.
+
 ### Governance data in local dev
 
 Governance pages read the governance server's API through the live loader. In `npm run dev` it reads `https://governance.superbenefit.org`, or `GOVERNANCE_URL` when it is set (for example `http://127.0.0.1:8787` when the server runs locally). The deployed Worker always uses the `GOVERNANCE` service binding.

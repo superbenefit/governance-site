@@ -37,7 +37,7 @@ const { title, crumbs, kicker, lede, monoTitle, monoLede, class: className, ...r
 	)
 }
 <div class:list={['page-head', className]} {...rest}>
-	{kicker && <p class="caps">{kicker}</p>}
+	{kicker && <p class="caps" data-pagefind-meta="kind">{kicker}</p>}
 	{Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
 	<h1 class:list={['display', { mono: monoTitle }]}>{title}</h1>
 	{lede && <p class:list={['lede', { mono: monoLede, address: monoLede }]}>{lede}</p>}

@@ -26,6 +26,7 @@ import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
 import { docLinks, SHARED_RULES, VOTING_POLICY } from '../site/docs.ts';
 import { API_LINKS } from '../loaders/governance.ts';
+import { HOME_DESCRIPTION } from '../site/og.ts';
 
 export const prerender = false;
 
@@ -63,11 +64,11 @@ const HOME_API = ['/api/v1/proposals', '/api/v1/members', '/api/v1/governance.md
 	.filter((e) => e !== undefined);
 ---
 
-<Base description="SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies." above="green">
+<Base description={HOME_DESCRIPTION} above="green">
 	<main>
 		<section class="hero">
 			<div class="wrap">
-				<h1 class="display">SuperBenefit governance</h1>
+				<h1 class="display">SuperBenefit Governance</h1>
 				<p class="intro-line">This site publishes SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.</p>
 				<ButtonRow class="hero-actions">
 					<Button variant="ink" href="/proposals/">Browse proposals <Icon name="right" /></Button>

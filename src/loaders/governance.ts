@@ -25,7 +25,9 @@
  * server's public origin, and fills the `docs`
  * collection (src/content.config.ts). `snapshotProposalsLoader` reads the 16
  * legacy Snapshot proposals the same way and fills `snapshotProposals` with
- * their Markdown text. A build that cannot read them fails, so it never
+ * their Markdown text. `proposalListLoader` reads the proposal list the same
+ * way and fills `proposalList` with each proposal's title and body, for the
+ * link preview images. A build that cannot read them fails, so it never
  * replaces the live site with an empty one.
  *
  * Types come from the server's OpenAPI document (`npm run api:types`), so the
@@ -490,6 +492,32 @@ export function snapshotProposalsLoader(): Loader {
 				const data = await parseData({ id: slug, data: detail.authors ? { authors: detail.authors } : {} });
 				const rendered = await renderMarkdown(`---\n${JSON.stringify({ source: 'snapshot' })}\n---\n${detail.markdown}`);
 				store.set({ id: slug, data, body: detail.markdown, digest, rendered });
+			}
+			for (const id of store.keys()) if (!slugs.includes(id)) store.delete(id);
+		},
+	};
+}
+
+/**
+ * The content loader of the `proposalList` collection: every proposal's
+ * title, body and source as of the build, by slug (`GCP-1`, `14-L`), read
+ * once from `/api/v1/proposals`. The link preview images
+ * (src/pages/og/[...slug].ts) are drawn from it at build time; the proposal
+ * pages themselves read the live `proposals` collection.
+ */
+export function proposalListLoader(): Loader {
+	return {
+		name: 'governance-proposal-list',
+		async load({ store, parseData, generateDigest }) {
+			const doc = await buildRead<ProposalsDocument>('/api/v1/proposals');
+			const proposals = list(doc.proposals, 'proposals');
+			const slugs = proposals.map((p) => p.slug);
+			for (const p of proposals) {
+				const fields = { name: p.name, body: p.body, source: p.source };
+				const digest = generateDigest(fields);
+				if (store.get(p.slug)?.digest === digest) continue;
+				const data = await parseData({ id: p.slug, data: fields });
+				store.set({ id: p.slug, data, digest });
 			}
 			for (const id of store.keys()) if (!slugs.includes(id)) store.delete(id);
 		},

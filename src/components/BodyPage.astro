@@ -31,6 +31,7 @@ import { findBody, siteBodyByKey, VOTING_TOKEN } from '../site/bodies.ts';
 import { delegateRows, voteRows } from '../site/body-page.ts';
 import { sideCounts } from '../site/counts.ts';
 import { docLinks, isFolderListing, SHARED_RULES } from '../site/docs.ts';
+import { previewImage } from '../site/og.ts';
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
 
@@ -89,7 +90,7 @@ const toc = [
 ];
 ---
 
-<Docs title={site.name} description={description} section={site.section} counts={counts} toc={toc}>
+<Docs title={site.name} description={description} section={site.section} counts={counts} toc={toc} image={previewImage(bodyKey)}>
 	<PageHead crumbs={[{ label: 'Members', href: '/members/' }, { label: site.name }]} kicker={kicker} title={site.name} lede={site.purpose} data-body={bodyKey} />
 	{
 		!body ? (

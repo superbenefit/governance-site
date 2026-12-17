@@ -45,7 +45,10 @@ function pagefindIndex() {
 export default defineConfig({
 	site: 'https://governance.superbenefit.org',
 	// The site has no images to transform, so no Cloudflare Images binding.
-	adapter: cloudflare({ imageService: 'passthrough' }),
+	// Prerendered pages are built in Node, not workerd, because the link
+	// preview images (src/pages/og/[...slug].ts) are drawn by astro-og-canvas,
+	// which reads files with node:fs. On-request pages still run in workerd.
+	adapter: cloudflare({ imageService: 'passthrough', prerenderEnvironment: 'node' }),
 	integrations: [pagefindIndex()],
 	// No sessions: the adapter then provisions no KV namespace.
 	session: false,

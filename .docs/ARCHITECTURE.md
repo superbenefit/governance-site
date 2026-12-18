@@ -63,7 +63,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 
 | Route | File | Shows |
 |---|---|---|
-| `/` | `src/pages/index.astro` | an overview: the title, a line on what the site is and links to the proposals and the agreements and policies; then separate bordered sections (`Panel`), each with its own heading bar: the three governing bodies side by side, each under a rule in its colour; recent proposals; the agreements and policies; and Metagovernance beside the API |
+| `/` | `src/pages/index.astro` | an overview: the three governing bodies and how each decides, recent proposals, the main agreements and the rules for every body, and a pointer to Metagovernance |
 | `/community/`, `/dao/`, `/administration/` | `src/components/BodyPage.astro`, with data loaded and caching set in each page file | everything about one body: what it decides, how a vote works, its proposals, its delegates or signers, and its agreements and policies |
 | `/metagovernance/` | `src/pages/metagovernance/index.astro` | how governance works and changes: the amendment process, each body's on-chain setup and every permission (admins included, at `#admin`), the repository rules, the document and proposal standards, and the API |
 | `/proposals/` | `src/pages/proposals/index.astro` | every proposal as a card, on-chain first, then the legacy Snapshot votes (four shown until asked for all), with a search box and body and status dropdowns |

@@ -10,17 +10,16 @@ import Docs from '../../layouts/Docs.astro';
 import ListRow from '../../components/ListRow.astro';
 import PageHead from '../../components/PageHead.astro';
 import { getCollection } from 'astro:content';
-import { docLinks, isFolderListing, SHARED_RULES } from '../../site/docs.ts';
+import { docLinks, isFolderListing } from '../../site/docs.ts';
 import type { DocLink } from '../../site/docs.ts';
 
 const docs = docLinks(await getCollection('docs')).filter((d) => !isFolderListing(d));
-const shared = new Set<string>(SHARED_RULES);
 const GROUPS: { id: string; title: string; href?: string; text: string; test: (d: DocLink) => boolean }[] = [
 	{ id: 'community', title: 'SuperBenefit Community', href: '/community/', text: 'Agreements and standards for everyone in the SuperBenefit community, and how its token votes work.', test: (d) => d.section === 'Community' },
 	{ id: 'dao', title: 'SuperBenefit DAO', href: '/dao/', text: 'The DAO agreements and the operational policies.', test: (d) => d.section === 'DAO' },
 	{ id: 'administration', title: 'General Circle', href: '/administration/', text: 'The General Circle Policy and the platform administration policies.', test: (d) => d.section === 'Administration' },
-	{ id: 'rules', title: 'Rules for every body', text: 'How proposals are made and how disputes are resolved, for every governing body.', test: (d) => shared.has(d.path) },
-	{ id: 'templates', title: 'Proposal templates', text: 'Starting points for each type of proposal.', test: (d) => d.kind === 'Template' },
+	{ id: 'rules', title: 'Rules for every body', text: 'How proposals are made and how disputes are resolved, for every governing body.', test: (d) => d.section === 'Policies' },
+	{ id: 'templates', title: 'Proposal templates', text: 'Starting points for each type of proposal.', test: (d) => d.section === 'Proposals' },
 	{ id: 'metagovernance', title: 'Metagovernance', href: '/metagovernance/', text: 'How governance changes, and how the governance repository is kept.', test: (d) => d.section === 'Metagovernance' },
 ];
 const groups = GROUPS.map((g) => ({ ...g, docs: docs.filter(g.test) })).filter((g) => g.docs.length > 0);

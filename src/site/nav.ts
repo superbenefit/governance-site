@@ -16,8 +16,8 @@
  *
  * The body sections carry day-to-day governance; what is clearly about how
  * governance is built and changed is in Metagovernance, so it doesn't clutter
- * them. The proposal, voting and dispute policies apply to every body, so
- * they sit in their own sidebar group (DOC_OWNERS).
+ * them. The proposal and dispute policies apply to every body, so they sit
+ * under Policies (DOC_OWNERS).
  */
 
 export interface NavLink {
@@ -68,9 +68,12 @@ export const HEADER_NAV: readonly HeaderLink[] = [
  *   governance repository), the metagovernance index and the contributing
  *   guide.
  *
- * The proposal and dispute policies and the proposal templates apply
- * to every body and fall under Policies, as do the repository's own index
- * pages (agreements/index.md, policies/index.md).
+ * - Proposals: the proposal templates, the starting points for a proposal.
+ * - Policies: the proposal and dispute policies, which apply to every body.
+ *
+ * The repository's own index pages (agreements/index.md, policies/index.md)
+ * belong to none: the agreements and policies page (/policies/) lists
+ * everything they list.
  */
 export const DOC_OWNERS: readonly { prefix: string; section: string }[] = [
 	{ prefix: 'agreements/community/', section: 'Community' },
@@ -84,6 +87,9 @@ export const DOC_OWNERS: readonly { prefix: string; section: string }[] = [
 	{ prefix: 'policies/metagovernance/state/', section: 'Metagovernance' },
 	{ prefix: 'policies/metagovernance/index.md', section: 'Metagovernance' },
 	{ prefix: 'CONTRIBUTING.md', section: 'Metagovernance' },
+	{ prefix: 'proposals/templates/', section: 'Proposals' },
+	{ prefix: 'policies/metagovernance/proposal-policy.md', section: 'Policies' },
+	{ prefix: 'policies/metagovernance/dispute-policy.md', section: 'Policies' },
 ];
 
 /** The header link, or link under one, for a section label (a body's section is a link under Members). */
@@ -103,119 +109,81 @@ export function docSection(path: string): string | undefined {
 /** Counts the sidebar shows beside some entries, when the page has them. */
 export interface SideCounts {
 	proposals?: number;
-	open?: number;
-	legacy?: number;
 	members?: number;
-	community?: number;
-	dao?: number;
-	administration?: number;
 }
 
 export interface SideItem extends NavLink {
-	/** Indented under the entry before it. */
-	sub?: boolean;
 	count?: keyof SideCounts;
-	/** Other paths this entry is the current one for, such as /agreements/ for Policies. */
+	/** Other paths this entry is the current one for, such as /agreements/ for Agreements and policies. */
 	also?: readonly string[];
+	/** The documents nested under this one: a folder's index page holds the documents in its folder. */
+	children?: readonly SideItem[];
 }
 
+/** The colour that marks the current page in a group: its body's colour, or orange. */
+export type SideColor = 'community' | 'dao' | 'administration' | 'meta';
+
 export interface SideGroup {
+	/** The group's name, which is also the section its documents carry (DOC_OWNERS). */
 	label: string;
-	/** The header link this group sits under, if any. */
-	header?: string;
+	/** The header link this group sits under. */
+	header: string;
+	color?: SideColor;
 	items: readonly SideItem[];
 }
 
+/**
+ * The sidebar has one rule: one group per section of the site, in the menu's
+ * order, each listing the section's own pages and then the governance
+ * documents that belong to it (DOC_OWNERS), nested only where the governance
+ * repository nests them. Every page is listed once. A group opens with its
+ * section's own page, called Overview (All proposals for the proposal list);
+ * documents go by their titles.
+ *
+ * This holds the groups and the pages that aren't documents; `sidebar()` in
+ * src/site/sidebar.ts adds the documents from the `docs` collection.
+ */
 export const SIDEBAR: readonly SideGroup[] = [
 	{
 		label: 'Members',
 		header: '/members/',
 		items: [
-			{ label: 'Membership bodies', href: '/members/' },
-			{ label: 'Member directory', href: '/members/directory/', count: 'members' },
+			{ label: 'Overview', href: '/members/' },
+			{ label: 'Directory', href: '/members/directory/', count: 'members' },
 		],
 	},
-	{
-		label: 'Community',
-		header: '/members/',
-		items: [
-			{ label: 'SuperBenefit Community', href: '/community/' },
-			{ label: 'Proposals', href: '/proposals/?body=community', count: 'community', sub: true },
-			{ label: 'Community agreements', href: '/agreements/community/', sub: true },
-			{ label: 'Code of conduct', href: '/code-of-conduct/', sub: true },
-			{ label: 'Voting policy', href: '/policies/metagovernance/voting-policy/', sub: true },
-		],
-	},
-	{
-		label: 'DAO',
-		header: '/members/',
-		items: [
-			{ label: 'SuperBenefit DAO', href: '/dao/' },
-			{ label: 'Proposals', href: '/proposals/?body=dao', count: 'dao', sub: true },
-			{ label: 'DAO agreements', href: '/agreements/dao/', sub: true },
-			{ label: 'Operational policies', href: '/policies/operations/', sub: true },
-		],
-	},
-	{
-		label: 'Administration',
-		header: '/members/',
-		items: [
-			{ label: 'General Circle', href: '/administration/' },
-			{ label: 'Proposals', href: '/proposals/?body=administration', count: 'administration', sub: true },
-			{ label: 'General Circle policy', href: '/policies/metagovernance/general-circle-policy/', sub: true },
-			{ label: 'Platform policies', href: '/policies/platforms/', sub: true },
-		],
-	},
-	{
-		label: 'Rules for every body',
-		header: '/policies/',
-		items: [
-			{ label: 'Proposal policy', href: '/policies/metagovernance/proposal-policy/' },
-			{ label: 'Proposal templates', href: '/policies/#templates', sub: true, also: ['/proposals/templates/'] },
-			{ label: 'Dispute policy', href: '/policies/metagovernance/dispute-policy/' },
-		],
-	},
-	{
-		label: 'Records',
-		items: [
-			{ label: 'All proposals', href: '/proposals/', count: 'proposals' },
-			{ label: 'Open now', href: '/proposals/?status=open', count: 'open', sub: true },
-			{ label: 'Legacy votes', href: '/proposals/?body=legacy', count: 'legacy', sub: true },
-			{ label: 'All agreements and policies', href: '/policies/', also: ['/agreements/'] },
-		],
-	},
-	{
-		label: 'Metagovernance',
-		header: '/metagovernance/',
-		items: [
-			{ label: 'How governance changes', href: '/metagovernance/' },
-			{ label: 'Amendment policy', href: '/policies/metagovernance/amendment-policy/', sub: true },
-			{ label: 'Record-keeping policies', href: '/policies/metagovernance/state/', sub: true },
-			{ label: 'Metagovernance policies', href: '/policies/metagovernance/', sub: true },
-			{ label: 'How to contribute', href: '/contributing/', sub: true },
-		],
-	},
+	{ label: 'Community', header: '/members/', color: 'community', items: [{ label: 'Overview', href: '/community/' }] },
+	{ label: 'DAO', header: '/members/', color: 'dao', items: [{ label: 'Overview', href: '/dao/' }] },
+	{ label: 'Administration', header: '/members/', color: 'administration', items: [{ label: 'Overview', href: '/administration/' }] },
+	{ label: 'Proposals', header: '/proposals/', items: [{ label: 'All proposals', href: '/proposals/', count: 'proposals' }] },
+	{ label: 'Policies', header: '/policies/', items: [{ label: 'Overview', href: '/policies/', also: ['/agreements/'] }] },
+	{ label: 'Metagovernance', header: '/metagovernance/', color: 'meta', items: [{ label: 'Overview', href: '/metagovernance/' }] },
 ];
+
+/** Every entry in the groups, nested ones included, parents before their children. */
+export function sideItems(groups: readonly SideGroup[]): SideItem[] {
+	const walk = (items: readonly SideItem[]): SideItem[] => items.flatMap((item) => [item, ...walk(item.children ?? [])]);
+	return groups.flatMap((g) => walk(g.items));
+}
+
+/** Whether `item` is `target` or holds it somewhere below. */
+export function holds(item: SideItem, target: SideItem | undefined): boolean {
+	return !!target && (item === target || (item.children ?? []).some((child) => holds(child, target)));
+}
 
 const withSlash = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 
 /**
- * The sidebar entry for a page: the one whose link is the page itself (path
- * and query), else the one whose path (or `also` path) is the longest start
- * of the page's path. `/policies/operations/resource-allocation/` falls under
- * Operational policies.
+ * The sidebar entry for a page: the one whose path (or `also` path) is the
+ * longest start of the page's path. A document's page is its own entry; a
+ * proposal falls under Proposals, a member under Member directory.
  */
-export function currentItem(url: URL): SideItem | undefined {
+export function currentItem(url: URL, groups: readonly SideGroup[] = SIDEBAR): SideItem | undefined {
 	const path = withSlash(url.pathname);
-	const here = path + url.search;
-	const items = SIDEBAR.flatMap((g) => g.items);
-	const exact = items.find((item) => item.href === here);
-	if (exact) return exact;
 	let best: SideItem | undefined;
 	let bestLength = 0;
-	for (const item of items) {
-		if (item.href.includes('?')) continue;
-		for (const prefix of [...(item.href.includes('#') ? [] : [item.href]), ...(item.also ?? [])]) {
+	for (const item of sideItems(groups)) {
+		for (const prefix of [item.href, ...(item.also ?? [])]) {
 			if (path.startsWith(prefix) && prefix.length > bestLength) {
 				best = item;
 				bestLength = prefix.length;
@@ -226,26 +194,20 @@ export function currentItem(url: URL): SideItem | undefined {
 }
 
 /** The sidebar group a page belongs to, for the phone section menu. */
-export function currentGroup(item: SideItem | undefined, fallback: string): SideGroup {
+export function currentGroup(item: SideItem | undefined, fallback: string, groups: readonly SideGroup[] = SIDEBAR): SideGroup {
 	const header = HEADER_NAV.find((l) => l.label === fallback || l.children?.some((c) => c.section === fallback));
 	return (
-		SIDEBAR.find((g) => item && g.items.includes(item)) ??
-		SIDEBAR.find((g) => g.label === fallback) ??
-		SIDEBAR.find((g) => header && g.header === header.href) ??
-		SIDEBAR.find((g) => g.label === 'Records') ??
-		SIDEBAR[0]
+		groups.find((g) => g.items.some((i) => holds(i, item))) ??
+		groups.find((g) => g.label === fallback) ??
+		groups.find((g) => header && g.header === header.href) ??
+		groups[0]
 	);
 }
 
-/** The sidebar entry with this exact link, for a page that knows where it belongs (a proposal's body). */
-export function itemByHref(href: string): SideItem | undefined {
-	return SIDEBAR.flatMap((g) => g.items).find((item) => item.href === href);
-}
-
 /**
- * The header link for a page. A body's page, and the agreements and policies
- * that belong to it, fall under that body; other agreements and policies
- * under Policies; and any other page under the link whose path starts it.
+ * The header link for a page: the one for its section when the page names
+ * one (a body's page and its documents fall under Members), else the one its
+ * sidebar group sits under, else the one whose path starts it.
  */
 export function currentHeader(url: URL, section?: string): HeaderLink | undefined {
 	if (section) {
@@ -253,10 +215,8 @@ export function currentHeader(url: URL, section?: string): HeaderLink | undefine
 		if (link) return link;
 	}
 	const item = currentItem(url);
-	const group = SIDEBAR.find((g) => item && g.items.includes(item));
-	if (group?.header && !url.search) return HEADER_NAV.find((l) => l.href === group.header);
+	const group = SIDEBAR.find((g) => g.items.some((i) => holds(i, item)));
+	if (group) return HEADER_NAV.find((l) => l.href === group.header);
 	const path = withSlash(url.pathname);
-	if (path.startsWith('/agreements/')) return HEADER_NAV.find((l) => l.href === '/policies/');
-	if (path.startsWith('/proposals/templates/')) return HEADER_NAV.find((l) => l.href === '/policies/');
 	return HEADER_NAV.find((link) => path.startsWith(link.href));
 }

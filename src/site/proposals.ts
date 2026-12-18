@@ -1,10 +1,10 @@
 /**
- * The proposal list: body and status chips, a
+ * The proposal list: body and status dropdowns, a
  * text search, and two sections, on-chain proposals and legacy Snapshot
  * votes. The list page loads every proposal once (the API has no paging) and
- * filters here, so the chips can show counts.
+ * filters here, so the body options can show counts.
  *
- * Query parameters, all optional, as plain links and a GET form:
+ * Query parameters, all optional, from a GET form or a plain link:
  * - `body`: a site body key (`sbp`, `cell`, `gcp`, `admin`) or `legacy`.
  *   The old site's `off-chain` still means `legacy`, and the server's own
  *   keys still find their body.
@@ -75,41 +75,28 @@ export function matchesText(proposal: Pick<Proposal, 'slug' | 'name' | 'summary'
 /** Newest first, by the date each card shows. */
 export const newestFirst = sortProposals;
 
-export interface Chip {
+/** One option in a filter dropdown. `value` is the query parameter's value; '' means no filter. */
+export interface FilterOption {
+	value: string;
 	label: string;
-	href: string;
-	pressed: boolean;
 	count?: number;
 }
 
-function href(query: ListQuery, change: Partial<ListQuery>): string {
-	const next = { ...query, ...change, all: false };
-	const params = new URLSearchParams();
-	if (next.q) params.set('q', next.q);
-	if (next.body) params.set('body', next.body);
-	if (next.status) params.set('status', next.status);
-	const s = params.toString();
-	return s ? `/proposals/?${s}` : '/proposals/';
-}
-
-/** The body chips, with how many proposals each would show given the other filters. */
-export function bodyChips(proposals: readonly Proposal[], bodies: readonly Body[], query: ListQuery, now: number): Chip[] {
+/** The body options, with how many proposals each would show given the other filters. */
+export function bodyOptions(proposals: readonly Proposal[], bodies: readonly Body[], query: ListQuery, now: number): FilterOption[] {
 	const pool = proposals.filter((p) => matchesText(p, query.q) && (!query.status || statusOf(p, now).group === query.status));
 	const count = (key: string) => pool.filter((p) => bodyKeyOf(p, bodies) === key).length;
 	return [
-		{ label: 'All', href: href(query, { body: '' }), pressed: query.body === '', count: pool.length },
-		...SITE_BODIES.filter((b) => b.featured).map((b) => ({ label: b.name, href: href(query, { body: b.key }), pressed: query.body === b.key, count: count(b.key) })),
-		{ label: 'Legacy', href: href(query, { body: LEGACY }), pressed: query.body === LEGACY, count: count(LEGACY) },
-		...SITE_BODIES.filter((b) => !b.featured).map((b) => ({ label: b.name, href: href(query, { body: b.key }), pressed: query.body === b.key, count: count(b.key) })),
+		{ value: '', label: 'All bodies', count: pool.length },
+		...SITE_BODIES.filter((b) => b.featured).map((b) => ({ value: b.key, label: b.name, count: count(b.key) })),
+		{ value: LEGACY, label: 'Legacy', count: count(LEGACY) },
+		...SITE_BODIES.filter((b) => !b.featured).map((b) => ({ value: b.key, label: b.name, count: count(b.key) })),
 	];
 }
 
-/** The status chips. */
-export function statusChips(query: ListQuery): Chip[] {
-	return [
-		{ label: 'Any status', href: href(query, { status: '' }), pressed: query.status === '' },
-		...STATUS_GROUPS.map((g) => ({ label: g.label, href: href(query, { status: g.key }), pressed: query.status === g.key })),
-	];
+/** The status options. */
+export function statusOptions(): FilterOption[] {
+	return [{ value: '', label: 'Any status' }, ...STATUS_GROUPS.map((g) => ({ value: g.key, label: g.label }))];
 }
 
 /** The proposals the query selects, newest first, split into on-chain and legacy. */
@@ -130,8 +117,12 @@ export function selectProposals(proposals: readonly Proposal[], bodies: readonly
 
 /** `/proposals/?…&all=1`: the same filters, every legacy vote shown. */
 export function showAllHref(query: ListQuery): string {
-	const base = href(query, {});
-	return `${base}${base.includes('?') ? '&' : '?'}all=1#legacy`;
+	const params = new URLSearchParams();
+	if (query.q) params.set('q', query.q);
+	if (query.body) params.set('body', query.body);
+	if (query.status) params.set('status', query.status);
+	params.set('all', '1');
+	return `/proposals/?${params}#legacy`;
 }
 
 /** The years of a set of proposals, `2022 to 2023` or `2023`. */

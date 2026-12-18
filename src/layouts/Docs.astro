@@ -8,7 +8,10 @@ import Base from './Base.astro';
 import Side from '../components/Side.astro';
 import Toc, { type TocEntry } from '../components/Toc.astro';
 import Mbar from '../components/Mbar.astro';
-import { currentGroup, currentItem, itemByHref, type SideCounts } from '../site/nav.ts';
+import { getCollection } from 'astro:content';
+import { docLinks } from '../site/docs.ts';
+import { currentGroup, currentItem, type SideCounts } from '../site/nav.ts';
+import { sidebar } from '../site/sidebar.ts';
 
 interface Props {
 	title: string;
@@ -19,16 +22,15 @@ interface Props {
 	toc?: readonly TocEntry[];
 	filters?: string;
 	noindex?: boolean;
-	/** The sidebar link to mark as current, when the URL alone can't tell (a proposal's body). */
-	sideHref?: string;
 	/** Index the page's content for search. Only prerendered pages can be indexed. */
 	searchable?: boolean;
 	/** The page's link preview image (src/site/og.ts). */
 	image?: string;
 }
-const { title, description, section, counts, toc = [], filters, noindex, sideHref, searchable, image } = Astro.props;
-const current = (sideHref && itemByHref(sideHref)) || currentItem(Astro.url);
-const group = currentGroup(current, section);
+const { title, description, section, counts, toc = [], filters, noindex, searchable, image } = Astro.props;
+const groups = sidebar(docLinks(await getCollection('docs')));
+const current = currentItem(Astro.url, groups);
+const group = currentGroup(current, section, groups);
 // The phone dropdown is named for the group it lists; search isn't a
 // section and takes its plain name.
 const barLabel = section === 'Search' ? 'Search' : group.label;
@@ -38,7 +40,7 @@ const barLabel = section === 'Search' ? 'Search' : group.label;
 	<div class="wrap">
 		<Mbar group={group} label={barLabel} current={current} counts={counts} toc={toc} filters={filters} />
 		<div class:list={['docs', { 'with-toc': toc.length > 0 }]}>
-			<Side current={current} counts={counts} />
+			<Side groups={groups} open={group} current={current} counts={counts} />
 			<main data-pagefind-body={searchable ? '' : undefined}>
 				<slot />
 			</main>

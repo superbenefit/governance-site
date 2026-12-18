@@ -1,20 +1,14 @@
 /**
- * The sidebar with its documents: the groups and pages in SIDEBAR
- * (src/site/nav.ts), with the agreements and policies from the `docs`
- * collection nested under the entries that name them. A folder's index page
+ * The sidebar with its documents: each group in SIDEBAR (src/site/nav.ts)
+ * lists its section's own pages, then the documents from the `docs`
+ * collection that belong to its section (DOC_OWNERS). A folder's index page
  * holds the documents in its folder, so Operational Policies holds the
  * operational policies and Platform Administration Policies holds Hats
  * Protocol Governance, which holds the Role Advice Policy. Labels are the
  * documents' own titles.
  */
 import { isIndex, type DocLink } from './docs.ts';
-import { SIDEBAR, type DocSource, type SideGroup, type SideItem } from './nav.ts';
-
-function picks(source: DocSource, doc: DocLink): boolean {
-	if ('section' in source) return doc.section === source.section;
-	if ('paths' in source) return source.paths.includes(doc.path);
-	return doc.path.startsWith(source.folder);
-}
+import { SIDEBAR, type SideGroup, type SideItem } from './nav.ts';
 
 /** The folder a document's page sits in, as a child: for an index page, its folder's parent. */
 function placedIn(path: string): string {
@@ -41,15 +35,10 @@ function docTree(docs: readonly DocLink[]): SideItem[] {
 	return build(undefined);
 }
 
-function fill(item: SideItem, docs: readonly DocLink[]): SideItem {
-	const children = [...(item.children ?? []).map((child) => fill(child, docs)), ...(item.docs ? docTree(docs.filter((d) => picks(item.docs!, d))) : [])];
-	return { ...item, ...(children.length > 0 && { children }) };
-}
-
-/** SIDEBAR with each entry's documents nested under it. */
+/** SIDEBAR with each group's documents after its pages. */
 export function sidebar(docs: readonly DocLink[]): SideGroup[] {
 	return SIDEBAR.map((group) => ({
 		...group,
-		items: [...(group.docs ? docTree(docs.filter((d) => picks(group.docs!, d))) : []), ...group.items.map((item) => fill(item, docs))],
+		items: [...group.items, ...docTree(docs.filter((d) => d.section === group.label))],
 	}));
 }

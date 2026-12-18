@@ -61,7 +61,7 @@ if (notFound) Astro.response.status = 404;
 const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList, now, bodies.entries?.map((e) => e.data));
+const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList);
 const body = proposal?.body ? bodyList.find((b) => b.id.toLowerCase() === proposal.body?.toLowerCase()) : undefined;
 const site = proposal?.body ? siteBodyOf(proposal.body, bodyList) : undefined;
 const memberSet = memberAddressSet(memberList?.map((m) => m.address));
@@ -121,7 +121,7 @@ const toc = legacy
 			<DataUnavailable />
 		</Docs>
 	) : (
-		<Docs title={`${proposal.slug}: ${title}`} description={proposal.summary ?? `Proposal ${proposal.slug} in SuperBenefit's governance records.`} section="Proposals" counts={counts} toc={toc} sideHref={legacy ? '/proposals/?body=legacy' : site?.featured ? `/proposals/?body=${site.key}` : undefined} image={image}>
+		<Docs title={`${proposal.slug}: ${title}`} description={proposal.summary ?? `Proposal ${proposal.slug} in SuperBenefit's governance records.`} section="Proposals" counts={counts} toc={toc} image={image}>
 			<PageHead
 				data-slug={proposal.slug}
 				data-source={proposal.source}

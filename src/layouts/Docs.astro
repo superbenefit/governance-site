@@ -10,7 +10,7 @@ import Toc, { type TocEntry } from '../components/Toc.astro';
 import Mbar from '../components/Mbar.astro';
 import { getCollection } from 'astro:content';
 import { docLinks } from '../site/docs.ts';
-import { currentGroup, currentItem, itemByHref, type SideCounts } from '../site/nav.ts';
+import { currentGroup, currentItem, type SideCounts } from '../site/nav.ts';
 import { sidebar } from '../site/sidebar.ts';
 
 interface Props {
@@ -22,16 +22,14 @@ interface Props {
 	toc?: readonly TocEntry[];
 	filters?: string;
 	noindex?: boolean;
-	/** The sidebar link to mark as current, when the URL alone can't tell (a proposal's body). */
-	sideHref?: string;
 	/** Index the page's content for search. Only prerendered pages can be indexed. */
 	searchable?: boolean;
 	/** The page's link preview image (src/site/og.ts). */
 	image?: string;
 }
-const { title, description, section, counts, toc = [], filters, noindex, sideHref, searchable, image } = Astro.props;
+const { title, description, section, counts, toc = [], filters, noindex, searchable, image } = Astro.props;
 const groups = sidebar(docLinks(await getCollection('docs')));
-const current = (sideHref && itemByHref(sideHref, groups)) || currentItem(Astro.url, groups);
+const current = currentItem(Astro.url, groups);
 const group = currentGroup(current, section, groups);
 // The phone dropdown is named for the group it lists; search isn't a
 // section and takes its plain name.

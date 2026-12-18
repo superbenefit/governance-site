@@ -124,7 +124,7 @@ See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and
 
 ### Navigation
 
-The header links and the sidebar's groups are set in `src/site/nav.ts`. The sidebar groups are Members, Community, DAO, Administration, Rules for every body, Records and Metagovernance; `src/site/sidebar.ts` nests each group's agreements and policies under it from the governance documents, so a new document appears in its section's group without a code change. Which section owns a document is set by `DOC_OWNERS` in `src/site/nav.ts`.
+The header links and the sidebar's groups are set in `src/site/nav.ts`. The sidebar groups are Members, Community, DAO, Administration, Proposals, Policies and Metagovernance; `src/site/sidebar.ts` adds each group's governance documents after its own pages, so a new document appears in its section's group without a code change. Which section owns a document is set by `DOC_OWNERS` in `src/site/nav.ts`.
 
 ## Troubleshooting
 

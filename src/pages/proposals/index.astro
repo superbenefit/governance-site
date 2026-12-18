@@ -1,16 +1,16 @@
 ---
 /**
  * /proposals: every proposal. Rendered on
- * request. Body and status chips are plain links and the search box is a GET
- * form, so filtering works without JavaScript (src/site/proposals.ts).
+ * request. The search box and the body and status dropdowns are one GET form
+ * with a submit button, so filtering works without JavaScript
+ * (src/site/proposals.ts).
  */
 import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/Button.astro';
 import ButtonRow from '../../components/ButtonRow.astro';
-import Chip from '../../components/Chip.astro';
-import ChipGroup from '../../components/ChipGroup.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import Filters from '../../components/Filters.astro';
+import FilterSelect from '../../components/FilterSelect.astro';
 import PageHead from '../../components/PageHead.astro';
 import ProposalList from '../../components/ProposalList.astro';
 import SearchField from '../../components/SearchField.astro';
@@ -19,14 +19,14 @@ import { cachePage } from '../../cache.ts';
 import { sideCounts } from '../../site/counts.ts';
 import {
 	LEGACY_PREVIEW,
-	bodyChips,
+	bodyOptions,
 	bodyKeyOf,
 	firstMonth,
 	isFiltered,
 	parseListQuery,
 	selectProposals,
 	showAllHref,
-	statusChips,
+	statusOptions,
 	yearSpan,
 } from '../../site/proposals.ts';
 
@@ -46,7 +46,7 @@ cachePage(Astro.cache, [proposals, bodies, members]);
 const now = Math.floor(Date.now() / 1000);
 const all = proposals.entries?.map((e) => e.data);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
-const counts = sideCounts(all, members.entries?.map((e) => e.data), now, bodyList);
+const counts = sideCounts(all, members.entries?.map((e) => e.data));
 const filtered = isFiltered(query);
 const picked = all ? selectProposals(all, bodyList, query, now) : undefined;
 const legacyShown = picked && !filtered && !query.all ? picked.legacy.slice(0, LEGACY_PREVIEW) : picked?.legacy;
@@ -70,24 +70,13 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 			<DataUnavailable />
 		) : (
 			<>
-				<Filters id="filters" action="/proposals/" aria-label="Filter proposals">
+				<Filters id="filters" class="labelled" action="/proposals/" aria-label="Filter proposals">
 					<SearchField id="q" name="q" value={query.q} placeholder="Search titles and summaries" aria-label="Search proposals" />
-					{query.body && <input type="hidden" name="body" value={query.body} />}
-					{query.status && <input type="hidden" name="status" value={query.status} />}
-					<ChipGroup label="Body" showLabel>
-						{bodyChips(all, bodyList, query, now).map((chip) => (
-							<Chip href={chip.href} current={chip.pressed} count={chip.count}>
-								{chip.label}
-							</Chip>
-						))}
-					</ChipGroup>
-					<ChipGroup label="Status" showLabel>
-						{statusChips(query).map((chip) => (
-							<Chip href={chip.href} current={chip.pressed}>
-								{chip.label}
-							</Chip>
-						))}
-					</ChipGroup>
+					<FilterSelect id="body" name="body" label="Body" options={bodyOptions(all, bodyList, query, now)} value={query.body} />
+					<FilterSelect id="status" name="status" label="Status" options={statusOptions()} value={query.status} />
+					<Button type="submit" variant="ink">
+						Apply filters
+					</Button>
 				</Filters>
 				{total === 0 && (
 					<p>
@@ -133,6 +122,14 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 </Docs>
 
 <style>
+	/* The search box takes its own line; the dropdowns, which have labels
+	   above them, share the next one and line up with the button along the bottom. */
+	.labelled {
+		align-items: end;
+	}
+	.labelled > :global(.search) {
+		flex-basis: 100%;
+	}
 	.first {
 		margin-top: var(--space-md);
 	}

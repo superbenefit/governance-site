@@ -25,7 +25,7 @@ const [proposals, members] = await Promise.all([getLiveCollection('proposals'), 
 cachePage(Astro.cache, [proposals, members]);
 const proposalList = proposals.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposalList, memberList, Math.floor(Date.now() / 1000));
+const counts = sideCounts(proposalList, memberList);
 
 type Hit = { title: string; href: string; kind: string; text?: string };
 let hits: Hit[] = [];

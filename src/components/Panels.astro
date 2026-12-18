@@ -1,11 +1,12 @@
 ---
 /**
- * A stack of panels for one body, each headed in the body's colour:
- * green for the Community, orange for the DAO, gold for the General
- * Circle.
+ * A stack of panels. On a body's page each panel is headed in the body's
+ * colour: green for the Community, orange for the DAO, gold for the General
+ * Circle. Without a body (the home page) the headings sit on the page's
+ * cream.
  */
 interface Props {
-	body: 'community' | 'dao' | 'administration';
+	body?: 'community' | 'dao' | 'administration';
 }
 const { body } = Astro.props;
 ---
@@ -17,8 +18,11 @@ const { body } = Astro.props;
 		display: grid;
 		gap: var(--space-lg);
 		margin-top: var(--space-lg);
-		--panel-color: var(--color-green-sage);
+		--panel-color: var(--color-cream);
 		--panel-ink: var(--color-charcoal);
+	}
+	.community {
+		--panel-color: var(--color-green-sage);
 	}
 	.dao {
 		--panel-color: var(--color-orange);

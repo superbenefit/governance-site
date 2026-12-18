@@ -1,29 +1,27 @@
 ---
 /**
- * /: the home page, a one-page overview of the record on a plain page:
- * the site's title and purpose beside a few live figures, the three governing
- * bodies side by side (each in its body's colour, linking to its page), the
- * recent proposals beside the main agreements and the rules every body
- * follows, and short pointers to Metagovernance and the Governance API.
- * Rendered on request, so the figures and the recent proposals are live.
+ * /: the home page. The site's title, purpose and main links, then one
+ * bordered panel per section: the governing bodies, the recent proposals, the
+ * main agreements and policies, and Metagovernance beside the Governance API.
+ * Rendered on request, so the recent proposals are live.
  */
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import ButtonRow from '../components/ButtonRow.astro';
 import DataUnavailable from '../components/DataUnavailable.astro';
 import Icon from '../components/Icon.astro';
-import Ledger from '../components/Ledger.astro';
 import PageHead from '../components/PageHead.astro';
 import MoreLink from '../components/MoreLink.astro';
+import Panel from '../components/Panel.astro';
+import Panels from '../components/Panels.astro';
 import ProposalList from '../components/ProposalList.astro';
 import { getCollection, getLiveCollection } from 'astro:content';
 import { cachePage } from '../cache.ts';
 import { membershipsIn } from '../governance/describe.ts';
 import { decidesLine, orderBodies, siteBody, siteBodyPath, SITE_BODIES } from '../site/bodies.ts';
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
-import { sideCounts } from '../site/counts.ts';
+import { statusOf } from '../site/status.ts';
 import { docLinks, VOTING_POLICY } from '../site/docs.ts';
-import { SHARED_RULES } from '../site/nav.ts';
 import { API_REFERENCE } from '../loaders/governance.ts';
 import { HOME_DESCRIPTION } from '../site/og.ts';
 
@@ -49,95 +47,57 @@ const recent =
 				.filter((p) => !notFeatured.has(bodyKeyOf(p, bodyList)))
 				.slice(0, 3)
 		: undefined;
-const counts = sideCounts(proposalList, memberList, now, bodyList);
-const openCount = counts.open ?? 0;
+const openCount = proposalList?.filter((p) => statusOf(p, now).group === 'open').length ?? 0;
 
 const docs = docLinks(await getCollection('docs'));
 const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
 // The documents every member is bound by, and the rules every body follows.
 const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
-const COMMUNITY_POLICIES = pick([VOTING_POLICY]);
-const RULES = pick(SHARED_RULES);
+const POLICIES = [...pick([VOTING_POLICY]), ...docs.filter((d) => d.section === 'Policies')];
 ---
 
 <Base description={HOME_DESCRIPTION}>
 	<main class="wrap">
-		<div class="overview">
-			<div>
-				<PageHead
-					title="SuperBenefit Governance"
-					lede="This site publishes SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies."
-					rule={false}
-				/>
-				<ButtonRow>
-					<Button variant="ink" href="/proposals/">Browse proposals <Icon name="right" /></Button>
-					<Button href="/policies/">Agreements and policies</Button>
-				</ButtonRow>
-			</div>
-			{
-				counts.proposals !== undefined && (
-					<Ledger class="figures" aria-label="The record today">
-						<div>
-							<dt class="caps">Open for voting</dt>
-							<dd><a href="/proposals/?status=open">{counts.open}</a></dd>
-						</div>
-						<div>
-							<dt class="caps">Proposals</dt>
-							<dd><a href="/proposals/">{counts.proposals}</a></dd>
-						</div>
-						{counts.members !== undefined && (
-							<div>
-								<dt class="caps">Members</dt>
-								<dd><a href="/members/directory/">{counts.members}</a></dd>
-							</div>
-						)}
-					</Ledger>
-				)
-			}
-		</div>
+		<PageHead
+			title="SuperBenefit Governance"
+			lede="This site publishes SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies."
+			rule={false}
+		/>
+		<ButtonRow>
+			<Button variant="ink" href="/proposals/">Browse proposals <Icon name="right" /></Button>
+			<Button href="/policies/">Agreements and policies</Button>
+		</ButtonRow>
 
-		<section aria-labelledby="bodies">
-			<div class="top">
-				<h2 id="bodies" class="h3">Governing bodies</h2>
-				<MoreLink href="/members/">Membership Bodies <Icon name="right" /></MoreLink>
-			</div>
-			<p class="intro">
-				SuperBenefit has three governing bodies. Each one's page shows what it decides, how it votes, its proposals, its people and its rules.
-			</p>
-			{
-				!featured || !memberList ? (
-					<DataUnavailable />
-				) : (
-					<ul class="bodies">
-						{featured.map((body) => {
-							const site = siteBody(body);
-							const count = counts[site.key as 'community' | 'dao' | 'administration'];
-							return (
-								<li class={site.key}>
-									<h3 class="name">
-										<a class="doclink" href={siteBodyPath(body)}>{site.name}</a>
-									</h3>
-									<p>{site.purpose ?? body.description}</p>
-									<p class="muted">{decidesLine(body, membershipsIn(body, memberList).length)}</p>
-									{count !== undefined && (
-										<MoreLink href={`/proposals/?body=${site.key}`}>
-											{`${count} ${count === 1 ? 'proposal' : 'proposals'}`} <Icon name="right" />
-										</MoreLink>
-									)}
-								</li>
-							);
-						})}
-					</ul>
-				)
-			}
-		</section>
+		<Panels>
+			<Panel id="bodies" title="Governing bodies">
+				<MoreLink slot="action" href="/members/">Membership Bodies <Icon name="right" /></MoreLink>
+				<p class="intro">
+					SuperBenefit has three governing bodies. Each one's page shows what it decides, how it votes, its proposals, its people and its rules.
+				</p>
+				{
+					!featured || !memberList ? (
+						<DataUnavailable />
+					) : (
+						<ul class="bodies">
+							{featured.map((body) => {
+								const site = siteBody(body);
+								return (
+									<li class={site.key}>
+										<h3 class="name">
+											<a class="doclink" href={siteBodyPath(body)}>{site.name}</a>
+										</h3>
+										<p>{site.purpose ?? body.description}</p>
+										<p class="muted">{decidesLine(body, membershipsIn(body, memberList).length)}</p>
+									</li>
+								);
+							})}
+						</ul>
+					)
+				}
+			</Panel>
 
-		<div class="pair">
-			<section aria-labelledby="recent">
-				<div class="top">
-					<h2 id="recent" class="h3">Recent proposals</h2>
-					{proposalList && <MoreLink href="/proposals/">All {proposalList.length} proposals <Icon name="right" /></MoreLink>}
-				</div>
+			<Panel id="recent" title="Recent proposals">
+				{proposalList && <MoreLink slot="action" href="/proposals/">All {proposalList.length} proposals <Icon name="right" /></MoreLink>}
 				{
 					!recent || !bodyList ? (
 						<DataUnavailable />
@@ -152,105 +112,88 @@ const RULES = pick(SHARED_RULES);
 						</>
 					)
 				}
-			</section>
+			</Panel>
 
-			<section aria-labelledby="documents">
-				<div class="top">
-					<h2 id="documents" class="h3">Agreements and policies</h2>
-					<MoreLink href="/policies/">Browse all <Icon name="right" /></MoreLink>
-				</div>
+			<Panel id="documents" title="Agreements and policies">
+				<MoreLink slot="action" href="/policies/">Browse all <Icon name="right" /></MoreLink>
 				<p class="intro">
 					Agreements set out how members work together. Policies set out how decisions are made and how work gets done.
 				</p>
-				<h3 class="caps">Agreements</h3>
-				<ul class="docs">
-					{AGREEMENTS.map((d) => (
-						<li>
-							<a class="doclink" href={d.href}>{d.title}</a>
-							<p>{d.description}</p>
-						</li>
-					))}
-				</ul>
-				<h3 class="caps">Policies</h3>
-				<ul class="docs">
-					{[...COMMUNITY_POLICIES, ...RULES].map((d) => (
-						<li>
-							<a class="doclink" href={d.href}>{d.title}</a>
-							<p>{d.description}</p>
-						</li>
-					))}
-				</ul>
-			</section>
-		</div>
+				<div class="columns">
+					<div>
+						<h3 class="caps">Agreements</h3>
+						<ul class="docs">
+							{AGREEMENTS.map((d) => (
+								<li>
+									<a class="doclink" href={d.href}>{d.title}</a>
+									<p>{d.description}</p>
+								</li>
+							))}
+						</ul>
+					</div>
+					<div>
+						<h3 class="caps">Policies</h3>
+						<ul class="docs">
+							{POLICIES.map((d) => (
+								<li>
+									<a class="doclink" href={d.href}>{d.title}</a>
+									<p>{d.description}</p>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</Panel>
 
-		<div class="pair closing">
-			<section aria-labelledby="metagovernance">
-				<h2 id="metagovernance" class="h3">Metagovernance</h2>
-				<p class="intro">
-					How governance itself works and changes: amending agreements and policies, how the bodies are set up on-chain, keeping the governance repository, standards for documents and proposals, and the public Governance API.
-				</p>
-				<MoreLink href="/metagovernance/">How governance changes <Icon name="right" /></MoreLink>
-			</section>
-			<section aria-labelledby="api">
-				<h2 id="api" class="h3">API</h2>
-				<p class="intro">
-					This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data.
-				</p>
-				<MoreLink href={API_REFERENCE}>API reference <Icon name="right" /></MoreLink>
-			</section>
-		</div>
+			<div class="columns">
+				<Panel id="metagovernance" title="Metagovernance">
+					<MoreLink slot="action" href="/metagovernance/">How governance changes <Icon name="right" /></MoreLink>
+					<p>
+						How governance itself works and changes: amending agreements and policies, how the bodies are set up on-chain, keeping the governance repository, standards for documents and proposals, and the public Governance API.
+					</p>
+				</Panel>
+				<Panel id="api" title="API">
+					<MoreLink slot="action" href={API_REFERENCE}>API reference <Icon name="right" /></MoreLink>
+					<p>
+						This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data.
+					</p>
+				</Panel>
+			</div>
+		</Panels>
 	</main>
 </Base>
 
 <style>
 	main {
-		padding-block: var(--space-xl) var(--space-xl);
+		padding-block: var(--space-xl);
 	}
-
-	/* The title and purpose, with the live figures beside them on wide screens. */
-	.overview {
-		display: grid;
-		gap: var(--space-lg) var(--space-xl);
-	}
-	@media (min-width: 1024px) {
-		.overview {
-			grid-template-columns: minmax(0, 1fr) 22rem;
-			align-items: end;
-		}
-	}
-	.overview :global(.page-head) {
-		margin-bottom: var(--space-lg);
-	}
-	.figures {
-		margin-block: 0;
-	}
-	.figures dd {
-		font-family: var(--font-serif);
-		font-size: var(--text-xl);
-		font-weight: 700;
-		line-height: 1;
-	}
-
-	section {
+	main > :global(.panels) {
 		margin-top: var(--space-xl);
 	}
-	.top {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--space-sm) var(--space-md);
-	}
+
 	.intro {
 		max-width: 62ch;
-		margin-top: var(--space-sm);
+	}
+	.intro + :global(*) {
+		margin-top: var(--space-lg);
+	}
+
+	/* Two blocks side by side on wide screens: the agreements beside the
+	   policies, Metagovernance beside the API. */
+	.columns {
+		display: grid;
+		gap: var(--space-lg);
+	}
+	@media (min-width: 900px) {
+		.columns {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
 	}
 
 	/* The three bodies side by side, each under a rule in its body's colour. */
 	.bodies {
 		display: grid;
 		gap: var(--space-lg);
-		margin-top: var(--space-lg);
 		padding: 0;
 		list-style: none;
 	}
@@ -279,27 +222,7 @@ const RULES = pick(SHARED_RULES);
 	.name {
 		font-size: var(--text-lg);
 	}
-	.bodies :global(a:last-child) {
-		margin-top: auto;
-	}
 
-	/* Two sections side by side on wide screens. */
-	.pair {
-		display: grid;
-		gap: 0 var(--space-xl);
-	}
-	@media (min-width: 1024px) {
-		.pair {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		}
-	}
-	.intro + :global(*) {
-		margin-top: var(--space-lg);
-	}
-
-	h3.caps {
-		margin-top: var(--space-lg);
-	}
 	.docs {
 		margin-top: var(--space-sm);
 		padding: 0;
@@ -314,10 +237,5 @@ const RULES = pick(SHARED_RULES);
 	}
 	.docs p {
 		margin-top: 0.25rem;
-	}
-
-	.closing section {
-		padding-top: var(--space-lg);
-		border-top: var(--rule);
 	}
 </style>

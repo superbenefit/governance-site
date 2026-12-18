@@ -41,7 +41,7 @@ const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
 const proposalList = proposals.entries?.map((e) => e.data);
-const counts = sideCounts(proposalList, memberList, now, bodyList);
+const counts = sideCounts(proposalList, memberList);
 const featured = bodyList ? orderBodies(bodyList).filter((b) => siteBody(b).featured) : undefined;
 const KICKERS: Record<string, string> = { community: 'Community governance', dao: 'Operational governance', administration: 'Administration' };
 const openIn = (key: string) => (proposalList && bodyList ? proposalList.filter((p) => bodyKeyOf(p, bodyList) === key && statusOf(p, now).group === 'open').length : undefined);

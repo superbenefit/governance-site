@@ -46,8 +46,6 @@ const bodyList = bodies.entries?.map((e) => e.data);
 const counts = sideCounts(
 	proposals.entries?.map((e) => e.data),
 	members.entries?.map((e) => e.data),
-	Math.floor(Date.now() / 1000),
-	bodyList,
 );
 const member = result.entry?.data;
 const name = member ? (member.ensName ?? shortAddress(member.address)) : '';
@@ -71,7 +69,7 @@ const toc = [
 			</NotFound>
 		</Base>
 	) : !member ? (
-		<Docs title="Member" description="A member of one of SuperBenefit's governing bodies." section="Members" counts={counts} sideHref="/members/directory/">
+		<Docs title="Member" description="A member of one of SuperBenefit's governing bodies." section="Members" counts={counts}>
 			<DataUnavailable />
 		</Docs>
 	) : (
@@ -81,7 +79,6 @@ const toc = [
 			section="Members"
 			counts={counts}
 			toc={toc}
-			sideHref="/members/directory/"
 		>
 			<PageHead
 				data-address={member.address}

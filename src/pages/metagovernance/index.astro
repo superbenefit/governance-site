@@ -43,11 +43,10 @@ const doc = (path: string) => docs.find((d) => d.path === path);
 const templates = docs.filter((d) => d.path.startsWith('proposals/templates/'));
 const metaDocs = docs.filter((d) => d.section === 'Metagovernance');
 
-const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
 const memberList = members.entries?.map((e) => e.data);
 const proposalList = proposals.entries?.map((e) => e.data);
-const counts = sideCounts(proposalList, memberList, now, bodyList);
+const counts = sideCounts(proposalList, memberList);
 const setups = bodyList?.map((body) => {
 	const directory = directoryFor(body, memberList);
 	return {

@@ -39,10 +39,9 @@ const [members, bodies, proposals] = await Promise.all([
 ]);
 cachePage(Astro.cache, [members, bodies, proposals]);
 
-const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList, now, bodyList);
+const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList);
 
 const community = SITE_BODIES.find((b) => b.key === 'community')!.address;
 const lower = (id: string) => addressOf(id).toLowerCase();

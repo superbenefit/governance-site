@@ -1,18 +1,29 @@
 ---
 /**
- * A pill-shaped link button: `ink` (filled charcoal) for the main action, or
- * `line` (outlined) for the others. An arrow or other icon in the label nudges
- * right on hover.
+ * A pill-shaped button: `ink` (filled charcoal) for the main action, or
+ * `line` (outlined) for the others. With an `href` it is a link; without one
+ * it is a <button>, such as a form's submit button. An arrow or other icon in
+ * the label nudges right on hover.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-interface Props extends HTMLAttributes<'a'> {
+type Props = (HTMLAttributes<'a'> | HTMLAttributes<'button'>) & {
 	variant?: 'ink' | 'line';
-}
+};
 const { variant = 'line', class: className, ...rest } = Astro.props;
 ---
 
-<a class:list={['button', variant, className]} {...rest}><slot /></a>
+{
+	'href' in rest && rest.href ? (
+		<a class:list={['button', variant, className]} {...(rest as HTMLAttributes<'a'>)}>
+			<slot />
+		</a>
+	) : (
+		<button class:list={['button', variant, className]} {...(rest as HTMLAttributes<'button'>)}>
+			<slot />
+		</button>
+	)
+}
 
 <style>
 	.button {
@@ -24,10 +35,12 @@ const { variant = 'line', class: className, ...rest } = Astro.props;
 		padding: 0.7em 1.6em;
 		border: 2px solid transparent;
 		border-radius: var(--radius-pill);
+		font-family: inherit;
 		font-weight: 600;
 		font-size: var(--text-base);
 		letter-spacing: 0.01em;
 		line-height: 1.2;
+		cursor: pointer;
 	}
 	.button :global(svg) {
 		width: 1.1em;
@@ -49,6 +62,8 @@ const { variant = 'line', class: className, ...rest } = Astro.props;
 	}
 	.line {
 		border-color: currentcolor;
+		background: transparent;
+		color: inherit;
 	}
 	.line:hover {
 		background: var(--color-charcoal);

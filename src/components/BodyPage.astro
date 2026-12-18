@@ -31,7 +31,6 @@ import { findBody, siteBodyByKey, VOTING_TOKEN } from '../site/bodies.ts';
 import { delegateRows, voteRows } from '../site/body-page.ts';
 import { sideCounts } from '../site/counts.ts';
 import { docLinks, isFolderListing } from '../site/docs.ts';
-import { SHARED_RULES } from '../site/nav.ts';
 import { previewImage } from '../site/og.ts';
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
@@ -60,7 +59,7 @@ const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const memberList = members.entries?.map((e) => e.data);
 const proposalList = proposals.entries?.map((e) => e.data);
-const counts = sideCounts(proposalList, memberList, now, bodyList);
+const counts = sideCounts(proposalList, memberList);
 const body = findBody(bodyKey, bodyList);
 const memberships = body && memberList ? membershipsIn(body, memberList) : undefined;
 const tokenVoting = body?.kind === 'tokenVoting';
@@ -75,7 +74,7 @@ const sectionDocs = docs.filter((d) => d.section === site.section);
 // A folder's index page is left out when the folder's own documents are listed.
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
 const ownDocs = sectionDocs.filter((d) => !isFolderListing(d) || !sectionDocs.some((o) => o !== d && folderOf(o.path) === folderOf(d.path)));
-const sharedDocs = SHARED_RULES.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
+const sharedDocs = docs.filter((d) => d.section === 'Policies');
 const DELEGATES_SHOWN = 10;
 const KIND_NAMES: Record<string, string> = { tokenVoting: 'Aragon token voting', multisig: 'Aragon multisig', admin: 'Aragon admin' };
 // The voting token is the helper the DAO may mint: the plugin's other helper is its proposal condition.

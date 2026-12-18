@@ -71,7 +71,8 @@ governance-site/
 │   │                          #   describe.ts (bodies, plain language),
 │   │                          #   links.ts (paths, explorer links), members.ts,
 │   │                          #   proposal.ts (one proposal), proposals.ts (titles, order)
-│   ├── site/                  # Page structure: nav.ts (header and sidebar), bodies.ts (the bodies' names),
+│   ├── site/                  # Page structure: nav.ts (header and sidebar groups), sidebar.ts (documents
+│   │                          #   nested into the sidebar), bodies.ts (the bodies' names),
 │   │                          #   proposals.ts (filters), status.ts, counts.ts, docs.ts, record.ts
 │   ├── loaders/
 │   │   └── governance.ts      # The live loader: the only code that knows the server
@@ -123,7 +124,7 @@ See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and
 
 ### Navigation
 
-The header links and the sidebar are fixed in `src/site/nav.ts`. The sidebar groups are Members, Community, DAO, Administration, Rules for every body, Records and Metagovernance; each body's group lists its agreements and policies automatically from the governance documents (`src/site/docs.ts`).
+The header links and the sidebar's groups are set in `src/site/nav.ts`. The sidebar groups are Members, Community, DAO, Administration, Rules for every body, Records and Metagovernance; `src/site/sidebar.ts` nests each group's agreements and policies under it from the governance documents, so a new document appears in its section's group without a code change. Which section owns a document is set by `DOC_OWNERS` in `src/site/nav.ts`.
 
 ## Troubleshooting
 

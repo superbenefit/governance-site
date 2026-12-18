@@ -50,7 +50,7 @@ The server refuses a set of documents in which any file has no `title`, and keep
 1. **Collections:** `src/content.config.ts` fills the `docs` collection with `documentsLoader` from `src/loaders/governance.ts`. Each entry keeps its repository path in `path`.
 2. **Validation:** each document must have a `title`; `description` is optional.
 3. **Prerendering:** `src/pages/[...slug].astro` prerenders one page per document with `src/components/DocPage.astro`, except the repository's root `index.md` and `policies/index.md`, whose places are taken by the site's overview and `/policies/` index.
-4. **Navigation:** each document appears in its body's sidebar group and on its body's page, and every document is listed on `/policies/`. Which folder belongs to which body is set in `src/site/docs.ts`.
+4. **Navigation:** each document appears in its body's sidebar group, nested under its folder's index page, and on its body's page, and every document is listed on `/policies/`. Which folder belongs to which body is set by `DOC_OWNERS` in `src/site/nav.ts`.
 5. **Links:** links between documents, written for GitHub (`../voting-policy.md`), are pointed at the site's pages by `src/plugins/governance-links.mjs`. A link to a file the server doesn't publish goes to that file on GitHub.
 
 ## Working with Different Content

@@ -10,7 +10,8 @@ import Docs from '../../layouts/Docs.astro';
 import ListRow from '../../components/ListRow.astro';
 import PageHead from '../../components/PageHead.astro';
 import { getCollection } from 'astro:content';
-import { docLinks, isFolderListing, SHARED_RULES } from '../../site/docs.ts';
+import { docLinks, isFolderListing } from '../../site/docs.ts';
+import { SHARED_RULES } from '../../site/nav.ts';
 import type { DocLink } from '../../site/docs.ts';
 
 const docs = docLinks(await getCollection('docs')).filter((d) => !isFolderListing(d));

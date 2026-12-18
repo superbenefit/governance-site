@@ -1,0 +1,109 @@
+---
+/**
+ * One level of the sidebar's entries, with the levels below it nested
+ * inside (the component renders itself for each entry's children, with
+ * Astro.self: https://docs.astro.build/en/reference/astro-syntax/#astroself).
+ * Nested levels hang from a thin guide line. The current page is marked with
+ * a bar in its group's colour over that line, in bold, and the entries above
+ * it are in bold too. Used by the desktop sidebar (Side) and the phone menu
+ * (Mbar), so both show the same list.
+ */
+import { holds, type SideColor, type SideCounts, type SideItem } from '../site/nav.ts';
+
+interface Props {
+	items: readonly SideItem[];
+	current?: SideItem;
+	counts?: SideCounts;
+	/** The colour of the current page's bar: its body's colour, or orange. */
+	color?: SideColor;
+	nested?: boolean;
+}
+const { items, current, counts = {}, color, nested } = Astro.props;
+---
+
+<ul class:list={['entries', color, { nested }]}>
+	{
+		items.map((item) => (
+			<li>
+				<a href={item.href} aria-current={item === current ? 'page' : undefined} class:list={{ trail: item !== current && holds(item, current) }}>
+					<span>{item.label}</span>
+					{item.count && counts[item.count] !== undefined && <span class="count">{counts[item.count]}</span>}
+				</a>
+				{item.children && <Astro.self items={item.children} current={current} counts={counts} nested />}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.entries {
+		--mark: var(--color-orange);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.community {
+		--mark: var(--color-green-sage);
+	}
+	.dao {
+		--mark: var(--color-orange);
+	}
+	.administration {
+		--mark: var(--color-gold);
+	}
+	.meta {
+		--mark: var(--color-red-deep);
+	}
+
+	/* A nested level hangs from a guide line, as in "On this page". */
+	.nested {
+		margin-left: 0.75rem;
+		border-left: 2px solid rgba(45, 45, 45, 0.2);
+	}
+
+	a {
+		display: flex;
+		align-items: center;
+		gap: var(--space-sm);
+		min-height: 2.25rem;
+		padding: 0.3rem 0.75rem;
+		border-left: 4px solid transparent;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.3;
+	}
+	/* A nested entry's bar sits over the guide line. */
+	.nested a {
+		margin-left: -3px;
+		font-weight: 400;
+	}
+	/* Bigger targets for fingers. */
+	@media (pointer: coarse) {
+		a {
+			min-height: 2.75rem;
+		}
+	}
+	@media (hover: hover) {
+		a:hover {
+			background: var(--side-hover, var(--color-cream-light));
+		}
+	}
+	/* Listed with their nested forms so they outrank the nested weight. */
+	a.trail,
+	.nested a.trail {
+		font-weight: 600;
+	}
+	a[aria-current='page'],
+	.nested a[aria-current='page'] {
+		border-left-color: var(--mark);
+		background: var(--side-hover, var(--color-cream-light));
+		font-weight: 700;
+	}
+
+	.count {
+		margin-left: auto;
+		font-size: 0.75rem;
+		font-weight: 600;
+		opacity: 0.7;
+	}
+</style>

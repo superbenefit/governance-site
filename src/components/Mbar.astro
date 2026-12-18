@@ -1,12 +1,13 @@
 ---
 /**
- * The bar above the content under 1024px: a list of the section's pages,
- * named for the section, and either "On this page" or a link to the page's
+ * The bar above the content under 1024px: the section's pages, named for
+ * the section and nested as in the sidebar (the same SideList), and either "On this page" or a link to the page's
  * filters. Both lists are <details> elements that share a name, which makes
  * them an exclusive group: the browser closes one when the other opens, with
  * no script. An open list takes the bar's full width and pushes the page down.
  */
 import Icon from './Icon.astro';
+import SideList from './SideList.astro';
 import type { TocEntry } from './Toc.astro';
 import type { SideCounts, SideGroup, SideItem } from '../site/nav.ts';
 
@@ -26,22 +27,15 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 <div class="menu-bar">
 	<details name="page-menu">
 		<summary>{label} <Icon name="down" /></summary>
-		<ul>
-			{group.items.map((item) => (
-				<li class={item.sub ? 'sub' : undefined}>
-					<a href={item.href} aria-current={item === current ? 'page' : undefined}>
-						{item.label}
-						{item.count && counts[item.count] !== undefined && <span class="count">{counts[item.count]}</span>}
-					</a>
-				</li>
-			))}
-		</ul>
+		<div class="box pages">
+			<SideList items={group.items} current={current} counts={counts} color={group.color} />
+		</div>
 	</details>
 	{
 		toc.length > 0 ? (
 			<details class="end" name="page-menu">
 				<summary>On this page <Icon name="down" /></summary>
-				<ul>
+				<ul class="box">
 					{toc.map((e) => (
 						<li class={e.sub ? 'sub' : undefined}>
 							<a href={`#${e.slug}`}>{e.text}</a>
@@ -124,42 +118,32 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 		text-align: end;
 	}
 
-	ul {
+	.box {
 		margin: 0.5rem 0 0;
 		padding: 0.5rem;
-		list-style: none;
 		text-align: start;
 		background: var(--color-cream-light);
 		border: var(--rule);
 		border-radius: var(--radius-md);
 	}
+	/* The current page's tint shows against the box. */
+	.pages {
+		--side-hover: var(--color-cream);
+	}
 
-	li a {
+	ul.box {
+		list-style: none;
+	}
+	ul.box a {
 		display: flex;
 		align-items: center;
-		min-height: 2.5rem;
+		min-height: 2.75rem;
 		padding-inline: 0.75rem;
-		border-radius: var(--radius-pill);
 		font-size: 0.9375rem;
 		font-weight: 500;
 	}
-
-	.sub a {
+	ul.box .sub a {
 		padding-left: 1.5rem;
 		font-weight: 400;
-	}
-
-	a[aria-current] {
-		background: var(--color-charcoal);
-		color: var(--color-cream);
-		font-weight: 600;
-	}
-
-	.count {
-		margin-left: auto;
-		padding-left: 1rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		opacity: 0.7;
 	}
 </style>

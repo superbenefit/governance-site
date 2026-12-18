@@ -63,7 +63,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 
 | Route | File | Shows |
 |---|---|---|
-| `/` | `src/pages/index.astro` | an overview: the three governing bodies and how each decides, recent proposals, the main agreements and the rules for every body, and a pointer to Metagovernance |
+| `/` | `src/pages/index.astro` | an overview on a plain page: what the site is, beside live figures (open proposals, all proposals, members); the three governing bodies side by side, each under a rule in its colour; recent proposals beside the main agreements and the rules for every body; and short pointers to Metagovernance and the API |
 | `/community/`, `/dao/`, `/administration/` | `src/components/BodyPage.astro`, with data loaded and caching set in each page file | everything about one body: what it decides, how a vote works, its proposals, its delegates or signers, and its agreements and policies |
 | `/metagovernance/` | `src/pages/metagovernance/index.astro` | how governance works and changes: the amendment process, each body's on-chain setup and every permission (admins included, at `#admin`), the repository rules, the document and proposal standards, and the API |
 | `/proposals/` | `src/pages/proposals/index.astro` | every proposal as a card, on-chain first, then the legacy Snapshot votes (four shown until asked for all), with body and status chips and a search box |
@@ -118,7 +118,9 @@ There is still no purge.
 
 ## Navigation
 
-`src/site/nav.ts` exports the header links (`HEADER_NAV`) and the fixed sidebar (`SIDEBAR`), used by every page with a sidebar: Members, Community, DAO, Administration, Rules for every body, Records (proposals, agreements and policies) and Metagovernance. On-demand pages show live counts beside the sidebar links; prerendered document pages don't. On small screens the sidebar becomes a menu button named for the current section.
+`src/site/nav.ts` exports the header links (`HEADER_NAV`), which section owns each document (`DOC_OWNERS`, `SHARED_RULES`) and the sidebar's groups and non-document pages (`SIDEBAR`): Members, Community, DAO, Administration, Rules for every body, Records (proposals, agreements and policies) and Metagovernance. `sidebar()` in `src/site/sidebar.ts` adds the agreements and policies from the `docs` collection under the entries that name them, nested by folder: a folder's index page holds the documents in its folder (Operational Policies holds the three operational policies). The `Docs` layout builds it on every page with a sidebar.
+
+`src/components/SideList.astro` draws one level of entries and renders itself for the levels below (`Astro.self`). Nested levels hang from a thin guide line; the current page has a bar in its group's colour (the body's colour, deep red for Metagovernance, orange elsewhere) and bold text, and the entries above it are bold. The desktop sidebar (`Side.astro`) shows each group as a `<details>` that opens on its heading, with the group holding the current page open. On small screens the same list is the dropdown named for the current section (`Mbar.astro`), which shares its `<details>` name with "On this page" so opening one closes the other. Links are at least 2.75rem tall on touch screens (`pointer: coarse`). On-demand pages show live counts beside the sidebar links; prerendered document pages don't.
 
 ## Search
 

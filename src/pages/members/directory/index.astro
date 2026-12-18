@@ -1,19 +1,18 @@
 ---
 /**
  * /members/directory/: everyone who belongs to one of the governing bodies,
- * with a search box and body chips (links, so filtering works without
- * JavaScript), then a table by Community voting power. The first 10 rows show until `all=1`. Body keys are the site's
+ * with a search box and a body dropdown (one GET form, so filtering works
+ * without JavaScript), then a table by Community voting power. The first 10 rows show until `all=1`. Body keys are the site's
  * (community, dao, administration, admin); the old keys (sbp, cell, gcp)
  * still work. Rendered on request, so the data is live.
  */
 import Docs from '../../../layouts/Docs.astro';
 import Button from '../../../components/Button.astro';
 import ButtonRow from '../../../components/ButtonRow.astro';
-import Chip from '../../../components/Chip.astro';
-import ChipGroup from '../../../components/ChipGroup.astro';
 import DataTable from '../../../components/DataTable.astro';
 import DataUnavailable from '../../../components/DataUnavailable.astro';
 import Filters from '../../../components/Filters.astro';
+import FilterSelect from '../../../components/FilterSelect.astro';
 import PageHead from '../../../components/PageHead.astro';
 import SearchField from '../../../components/SearchField.astro';
 import { getLiveCollection } from 'astro:content';
@@ -55,19 +54,18 @@ const total = memberList?.reduce((sum, m) => sum + power(m), 0n) ?? 0n;
 const matchesQ = (m: Member) => !q || `${m.ensName ?? ''} ${m.address}`.toLowerCase().includes(q.toLowerCase());
 const inBody = (m: Member, key: string) => !key || keysOf(m).some((b) => b?.key === key);
 
-const link = (change: { body?: string; all?: boolean }) => {
+const link = (change: { all?: boolean }) => {
 	const next = new URLSearchParams();
 	if (q) next.set('q', q);
-	const body = change.body ?? bodyKey;
-	if (body) next.set('body', body);
+	if (bodyKey) next.set('body', bodyKey);
 	if (change.all) next.set('all', '1');
 	const s = next.toString();
 	return s ? `/members/directory/?${s}` : '/members/directory/';
 };
 const pool = memberList?.filter(matchesQ) ?? [];
-const chips = [
-	{ label: 'All', key: '', count: pool.length },
-	...SITE_BODIES.map((b) => ({ label: b.name, key: b.key, count: pool.filter((m) => inBody(m, b.key)).length })),
+const bodyOptions = [
+	{ value: '', label: 'All bodies', count: pool.length },
+	...SITE_BODIES.map((b) => ({ value: b.key, label: b.name, count: pool.filter((m) => inBody(m, b.key)).length })),
 ];
 const rows = pool
 	.filter((m) => inBody(m, bodyKey))
@@ -95,14 +93,10 @@ const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 10
 			<>
 				<Filters id="filters" action="/members/directory/" aria-label="Filter members">
 					<SearchField id="m" name="q" value={q} placeholder="Address or ENS name" aria-label="Search members" />
-					{bodyKey && <input type="hidden" name="body" value={bodyKey} />}
-					<ChipGroup label="Body">
-						{chips.map((chip) => (
-							<Chip href={link({ body: chip.key })} current={chip.key === bodyKey} count={chip.count}>
-								{chip.label}
-							</Chip>
-						))}
-					</ChipGroup>
+					<FilterSelect id="body" name="body" label="Body" options={bodyOptions} value={bodyKey} />
+					<Button type="submit" variant="ink">
+						Apply filters
+					</Button>
 				</Filters>
 				<p class="note muted">Members are shown by wallet address until they set an ENS name. The list is sorted by voting power.</p>
 				{rows.length === 0 ? (

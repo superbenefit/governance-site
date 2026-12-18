@@ -7,14 +7,14 @@
  * controls shows) so it matches the search box, and a chevron icon stands
  * in for the browser's arrow.
  */
-import type { FilterOption } from '../site/proposals.ts';
 import Icon from './Icon.astro';
 
 interface Props {
 	id: string;
 	name: string;
 	label: string;
-	options: FilterOption[];
+	/** `value` is the parameter's value; '' means no filter. */
+	options: readonly { value: string; label: string; count?: number }[];
 	value: string;
 }
 const { id, name, label, options, value } = Astro.props;

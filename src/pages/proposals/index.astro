@@ -70,7 +70,7 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 			<DataUnavailable />
 		) : (
 			<>
-				<Filters id="filters" class="labelled" action="/proposals/" aria-label="Filter proposals">
+				<Filters id="filters" action="/proposals/" aria-label="Filter proposals">
 					<SearchField id="q" name="q" value={query.q} placeholder="Search titles and summaries" aria-label="Search proposals" />
 					<FilterSelect id="body" name="body" label="Body" options={bodyOptions(all, bodyList, query, now)} value={query.body} />
 					<FilterSelect id="status" name="status" label="Status" options={statusOptions()} value={query.status} />
@@ -122,14 +122,6 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 </Docs>
 
 <style>
-	/* The search box takes its own line; the dropdowns, which have labels
-	   above them, share the next one and line up with the button along the bottom. */
-	.labelled {
-		align-items: end;
-	}
-	.labelled > :global(.search) {
-		flex-basis: 100%;
-	}
 	.first {
 		margin-top: var(--space-md);
 	}

@@ -22,8 +22,6 @@ interface Props {
 	title?: string;
 	/** One or two short sentences, short enough for an Open Graph description. */
 	description: string;
-	/** The background of the last section, which the footer's wave meets. */
-	above?: 'cream' | 'paper' | 'green' | 'charcoal';
 	/** Ask search engines not to index the page (errors, search results). */
 	noindex?: boolean;
 	/** The header link to mark as current, by its label, when the URL alone can't tell (a document's body). */
@@ -32,7 +30,7 @@ interface Props {
 	image?: string;
 }
 
-const { title, description, above = 'cream', noindex = false, section, image = SITE_IMAGE } = Astro.props;
+const { title, description, noindex = false, section, image = SITE_IMAGE } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const imageUrl = new URL(image, Astro.site ?? Astro.url);
@@ -69,7 +67,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url);
 		<div id="content">
 			<slot />
 		</div>
-		<Footer above={above} />
+		<Footer />
 	</body>
 </html>
 

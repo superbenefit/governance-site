@@ -6,18 +6,11 @@
  * Ethereum badge. No navigation links. The colour band runs the full width
  * of the page, like the one under the header.
  */
-import Divider from './Divider.astro';
 import Icon from './Icon.astro';
 
-interface Props {
-	/** The background of the section above the footer. */
-	above?: 'cream' | 'paper' | 'green' | 'charcoal';
-}
-const { above = 'cream' } = Astro.props;
 const year = new Date().getUTCFullYear();
 ---
 
-<Divider top={above} bottom="black" />
 <footer>
 	<div class="wrap">
 		<div class="grid">
@@ -108,7 +101,7 @@ const year = new Date().getUTCFullYear();
 		text-decoration-color: var(--color-orange);
 	}
 
-	/* The social and contact links: a row of icons with round hit areas. */
+	/* The social and contact links: a row of icons, each with a square hit area. */
 	.icons {
 		display: flex;
 		flex-wrap: wrap;
@@ -125,7 +118,6 @@ const year = new Date().getUTCFullYear();
 		width: 2.75rem;
 		height: 2.75rem;
 		min-height: 0;
-		border-radius: 50%;
 	}
 	.icons a:hover,
 	.icons a:focus-visible {

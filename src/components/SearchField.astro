@@ -1,6 +1,6 @@
 ---
 /**
- * A search box: a magnifier and a text field inside one border,
+ * A search box: a magnifier and a text field inside one rounded border,
  * which shows the focus ring for the whole box.
  */
 import type { HTMLAttributes } from 'astro/types';
@@ -24,6 +24,7 @@ const { id, class: className, ...rest } = Astro.props;
 		min-height: 3rem;
 		padding-inline: 1.1rem;
 		border: 2px solid var(--color-charcoal);
+		border-radius: var(--radius-pill);
 		background: var(--color-cream-light);
 		font-size: var(--text-base);
 	}

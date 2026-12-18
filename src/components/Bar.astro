@@ -1,6 +1,6 @@
 ---
 /**
- * A bar filled to a percentage, drawn as SVG so the fill's length is
+ * A rounded bar filled to a percentage, drawn as SVG so the fill's length is
  * an attribute of the markup. The surrounding page sets its size and passes
  * `role="img"` and a label, or `aria-hidden` when the figure is printed
  * beside it. `fill` sets the fill colour; `none` leaves only the outline.
@@ -23,7 +23,9 @@ const { percent, fill = 'green', class: className, ...rest } = Astro.props;
 <style>
 	.bar {
 		display: inline-block;
+		overflow: hidden;
 		border: 2px solid var(--color-charcoal);
+		border-radius: var(--radius-pill);
 		background: var(--color-cream-light);
 		vertical-align: middle;
 	}

@@ -1,0 +1,88 @@
+---
+/**
+ * /members/cells/join/: how a cell sets itself up, so that its name and
+ * members show on the Cells page. Prerendered: it reads no governance data.
+ *
+ * Sources: the governance server's docs/PLAN.md, "Cells"
+ * (https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)
+ * and the "Add a cell" form in the governance repository.
+ */
+import Docs from '../../../layouts/Docs.astro';
+import Button from '../../../components/Button.astro';
+import ButtonRow from '../../../components/ButtonRow.astro';
+import Icon from '../../../components/Icon.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { CELL_FORM } from '../../../governance/cells.ts';
+import { CELL_DOCUMENTS } from '../../../loaders/governance.ts';
+
+const toc = [
+	{ slug: 'listed', text: 'Already listed' },
+	{ slug: 'form', text: 'Set up a cell' },
+	{ slug: 'members', text: 'Members' },
+	{ slug: 'daouri', text: 'daoURI' },
+	{ slug: 'agent', text: 'With an agent' },
+];
+---
+
+<Docs title="Join" description="How a cell sets itself up so its name and members show on SuperBenefit's governance site." section="Members" toc={toc} searchable>
+	<PageHead
+		crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Cells', href: '/members/cells/' }, { label: 'Join' }]}
+		kicker="Cells"
+		title="Join"
+		lede="Fill in one form, and your cell's name, description and members show on the Cells page."
+	/>
+	<div class="prose">
+		<h2 id="listed">Already listed</h2>
+		<p>
+			If your cell signs for Operational Governance, it is on the <a href="/members/cells/">Cells page</a> already. If its account is a Safe, the Safe's owners are listed as its members too. The form then adds a name, a description and links.
+		</p>
+
+		<h2 id="form">Set up a cell</h2>
+		<ol>
+			<li>Fill in the “Add a cell” form on GitHub with the cell's name, its account on Ethereum and where its members are. If nobody in your cell has a GitHub account, ask on <a href="https://discord.gg/DMezXT7UAt" rel="external noopener">Discord</a> and someone can fill it in for you.</li>
+			<li>A maintainer turns your answers into the cell's file, checks that its members can be read, and adds it to the governance repository.</li>
+			<li>Your cell shows on the Cells page with its members.</li>
+		</ol>
+		<p>The form changes what this site shows. It doesn't make the cell a signer or change who votes.</p>
+	</div>
+	<ButtonRow class="form">
+		<Button variant="ink" href={CELL_FORM} rel="external noopener">
+			Add a cell <Icon name="ext" />
+		</Button>
+	</ButtonRow>
+	<div class="prose after">
+		<h2 id="members">Members</h2>
+		<p>
+			A cell's members are the owners of its Safe, read from Ethereum every 12 hours. When the owners change, the page follows. If your members are somewhere else, such as a hat, a badge or a split, say so in the form: the server needs an addition before it can read them.
+		</p>
+		<p>
+			A cell can be a member of another cell, and of more than one. When a cell's account owns another cell's Safe, it is listed there without any setup. Otherwise the cell whose member it is names it in the form.
+		</p>
+
+		<h2 id="daouri">daoURI</h2>
+		<p>
+			Each cell gets a document in the <a href="https://github.com/metagov/daostar/blob/main/DAOIPs/daoip-2.md" rel="external noopener">DAOIP-2</a> format that other tools can read. Its address is <code>{CELL_DOCUMENTS}</code> followed by the cell's short name. To point tools at it, set that address as the <code>daoURI</code> text record of your account's ENS name. This is optional. A cell can also host its own document and give its address in the form.
+		</p>
+
+		<h2 id="agent">With an agent</h2>
+		<p>
+			The <a href="https://github.com/superbenefit/governance-server/tree/main/.agents/skills/cell-setup" rel="external noopener">cell-setup skill</a> helps an AI agent look at your account and fill in the form's answers with you.
+		</p>
+	</div>
+</Docs>
+
+<style>
+	.prose {
+		margin-top: var(--space-lg);
+	}
+	/* The document address breaks where it must on narrow screens. */
+	code {
+		overflow-wrap: anywhere;
+	}
+	.form {
+		margin-top: 1.5rem;
+	}
+	.after {
+		margin-top: var(--space-xl-half);
+	}
+</style>

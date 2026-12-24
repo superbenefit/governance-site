@@ -9,7 +9,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The daoURI document */
+        /**
+         * DAO
+         * @description The DAO's name and description, with links to every other document. The DAO's on-chain daoURI should point here; /api/v1/status shows whether it does.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -19,16 +22,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The DAOIP-2 daoURI document. */
+                /** @description The daoURI document. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Dao"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -54,7 +103,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The members document */
+        /**
+         * Members
+         * @description Everyone who belongs to a governance body, with their roles, voting power and delegations.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -64,16 +116,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The DAOIP-2 members document: every member of every body, once. */
+                /** @description The members document. Each address appears once, with one membership for each body it belongs to. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Members"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -99,7 +197,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The proposals document */
+        /**
+         * Proposals
+         * @description Every proposal, on-chain and legacy Snapshot, with its status, type and summary. A proposal is archived once it has ended or been executed, and its outcome is then final.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -109,16 +210,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The DAOIP-2 proposals document: every proposal, with summaries. */
+                /** @description The proposals document. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Proposals"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -144,7 +291,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One proposal */
+        /**
+         * One proposal
+         * @description One proposal with its full description, its decoded actions and, once it is archived, its activity.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -157,13 +307,41 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Extension: one proposal with its description, decoded actions and, once archived, its activities. */
+                /** @description Extension: one proposal in full. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["ProposalDetail"];
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description No proposal has this slug, or the slug is malformed. */
@@ -175,7 +353,25 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -201,7 +397,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The activity log */
+        /**
+         * Activity
+         * @description Every creation, vote, approval and execution of archived proposals, then every vote on legacy Snapshot proposals. A proposal is archived once it has ended or been executed.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -211,16 +410,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The DAOIP-2 activity log: every creation, vote, approval and execution of the archived and legacy proposals. */
+                /** @description The activity log, in the order the events happened on chain, followed by the legacy votes. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["ActivityLog"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -246,7 +491,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The governance document */
+        /**
+         * Governance overview
+         * @description SuperBenefit's GOVERNANCE.md, followed by a plain-language list of what each governance body can do on chain, as one Markdown document.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -256,16 +504,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description governanceURI: the governance repository's GOVERNANCE.md, followed by who can do what on chain, in plain language, generated from the same data as the bodies document. */
+                /** @description The governanceURI document. The list of who can do what is built from the same data as /api/v1/bodies. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "text/markdown": string;
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -291,7 +585,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The governance documents */
+        /**
+         * Governance documents
+         * @description The agreements, policies, proposal templates and guides in the governance repository, as Markdown. GOVERNANCE.md is served separately at /api/v1/governance.md.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -301,16 +598,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Extension: the agreements, policies, proposal templates and guides of the governance repository, as Markdown. */
+                /** @description Extension: the governance documents. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Documents"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -336,7 +679,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The contracts document */
+        /**
+         * Contracts
+         * @description The DAO's contracts: the DAO itself, each installed plugin and its helper contracts, and the condition contracts that limit its permissions.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -346,16 +692,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The DAOIP-2 contracts document. */
+                /** @description The contracts document. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Contracts"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -381,7 +773,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The governance bodies */
+        /**
+         * Governance bodies
+         * @description Each governance body (an Aragon plugin installed on the DAO) with its settings and the permissions granted to it or on it.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -391,16 +786,667 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Extension: each governance body with its settings and permissions. */
+                /** @description Extension: the governance bodies. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Bodies"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cells": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cells
+         * @description Every cell with its account, its members and the cells it belongs to. Cells are the signers of Operational Governance and the cells with a file in the governance repository.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Extension: the cells. */
+                200: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cells"];
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cells/schema.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cell file schema
+         * @description The JSON Schema of a cell file's front matter, generated from the schema this server reads cell files with.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The JSON Schema, Draft 2020-12. */
+                200: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cells/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One cell
+         * @description A cell's own DAOIP-2 document. A cell can point a daoURI at it.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The cell's slug, as in /api/v1/cells. */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The cell's daoURI document. */
+                200: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CellDocument"];
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No cell has this slug, or the slug is malformed. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cells/{slug}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A cell's members
+         * @description The members of one cell. A member that is itself a cell carries a link to that cell.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The cell's slug, as in /api/v1/cells. */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The cell's members document. */
+                200: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CellMembers"];
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No cell has this slug, or the slug is malformed. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cells/{slug}/member-of": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a cell is a member of
+         * @description The DAO and the cells that one cell is a member of. A cell can be a member of any number of them.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The cell's slug, as in /api/v1/cells. */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Extension: what the cell is a member of. */
+                200: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CellMemberOf"];
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No cell has this slug, or the slug is malformed. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cells/{slug}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A cell's governance documents
+         * @description The documents in a cell's own governance repository, as Markdown.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The cell's slug, as in /api/v1/cells. */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Extension: the cell's governance documents. */
+                200: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Documents"];
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No cell has this slug, the cell has no repository of its own, or the slug is malformed. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -426,7 +1472,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The sync status */
+        /**
+         * Sync status
+         * @description Whether the data sync is working, and where the data is incomplete.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -436,16 +1485,62 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Extension: the sync's health, its data gaps and the daoURI registration. */
+                /** @description Extension: the sync status. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["StatusDocument"];
                     };
                 };
-                /** @description The data could not be read. */
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The server could not read its data. */
                 500: {
                     headers: {
                         [name: string]: unknown;
@@ -471,7 +1566,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The OpenAPI document */
+        /**
+         * OpenAPI document
+         * @description The OpenAPI description of this API, which this reference page is built from.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -481,15 +1579,61 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description This document, generated at build time from the route schemas. */
+                /** @description The OpenAPI document, generated from the route definitions at build time. */
                 200: {
                     headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": {
                             [key: string]: unknown;
                         };
+                    };
+                };
+                /** @description Not modified: the request's If-None-Match holds the current ETag, so the client's copy is still good. No body. */
+                304: {
+                    headers: {
+                        /** @description How long a copy may be reused. */
+                        "Cache-Control": string;
+                        /** @description Any site may read the response. */
+                        "Access-Control-Allow-Origin": string;
+                        /** @description A hash of the body. Send it back in If-None-Match to get a 304 when nothing has changed. */
+                        ETag: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The request had a query string. No route takes one. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The method was not GET or HEAD. */
+                405: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many requests from one address in a short time. Cloudflare sends this before the request reaches the API. Wait a few seconds and try again. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
             };
@@ -525,22 +1669,27 @@ export interface components {
             contractsURI: string;
             /**
              * Format: uri
-             * @description Extension: the governance bodies document.
+             * @description Extension: the URI of the governance bodies document.
              */
             bodiesURI: string;
             /**
              * Format: uri
-             * @description Extension: the sync status document.
+             * @description Extension: the URI of the sync status document.
              */
             statusURI: string;
             /**
              * Format: uri
-             * @description Extension: the governance documents.
+             * @description Extension: the URI of the governance documents.
              */
             documentsURI: string;
             /**
              * Format: uri
-             * @description Extension: the governance site.
+             * @description Extension: the URI of the DAO's cells.
+             */
+            cellsURI: string;
+            /**
+             * Format: uri
+             * @description Extension: the governance website.
              */
             homepage: string;
         };
@@ -572,8 +1721,9 @@ export interface components {
             address: string;
             /** @description Extension: the primary ENS name; omitted when there is none. */
             ensName?: string;
-            /** @description Extension: one per body the address belongs to, in body order. */
+            /** @description Extension: one entry for each body the address belongs to. */
             memberships: components["schemas"]["Membership"][];
+            cell?: components["schemas"]["CellRef"];
         };
         Membership: {
             /** @description CAIP-10 id of the body (plugin), as in /api/v1/bodies. */
@@ -583,11 +1733,11 @@ export interface components {
              * @example signer
              */
             role: string;
-            /** @description Token holders only: current voting power, decimal base units. */
+            /** @description Token holders only: current voting power in token base units, as a decimal string. */
             weight?: string;
-            /** @description Token holders only: token balance, decimal base units. */
+            /** @description Token holders only: token balance in base units, as a decimal string. */
             balance?: string;
-            /** @description Token holders only: checksummed address the votes are delegated to; omitted when never delegated. */
+            /** @description Token holders only: the checksummed address their votes are delegated to; omitted if they have never delegated. */
             delegate?: string;
             /** @description The event that made the address a member. */
             evidence: {
@@ -596,6 +1746,17 @@ export interface components {
                 /** @description That event's log index in its block. */
                 logIndex: number;
             };
+        };
+        /** @description Extension: the cell this address is the account of, as in /api/v1/cells; omitted when it is not a cell. */
+        CellRef: {
+            /** @example aifs */
+            slug: string;
+            name: string;
+            /**
+             * Format: uri
+             * @description The cell's DAOIP-2 document.
+             */
+            daoURI: string;
         };
         Proposals: {
             /** @enum {string} */
@@ -610,12 +1771,12 @@ export interface components {
             type: "proposal";
             /** @description eip155:1:<plugin address>?proposalId=<on-chain id, decimal>; for a legacy proposal https://snapshot.org/#/superbenefit.eth?proposalId=<snapshot id>. */
             id: string;
-            /** @description The title; omitted while the metadata is pending. */
+            /** @description The title; omitted until the proposal's metadata has been read. */
             name?: string;
             /** @description ipfs://<metadata CID>; for a legacy proposal ipfs://<CID> of the signed proposal message Snapshot stored on IPFS. */
             contentURI?: string;
             /**
-             * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED or REJECTED; for a legacy proposal Snapshot's final state (closed).
+             * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED (passed but not executed) or REJECTED. A legacy proposal shows Snapshot's final state, closed.
              * @example EXECUTED
              */
             status?: string;
@@ -626,23 +1787,27 @@ export interface components {
             "proposal-type"?: string;
             calls: components["schemas"]["CallDataEVM"][];
             /**
-             * @description GCP-1, ADMIN-4, …; 1-L … 16-L for legacy Snapshot proposals.
+             * @description The proposal's short name, such as GCP-1 or ADMIN-4. Legacy Snapshot proposals are 1-L, 2-L and so on.
              * @example GCP-1
              */
             slug: string;
             /** @description CAIP-10 id of the plugin, as in /api/v1/bodies; omitted for a legacy proposal. */
             body?: string;
             /**
-             * @description aragon (voted on chain through Aragon) or snapshot (legacy: votes were signed messages stored on IPFS, with voting power read from the chain).
+             * @description aragon for proposals voted on chain in Aragon. snapshot for legacy proposals, voted with signed messages stored on IPFS, with voting power read from token balances on chain.
              * @enum {string}
              */
             source: "aragon" | "snapshot";
-            /** @enum {string} */
+            /**
+             * @description How the type was found: declared (a `Proposal type:` line in the description) or derived (worked out from the proposal's actions); omitted when there is no type.
+             * @enum {string}
+             */
             proposalTypeSource?: "declared" | "derived";
+            /** @description The summary from the proposal's metadata; omitted when there is none. */
             summary?: string;
             /** @description The checksummed 0x address that created the proposal; omitted for a legacy proposal. */
             proposer?: string;
-            /** @description Archived proposals only: the final tally, decimal strings; for a legacy proposal each choice's final Snapshot score. */
+            /** @description Archived proposals only: the final vote count, as decimal strings. For a legacy proposal, each choice's final Snapshot score. */
             tally?: {
                 [key: string]: unknown;
             };
@@ -650,7 +1815,7 @@ export interface components {
             startDate?: number;
             /** @description Unix seconds. */
             endDate?: number;
-            /** @description The ProposalCreated log, and the ProposalExecuted log once archived as executed; omitted for a legacy proposal. */
+            /** @description The ProposalCreated event, and the ProposalExecuted event once the proposal is executed and archived; omitted for a legacy proposal. */
             evidence?: {
                 created: components["schemas"]["LogRef"];
                 executed?: components["schemas"]["LogRef"];
@@ -694,12 +1859,12 @@ export interface components {
             type: "proposal";
             /** @description eip155:1:<plugin address>?proposalId=<on-chain id, decimal>; for a legacy proposal https://snapshot.org/#/superbenefit.eth?proposalId=<snapshot id>. */
             id: string;
-            /** @description The title; omitted while the metadata is pending. */
+            /** @description The title; omitted until the proposal's metadata has been read. */
             name?: string;
             /** @description ipfs://<metadata CID>; for a legacy proposal ipfs://<CID> of the signed proposal message Snapshot stored on IPFS. */
             contentURI?: string;
             /**
-             * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED or REJECTED; for a legacy proposal Snapshot's final state (closed).
+             * @description OPEN until the proposal is archived, then its outcome: EXECUTED, EXPIRED, ACCEPTED (passed but not executed) or REJECTED. A legacy proposal shows Snapshot's final state, closed.
              * @example EXECUTED
              */
             status?: string;
@@ -710,23 +1875,27 @@ export interface components {
             "proposal-type"?: string;
             calls: components["schemas"]["CallDataEVM"][];
             /**
-             * @description GCP-1, ADMIN-4, …; 1-L … 16-L for legacy Snapshot proposals.
+             * @description The proposal's short name, such as GCP-1 or ADMIN-4. Legacy Snapshot proposals are 1-L, 2-L and so on.
              * @example GCP-1
              */
             slug: string;
             /** @description CAIP-10 id of the plugin, as in /api/v1/bodies; omitted for a legacy proposal. */
             body?: string;
             /**
-             * @description aragon (voted on chain through Aragon) or snapshot (legacy: votes were signed messages stored on IPFS, with voting power read from the chain).
+             * @description aragon for proposals voted on chain in Aragon. snapshot for legacy proposals, voted with signed messages stored on IPFS, with voting power read from token balances on chain.
              * @enum {string}
              */
             source: "aragon" | "snapshot";
-            /** @enum {string} */
+            /**
+             * @description How the type was found: declared (a `Proposal type:` line in the description) or derived (worked out from the proposal's actions); omitted when there is no type.
+             * @enum {string}
+             */
             proposalTypeSource?: "declared" | "derived";
+            /** @description The summary from the proposal's metadata; omitted when there is none. */
             summary?: string;
             /** @description The checksummed 0x address that created the proposal; omitted for a legacy proposal. */
             proposer?: string;
-            /** @description Archived proposals only: the final tally, decimal strings; for a legacy proposal each choice's final Snapshot score. */
+            /** @description Archived proposals only: the final vote count, as decimal strings. For a legacy proposal, each choice's final Snapshot score. */
             tally?: {
                 [key: string]: unknown;
             };
@@ -734,7 +1903,7 @@ export interface components {
             startDate?: number;
             /** @description Unix seconds. */
             endDate?: number;
-            /** @description The ProposalCreated log, and the ProposalExecuted log once archived as executed; omitted for a legacy proposal. */
+            /** @description The ProposalCreated event, and the ProposalExecuted event once the proposal is executed and archived; omitted for a legacy proposal. */
             evidence?: {
                 created: components["schemas"]["LogRef"];
                 executed?: components["schemas"]["LogRef"];
@@ -750,14 +1919,14 @@ export interface components {
              * @example 14314744
              */
             snapshotBlock?: number;
-            /** @description Sanitized HTML; for a legacy proposal its Markdown text, HTML-escaped, as paragraphs with <br> line breaks; omitted when there is none. */
+            /** @description An on-chain proposal's description, as sanitized HTML; omitted when there is none. A legacy proposal's text is in markdown instead. */
             description?: string;
             /** @description Legacy proposals only: the proposal's text in Markdown, exactly as its author signed it on Snapshot. */
             markdown?: string;
             /** @description Legacy proposals only: the authors the proposal's text names, when it names them. Snapshot records only the wallet that submitted it. */
             authors?: string[];
             actions: components["schemas"]["Action"][];
-            /** @description Archived proposals only: every creation, vote or approval, and execution, in block and log order. */
+            /** @description Archived proposals only: its creation, votes or approvals, and execution, in the order they happened. */
             activities?: components["schemas"]["Activity"][];
         };
         Action: {
@@ -767,14 +1936,14 @@ export interface components {
             value: string;
             /** @description Raw calldata, 0x hex. */
             data: string;
-            /** @description The ABI the call was decoded with (dao, multisig, token, erc20, …); omitted for a raw action. */
+            /** @description The contract interface used to decode the call (dao, multisig, token, erc20, …); omitted when the call could not be decoded. */
             contract?: string;
             /**
-             * @description The function name; omitted for a raw action.
+             * @description The function name; omitted when the call could not be decoded.
              * @example addAddresses
              */
             function?: string;
-            /** @description Arguments by ABI name: integers as decimal strings, addresses and bytes as lowercase hex; omitted for a raw action. */
+            /** @description The arguments by name: numbers as decimal strings, addresses and bytes as lowercase hex; omitted when the call could not be decoded. */
             args?: {
                 [key: string]: unknown;
             };
@@ -809,22 +1978,22 @@ export interface components {
              * @enum {string}
              */
             kind: "created" | "vote" | "approval" | "executed";
-            /** @description Votes only: the vote option, "1" Abstain, "2" Yes, "3" No; for a legacy vote the chosen Snapshot choice's label. */
+            /** @description Votes only: "1" Abstain, "2" Yes or "3" No. For a legacy vote, the label of the Snapshot choice. */
             option?: string;
-            /** @description Votes only: voting power, decimal base units; for a legacy vote the Snapshot voting power, decimal. */
+            /** @description Votes only: voting power in token base units, as a decimal string. For a legacy vote, the Snapshot voting power. */
             weight?: string;
-            /** @description Votes and approvals: true on the member's latest one for the proposal. */
+            /** @description Votes and approvals: true on the member's most recent vote or approval on this proposal. */
             current?: boolean;
-            /** @description The log's block; omitted for a legacy vote. */
+            /** @description Block number; omitted for a legacy vote. */
             block?: number;
-            /** @description Block time, Unix seconds; for a legacy vote when it was cast. */
+            /** @description Unix seconds: the block time, or when a legacy vote was cast. */
             time: number;
             /** @description Transaction hash; omitted for a legacy vote. */
             tx?: string;
             /** @description Log index in the block; omitted for a legacy vote. */
             logIndex?: number;
             /**
-             * @description Extension, legacy votes only: the CID of the signed vote message Snapshot stored on IPFS, which anyone can fetch to check the voter's signature.
+             * @description Extension, legacy votes only: the IPFS CID of the signed vote that Snapshot stored. Anyone can fetch it to check the voter's signature.
              * @example bafkreifjswaioi7pjp7hyzlroit2in47jolko54ohdxqwwerpnatubwnje
              */
             ipfs?: string;
@@ -889,20 +2058,21 @@ export interface components {
             id: string;
             name: string;
             description: string;
-            /** @description admin, multisig, tokenVoting, or unknown for an unsupported repository. */
+            /** @description admin, multisig or tokenVoting; unknown for a plugin type the server does not recognize. */
             kind: string;
             /** @example 1.3 */
             build?: string;
             slug?: string;
-            /** @description False when the build is not one the server can read. */
+            /** @description False when the server cannot read this plugin version. Its settings and members are then not tracked. */
             supported: boolean;
             installedBlock: number;
-            /** @description CAIP-10 ids of the plugin's helpers, in install order (the token for token voting). */
+            /** @description CAIP-10 ids of the plugin's helper contracts, in install order. For token voting, these are its voting power condition and then its governance token. */
             helpers: string[];
             /** @description The plugin's current settings, from its settings events. */
             settings?: {
                 [key: string]: unknown;
             };
+            /** @description Current permission grants where the plugin or one of its helpers is the grantee (who) or the target (where). */
             permissions: components["schemas"]["Permission"][];
         };
         Permission: {
@@ -917,13 +2087,13 @@ export interface components {
             where: string;
             /** @description CAIP-10 id, checksummed, or "ANY_ADDR" for a grant to (or on) anyone. */
             who: string;
-            /** @description Omitted when the grant has no condition. */
+            /** @description The contract that limits this permission; omitted when there is none. */
             condition?: {
                 /** @description CAIP-10 id of the condition contract. */
                 id: string;
                 state?: components["schemas"]["ConditionState"];
             };
-            /** @description The Granted event in force. */
+            /** @description The Granted event that gave this permission. */
             evidence: {
                 /** @description The Granted log's transaction hash. */
                 tx: string;
@@ -931,7 +2101,7 @@ export interface components {
                 logIndex: number;
             };
         };
-        /** @description Omitted for a condition whose rules are not tracked (a plugin's own helper condition). */
+        /** @description Omitted when the server does not track the condition's rules, as for a plugin's own helper condition. */
         ConditionState: {
             selectors: {
                 /** @description CAIP-10 id, checksummed, or "ANY_ADDR" for a grant to (or on) anyone. */
@@ -939,13 +2109,187 @@ export interface components {
                 /** @example 0xee57e36f */
                 selector: string;
                 /**
-                 * @description Omitted when the selector is not in the vendored ABIs.
+                 * @description The function name; omitted when the server does not know the function.
                  * @example setMetadata
                  */
                 function?: string;
             }[];
-            /** @description Contracts the condition lets receive ETH. */
+            /** @description Addresses the condition allows to receive ETH. */
             nativeTransfers: string[];
+        };
+        Cells: {
+            /** @enum {string} */
+            "@context": "https://www.daostar.org/schemas";
+            cells: components["schemas"]["Cell"][];
+        };
+        Cell: {
+            /**
+             * @description The cell's name in this API: its file's name, or its account's lowercase address while it has no file.
+             * @example aifs
+             */
+            slug: string;
+            /** @description CAIP-10 id of the cell's account, checksummed. */
+            id: string;
+            /** @description The account's checksummed address. */
+            address: string;
+            /** @description The account's primary ENS name; omitted when there is none. */
+            ensName?: string;
+            /**
+             * @description detected: known only as a signer of Operational Governance. set-up: it has a cell file. linked: its account's ENS name also has a daoURI record that points at its document here. self-hosted: it hosts its own document, which this server has read.
+             * @enum {string}
+             */
+            state: "detected" | "set-up" | "linked" | "self-hosted";
+            /**
+             * @description Where the member list comes from. Omitted when the account is not a Safe, so the cell still needs setting up.
+             * @enum {string}
+             */
+            source?: "safe";
+            /** @description How many of the Safe's owners must sign. */
+            threshold?: number;
+            /**
+             * Format: uri
+             * @description The cell's file on GitHub; omitted when it has none.
+             */
+            file?: string;
+            /** Format: uri */
+            website?: string;
+            /** Format: uri */
+            avatar?: string;
+            /**
+             * Format: uri
+             * @description The cell's own governance repository on GitHub.
+             */
+            repository?: string;
+            /** @description When the account was last read, Unix seconds; omitted before the first read. */
+            readAt?: number;
+            /** @description The Ethereum block it was read at. */
+            block?: number;
+            /** @description The error from the last read; the rest is then from the last good one. Omitted when there is none. */
+            error?: string;
+            /** @description From the cell's file or its own document; otherwise its ENS name or short address. */
+            name: string;
+            description?: string;
+            /** @description The longer description in the cell's file, in Markdown. */
+            about?: string;
+            /**
+             * Format: uri
+             * @description The cell's DAOIP-2 document: hosted here, or its own.
+             */
+            daoURI: string;
+            /** @description Direct members only, by address. */
+            members: components["schemas"]["CellMember"][];
+            /** @description The DAO, when the cell signs for Operational Governance, and the cells it is a member of. */
+            memberOf: components["schemas"]["CellMembershipOf"][];
+        };
+        CellMember: {
+            /**
+             * @description CAIP-10 id, checksummed.
+             * @example eip155:1:0x0000000000000000000000000000000000000000
+             */
+            id: string;
+            /** @description Extension: the checksummed address. */
+            address: string;
+            /** @description Extension: the primary ENS name; omitted when there is none. */
+            ensName?: string;
+            /**
+             * @description Extension: how the membership is known. safe: an owner of the cell's Safe. file: a cell that the cell's file lists.
+             * @enum {string}
+             */
+            source: "safe" | "file";
+            cell?: components["schemas"]["CellRef"] & unknown;
+        };
+        CellMembershipOf: {
+            /**
+             * @description DAO for SuperBenefit DAO, Entity for a cell.
+             * @enum {string}
+             */
+            type: "DAO" | "Entity";
+            name?: string;
+            /** @description The cell's slug; omitted for the DAO. */
+            slug?: string;
+            /** Format: uri */
+            daoURI: string;
+        };
+        CellDocument: {
+            /** @enum {string} */
+            "@context": "http://www.daostar.org/schemas";
+            /** @enum {string} */
+            type: "Entity";
+            name: string;
+            description?: string;
+            /** Format: uri */
+            membersURI: string;
+            /**
+             * Format: uri
+             * @description Extension: the URI of what the cell is a member of.
+             */
+            memberOfURI: string;
+            /**
+             * Format: uri
+             * @description Extension: the URI of the cell's governance documents; omitted when it has no repository of its own.
+             */
+            documentsURI?: string;
+            /** @description Extension: the longer description in the cell's file, in Markdown. */
+            about?: string;
+            /**
+             * @description The cell's name in this API: its file's name, or its account's lowercase address while it has no file.
+             * @example aifs
+             */
+            slug: string;
+            /** @description CAIP-10 id of the cell's account, checksummed. */
+            id: string;
+            /** @description The account's checksummed address. */
+            address: string;
+            /** @description The account's primary ENS name; omitted when there is none. */
+            ensName?: string;
+            /**
+             * @description detected: known only as a signer of Operational Governance. set-up: it has a cell file. linked: its account's ENS name also has a daoURI record that points at its document here. self-hosted: it hosts its own document, which this server has read.
+             * @enum {string}
+             */
+            state: "detected" | "set-up" | "linked" | "self-hosted";
+            /**
+             * @description Where the member list comes from. Omitted when the account is not a Safe, so the cell still needs setting up.
+             * @enum {string}
+             */
+            source?: "safe";
+            /** @description How many of the Safe's owners must sign. */
+            threshold?: number;
+            /**
+             * Format: uri
+             * @description The cell's file on GitHub; omitted when it has none.
+             */
+            file?: string;
+            /** Format: uri */
+            website?: string;
+            /** Format: uri */
+            avatar?: string;
+            /**
+             * Format: uri
+             * @description The cell's own governance repository on GitHub.
+             */
+            repository?: string;
+            /** @description When the account was last read, Unix seconds; omitted before the first read. */
+            readAt?: number;
+            /** @description The Ethereum block it was read at. */
+            block?: number;
+            /** @description The error from the last read; the rest is then from the last good one. Omitted when there is none. */
+            error?: string;
+        };
+        CellMembers: {
+            /** @enum {string} */
+            "@context": "https://www.daostar.org/schemas";
+            /** @enum {string} */
+            type: "Entity";
+            name: string;
+            members: components["schemas"]["CellMember"][];
+        };
+        CellMemberOf: {
+            /** @enum {string} */
+            "@context": "https://www.daostar.org/schemas";
+            /** @enum {string} */
+            type: "Entity";
+            name: string;
+            memberOf: components["schemas"]["CellMembershipOf"][];
         };
         StatusDocument: {
             /** @enum {string} */
@@ -953,11 +2297,11 @@ export interface components {
             status: components["schemas"]["Status"];
         };
         Status: {
-            /** @description When the last sync run started, Unix seconds; omitted before the first run. */
+            /** @description When the last sync started, Unix seconds; omitted before the first sync. */
             last_run_at?: number;
-            /** @description The last run's error; omitted when there is none. */
+            /** @description The error from the last sync; omitted when it succeeded. */
             last_error?: string;
-            /** @description Plugins whose build the server cannot read: their settings and members are not tracked and their actions decode raw. */
+            /** @description Plugins the server cannot read. Their settings and members are not tracked, and their proposals' actions are shown as raw calldata. */
             unsupported_plugins: {
                 /** @description CAIP-10 id of the plugin. */
                 id: string;
@@ -968,38 +2312,56 @@ export interface components {
                 /** @description True while the plugin is installed on the DAO. */
                 installed: boolean;
             }[];
-            /** @description Proposals with no proposal type. */
+            /** @description Proposals that have no proposal type. */
             untyped_proposals: {
                 /** @example GCP-1 */
                 slug: string;
-                /** @description eip155:1:<plugin>?proposalId=<id> */
+                /** @description The proposal's id, as in /api/v1/proposals. */
                 id: string;
             }[];
-            /** @description `Proposal type:` declarations that are not DAOIP-4 values; ignored. */
+            /** @description Proposals whose `Proposal type:` line names a type that is not in DAOIP-4. The line is ignored. */
             invalid_type_declarations: {
                 /** @example GCP-1 */
                 slug: string;
-                /** @description eip155:1:<plugin>?proposalId=<id> */
+                /** @description The proposal's id, as in /api/v1/proposals. */
                 id: string;
-                /** @description The declared value, lowercased. */
+                /** @description The type the line names, in lowercase. */
                 value: string;
             }[];
-            /** @description The governance documents' load (/api/v1/documents). */
+            /** @description The state of the governance documents served at /api/v1/documents. */
             documents: {
-                /** @description The governance repository commit of the served documents; omitted before the first load. */
+                /** @description The governance repository commit the documents come from; omitted before the first load. */
                 commit?: string;
                 /** @description When the documents were last checked, Unix seconds; omitted before the first check. */
                 checked_at?: number;
-                /** @description The last check's error, or a site rebuild request that failed; omitted when there is none. */
+                /** @description The error from the last check, or from a failed request to rebuild the website; omitted when there is none. */
                 error?: string;
             };
-            /** @description §6 Registration: whether the DAO's daoURI points at this server. */
+            /** @description The repositories that cell files are read from. Errors reading a cell's account are in /api/v1/cells. */
+            cell_repositories: {
+                /**
+                 * Format: uri
+                 * @description The repository on GitHub.
+                 */
+                repository: string;
+                /** @description The slug of the cell whose repository it is; omitted for the DAO's governance repository. */
+                cell?: string;
+                /** @description Cell repositories only: the commit its documents come from; omitted before the first load. */
+                commit?: string;
+                /** @description Cell repositories only: when it was last checked, Unix seconds. */
+                checked_at?: number;
+                /** @description Cell repositories only: the error from the last check, or from a failed request to rebuild the cell's website; omitted when there is none. */
+                error?: string;
+                /** @description Why each cell file that was not accepted was refused. The cell's last good file, if there is one, is still in use. */
+                file_errors: string[];
+            }[];
+            /** @description Whether the DAO's on-chain daoURI points to this server. */
             registration: {
                 /** @description The DAO's on-chain daoURI; omitted while it is empty. */
                 dao_uri?: string;
                 /**
                  * Format: uri
-                 * @description This server's daoURI document.
+                 * @description The URI of this server's daoURI document.
                  */
                 expected: string;
                 /** @description True when the on-chain daoURI equals `expected`. */

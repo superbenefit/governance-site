@@ -12,7 +12,7 @@
  * - `loadCollection` fetches the whole document (DAOIP-2 has no paging) and
  *   filters it here.
  * - `loadEntry` fetches `/api/v1/proposals/{slug}` for a proposal and picks a
- *   body, member or activity from its document.
+ *   body, member, activity or cell from its document.
  * - Every entry carries a `cacheHint` with tags such as `proposals` and
  *   `proposal:GCP-1`.
  * - Nothing here throws. A server that is down, answers 5xx or sends an
@@ -44,6 +44,7 @@ type Schemas = components['schemas'];
 export type Body = Schemas['Body'];
 export type Member = Schemas['Member'];
 export type Activity = Schemas['Activity'];
+export type Cell = Schemas['Cell'];
 export type ProposalSummary = Schemas['Proposal'];
 export type ProposalDetail = Schemas['ProposalDetail'];
 /**
@@ -91,12 +92,16 @@ export interface ActivityFilter {
 	kind?: Activity['kind'];
 }
 
+/** `getLiveCollection('cells')` takes no filter. */
+export type CellFilter = Record<string, never>;
+
 /** Data and collection filter of each governance collection. */
 export interface GovernanceCollections {
 	bodies: { data: Body; filter: BodyFilter };
 	proposals: { data: Proposal; filter: ProposalFilter };
 	members: { data: Member; filter: MemberFilter };
 	activities: { data: Activity; filter: ActivityFilter };
+	cells: { data: Cell; filter: CellFilter };
 }
 
 export type GovernanceCollection = keyof GovernanceCollections;
@@ -254,6 +259,7 @@ type BodiesDocument = Schemas['Bodies'];
 type ProposalsDocument = Schemas['Proposals'];
 type MembersDocument = Schemas['Members'];
 type ActivityDocument = Schemas['ActivityLog'];
+type CellsDocument = Schemas['Cells'];
 
 function bodyEntry(body: Body): LiveDataEntry<Body> {
 	const id = bodyKey(body);
@@ -270,6 +276,10 @@ function memberEntry(member: Member): LiveDataEntry<Member> {
 
 function activityEntry(activity: Activity): LiveDataEntry<Activity> {
 	return { id: activity.id, data: activity, cacheHint: { tags: ['activities', `proposal:${activity.proposal.slug}`] } };
+}
+
+function cellEntry(cell: Cell): LiveDataEntry<Cell> {
+	return { id: cell.slug, data: cell, cacheHint: { tags: ['cells', `cell:${cell.slug}`] } };
 }
 
 function collectionOf<T extends Record<string, unknown>>(tag: GovernanceCollection, entries: LiveDataEntry<T>[]): LiveDataCollection<T> {
@@ -359,6 +369,25 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 				const doc = await document<ActivityDocument>('/api/v1/activity');
 				const activity = list(doc.activities, 'activities').find((a) => a.id === filter.id);
 				return activity && activityEntry(activity);
+			} catch (cause) {
+				return failure(cause);
+			}
+		},
+	},
+	cells: {
+		async loadCollection() {
+			try {
+				const doc = await document<CellsDocument>('/api/v1/cells');
+				return collectionOf('cells', list(doc.cells, 'cells').map(cellEntry));
+			} catch (cause) {
+				return failure(cause);
+			}
+		},
+		async loadEntry({ filter }) {
+			try {
+				const doc = await document<CellsDocument>('/api/v1/cells');
+				const cell = list(doc.cells, 'cells').find((c) => c.slug === filter.id);
+				return cell && cellEntry(cell);
 			} catch (cause) {
 				return failure(cause);
 			}

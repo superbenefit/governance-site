@@ -18,7 +18,7 @@ import Panel from '../../../components/Panel.astro';
 import Panels from '../../../components/Panels.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../../cache.ts';
-import { CELL_FORM, cellFormUrl, cellStatus, signingLine } from '../../../governance/cells.ts';
+import { cellFormUrl, cellStatus, signingLine } from '../../../governance/cells.ts';
 import { accountLink, etherscanAddress, etherscanBlock, memberAddressSet, shortAddress } from '../../../governance/links.ts';
 import { formatTime } from '../../../governance/proposal.ts';
 import { sideCounts } from '../../../site/counts.ts';
@@ -158,8 +158,8 @@ const toc = (cellList ?? []).map((cell) => ({ slug: cell.slug, text: cell.name }
 					})}
 				</Panels>
 				<ButtonRow class="join">
-					<Button href={CELL_FORM} rel="external noopener">
-						Set up a cell <Icon name="ext" />
+					<Button href="/members/cells/join/">
+						Set up a cell <Icon name="right" />
 					</Button>
 				</ButtonRow>
 			</>

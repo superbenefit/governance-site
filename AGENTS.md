@@ -33,7 +33,7 @@ After a server API change, run `npm run api:types`, commit `types/governance-api
 - `src/live.config.ts`: live collections `bodies`, `proposals`, `members`, `activities`, `cells`.
 - `src/loaders/governance.ts`: the live loader and the documents loader; the only file under `src/` that may name the `GOVERNANCE` binding, `GOVERNANCE_URL` or a `/api/v1/` path. It calls the server with `fetch` over the service binding, never RPC methods: Workers Cache only covers `fetch`.
 - `src/governance/`: pure TypeScript behind the pages.
-- `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered document pages (`[...slug].astro`, `/policies/`, `/code-of-conduct/`, `/contributing/`).
+- `src/pages/`: the on-demand routes, each with `export const prerender = false`, and the prerendered document pages (`[...slug].astro`, `/policies/`, `/code-of-conduct/`, `/contributing/`) and `/members/cells/join/`.
 - `src/layouts/`: `Base` (header, footer) and `Docs` (sidebar, page, table of contents, mobile section menu).
 - `src/components/`: the design's components (`Header`, `Footer`, `Side`, `Toc`, `Mbar`, `ProposalCard`, `StatusPill`, `Callout` and others), `BodyPage` (the shared body page) and `DocPage` (a governance document).
 - `src/site/`: pure TypeScript for the page structure: the header navigation and sidebar groups (`nav.ts`), the sidebar with its documents nested in (`sidebar.ts`), the site's names for the bodies (`bodies.ts`), proposal filters, statuses and counts.

@@ -148,6 +148,9 @@ export const DAO_URI = 'https://governance.superbenefit.org/api/v1/dao';
  */
 export const API_REFERENCE = 'https://governance.superbenefit.org/api/v1/';
 
+/** Where a cell's DAOIP-2 document is served, for other tools: this and the cell's slug. */
+export const CELL_DOCUMENTS = 'https://governance.superbenefit.org/api/v1/cells/';
+
 /**
  * Host of requests through the service binding. A service binding ignores
  * the host and hands the request to the bound Worker; only the path matters.

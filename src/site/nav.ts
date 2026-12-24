@@ -152,7 +152,7 @@ export const SIDEBAR: readonly SideGroup[] = [
 		items: [
 			{ label: 'Overview', href: '/members/' },
 			{ label: 'Directory', href: '/members/directory/', count: 'members' },
-			{ label: 'Cells', href: '/members/cells/' },
+			{ label: 'Cells', href: '/members/cells/', children: [{ label: 'Join', href: '/members/cells/join/' }] },
 		],
 	},
 	{ label: 'Community', header: '/members/', color: 'community', items: [{ label: 'Overview', href: '/community/' }] },

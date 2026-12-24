@@ -73,6 +73,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 | `/members/directory/` | `src/pages/members/directory/index.astro` | every member by voting power, ten at a time, with a search box and a body dropdown |
 | `/members/directory/[address]` | `src/pages/members/directory/[address].astro` | each membership (body, role, evidence), a token holder's voting power beside its balance and delegate, and the member's votes and approvals |
 | `/members/cells/` | `src/pages/members/cells/index.astro` | each of the DAO's cells: whether it is set up, its account, its members, what it is a member of, when it was last read, and a link to set it up |
+| `/members/cells/join/` | `src/pages/members/cells/join.astro` | how a cell sets itself up; prerendered |
 | `/search/` | `src/pages/search/index.astro` | documents from the Pagefind index, then proposals and members matching every word of the query (see Search) |
 | `/policies/` | `src/pages/policies/index.astro` | every agreement, policy and template, grouped by body, then rules for every body, templates and metagovernance |
 

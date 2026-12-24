@@ -9,6 +9,7 @@
  *   - DAO: SuperBenefit DAO (operational governance)
  *   - Administration: the General Circle, and platform administration
  *   - Directory: every member (/members/directory/)
+ *   - Cells: the DAO's cells and their members (/members/cells/)
  * - Proposals and Policies: every proposal, every agreement and policy
  * - Metagovernance: how governance itself is built, maintained and changed:
  *   amendments, keeping the governance repository, document and proposal
@@ -44,6 +45,7 @@ export const HEADER_NAV: readonly HeaderLink[] = [
 			{ label: 'DAO', href: '/dao/', section: 'DAO' },
 			{ label: 'Administration', href: '/administration/', section: 'Administration' },
 			{ label: 'Directory', href: '/members/directory/' },
+			{ label: 'Cells', href: '/members/cells/' },
 		],
 	},
 	{ label: 'Proposals', href: '/proposals/' },
@@ -150,6 +152,7 @@ export const SIDEBAR: readonly SideGroup[] = [
 		items: [
 			{ label: 'Overview', href: '/members/' },
 			{ label: 'Directory', href: '/members/directory/', count: 'members' },
+			{ label: 'Cells', href: '/members/cells/' },
 		],
 	},
 	{ label: 'Community', header: '/members/', color: 'community', items: [{ label: 'Overview', href: '/community/' }] },

@@ -1,0 +1,188 @@
+---
+/**
+ * /members/cells/: SuperBenefit DAO's cells, each with whether it is set up,
+ * its account, its members and what it is a member of. The server lists the
+ * signers of Operational Governance and every cell with a file in the
+ * governance repository, and reads their members from Ethereum.
+ * Rendered on request, so the data is live.
+ */
+import Docs from '../../../layouts/Docs.astro';
+import Button from '../../../components/Button.astro';
+import ButtonRow from '../../../components/ButtonRow.astro';
+import DataUnavailable from '../../../components/DataUnavailable.astro';
+import Icon from '../../../components/Icon.astro';
+import Ledger from '../../../components/Ledger.astro';
+import MoreLink from '../../../components/MoreLink.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Panel from '../../../components/Panel.astro';
+import Panels from '../../../components/Panels.astro';
+import { getLiveCollection } from 'astro:content';
+import { cachePage } from '../../../cache.ts';
+import { CELL_FORM, cellFormUrl, cellStatus, signingLine } from '../../../governance/cells.ts';
+import { accountLink, etherscanAddress, etherscanBlock, memberAddressSet, shortAddress } from '../../../governance/links.ts';
+import { formatTime } from '../../../governance/proposal.ts';
+import { sideCounts } from '../../../site/counts.ts';
+
+export const prerender = false;
+
+const [cells, members, proposals] = await Promise.all([
+	getLiveCollection('cells'),
+	getLiveCollection('members'),
+	getLiveCollection('proposals'),
+]);
+cachePage(Astro.cache, [cells, members, proposals]);
+
+const cellList = cells.entries?.map((e) => e.data);
+const memberList = members.entries?.map((e) => e.data);
+const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList);
+const daoMembers = memberAddressSet(memberList?.map((m) => m.address));
+const toc = (cellList ?? []).map((cell) => ({ slug: cell.slug, text: cell.name }));
+---
+
+<Docs title="Cells" description="SuperBenefit DAO's cells: each one's account and members, read from Ethereum." section="Members" counts={counts} toc={toc}>
+	<PageHead
+		crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Cells' }]}
+		kicker="Operational governance"
+		title="Cells"
+		lede="Cells are the autonomous teams that carry out SuperBenefit's purpose, and SuperBenefit DAO's members. Each has an account on Ethereum, and its members are read from there."
+	/>
+	{
+		!cellList ? (
+			<DataUnavailable />
+		) : (
+			<>
+				<Panels body="dao">
+					{cellList.map((cell) => {
+						const signing = signingLine(cell);
+						return (
+							<Panel id={cell.slug} title={cell.name}>
+								{cell.state === 'detected' ? (
+									<MoreLink slot="action" href={cellFormUrl(cell)} rel="external noopener">
+										Set up <Icon name="ext" />
+									</MoreLink>
+								) : (
+									cell.website && (
+										<MoreLink slot="action" href={cell.website} rel="external noopener">
+											Website <Icon name="ext" />
+										</MoreLink>
+									)
+								)}
+								{cell.description && <p class="about">{cell.description}</p>}
+								<Ledger flush>
+									<div>
+										<dt class="caps">Status</dt>
+										<dd>{cellStatus(cell)}</dd>
+									</div>
+									<div>
+										<dt class="caps">Account</dt>
+										<dd>
+											{cell.ensName && `${cell.ensName}, `}
+											<a class="mono" href={etherscanAddress(cell.address)} rel="external noopener">
+												{shortAddress(cell.address)}
+											</a>
+											{signing && <span class="signing">{signing}</span>}
+										</dd>
+									</div>
+									<div>
+										<dt class="caps">Members</dt>
+										<dd>
+											{cell.members.length > 0 ? (
+												<ul>
+													{cell.members.map((member) => {
+														const name = member.cell?.name ?? member.ensName;
+														const link = member.cell ? { href: `#${member.cell.slug}`, external: false } : accountLink(member.id, daoMembers);
+														return (
+															<li>
+																<a class={name ? undefined : 'mono'} href={link.href} rel={link.external ? 'external noopener' : undefined}>
+																	{name ?? shortAddress(member.address)}
+																</a>
+																{member.cell && ' (a cell)'}
+															</li>
+														);
+													})}
+												</ul>
+											) : (
+												cell.readAt === undefined ? 'Not read yet.' : "Not known, because the account isn't a Safe."
+											)}
+										</dd>
+									</div>
+									{cell.memberOf.length > 0 && (
+										<div>
+											<dt class="caps">Member of</dt>
+											<dd>
+												<ul>
+													{cell.memberOf.map((group) => (
+														<li>
+															<a href={group.slug ? `#${group.slug}` : '/dao/'}>{group.slug ? group.name : 'SuperBenefit DAO'}</a>
+														</li>
+													))}
+												</ul>
+											</dd>
+										</div>
+									)}
+									{cell.repository && (
+										<div>
+											<dt class="caps">Governance</dt>
+											<dd>
+												<a href={cell.repository} rel="external noopener">
+													{cell.repository.replace('https://github.com/', '')}
+												</a>
+											</dd>
+										</div>
+									)}
+									{cell.readAt !== undefined && (
+										<div>
+											<dt class="caps">Last read</dt>
+											<dd>
+												{formatTime(cell.readAt)}
+												{cell.block !== undefined && (
+													<>
+														, at block{' '}
+														<a href={etherscanBlock(cell.block)} rel="external noopener">
+															{cell.block}
+														</a>
+													</>
+												)}
+											</dd>
+										</div>
+									)}
+									{cell.error && (
+										<div>
+											<dt class="caps">Problem</dt>
+											<dd>{cell.error}</dd>
+										</div>
+									)}
+								</Ledger>
+							</Panel>
+						);
+					})}
+				</Panels>
+				<ButtonRow class="join">
+					<Button href={CELL_FORM} rel="external noopener">
+						Set up a cell <Icon name="ext" />
+					</Button>
+				</ButtonRow>
+			</>
+		)
+	}
+</Docs>
+
+<style>
+	.about {
+		max-width: 62ch;
+		margin-bottom: var(--space-md);
+	}
+	.signing {
+		display: block;
+	}
+	dd a {
+		text-decoration: underline 2px var(--color-orange);
+		text-underline-offset: 0.25em;
+	}
+	li + li {
+		margin-top: 0.25rem;
+	}
+	.join {
+		margin-top: var(--space-lg);
+	}
+</style>

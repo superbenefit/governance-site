@@ -19,6 +19,7 @@ SuperBenefit's governance site (governance.superbenefit.org): plain Astro 7, bui
 npm ci
 npm run dev        # dev server at localhost:4321
 npm run check      # astro check
+npm test           # Node's test runner, with a stand-in governance server and no network
 npm run build      # Build Output in .cloudflare/output/v1/: assets (static pages) and bundle (the Worker)
 npm run api:types  # regenerate types/governance-api.d.ts from the server's OpenAPI document
 ```
@@ -41,6 +42,7 @@ After a server API change, run `npm run api:types`, commit `types/governance-api
 - `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`, and from the old `/governance/` body pages to the new ones.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered. Call it in the page file, never in a component: a component's frontmatter runs after the response headers are sent, so its caching is lost. The body pages load their data with `loadBodyPageData()` (`src/site/body-data.ts`) for this reason.
 - `src/styles/`: the global stylesheets.
+- `test/`: the tests. `pages.test.ts` runs the site with Astro's dev server and reads its pages; `data.test.ts` tests `src/governance/` and `src/site/`; `server.ts` is the stand-in for the governance server.
 - `types/`: the API types generated from the governance server's OpenAPI document (`npm run api:types`). The `cloudflare:workers` types are the ones `@astrojs/cloudflare` generates in `.cloudflare/types/`.
 - `astro.config.mjs`: integrations, the Markdown processor and `routeRules`. A new governance route goes in `routeRules`.
 - `.docs/`: ARCHITECTURE.md, CONTENT.md, DEVELOPMENT.md and research notes.
@@ -56,8 +58,9 @@ After a server API change, run `npm run api:types`, commit `types/governance-api
 - **Search:** Pagefind, run at build time the way Starlight runs it. Don't write text search by hand.
 - **Types and config:** use the types `cf` generates; no hand-written module declarations. Plain values in `bindings.text()`, secrets through `cf`.
 - **Comments** describe this repository's code. Other repositories are linked by full URL. No references to files, tests or tools that aren't here.
-- **Not without asking the owner:** tests, CI, workflows, Dependabot or new dependencies.
-- **Done means checked:** `npm run check` and `npm run build` pass, and each changed page is compared with its mockup at 1440px and 390px. The PR description lists each Astro, Starlight, Cloudflare, Pagefind or MDN page the work was checked against.
+- **Tests:** write one where a fault would hurt: what a page says when the server fails or has nothing, how results, votes and voting power are worded, links between documents, old addresses. Not for layout, copy or what a type already guarantees. A bug fix comes with a test that fails without it. Tests never reach the real server.
+- **Not without asking the owner:** CI, workflows, Dependabot or new dependencies.
+- **Done means checked:** `npm run check`, `npm test` and `npm run build` pass, and each changed page is compared with its mockup at 1440px and 390px. The PR description lists each Astro, Starlight, Cloudflare, Pagefind or MDN page the work was checked against.
 - **PRs:** plain, descriptive titles and descriptions with no jargon. Dependent PRs are linked as a native GitHub stack.
 
 ## Deploy

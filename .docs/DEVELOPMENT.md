@@ -22,6 +22,7 @@ npm install
 |---------|--------|
 | `npm run dev` | Dev server at `localhost:4321` (runs on-demand routes in `workerd`) |
 | `npm run check` | `astro check` (type check) |
+| `npm test` | the tests in `test/`, with Node's test runner and a stand-in governance server |
 | `npm run build` | Build the Build Output into `.cloudflare/output/v1/`: static pages in `workers/default/assets/`, the Worker in `workers/default/bundle/` |
 | `npm run preview` | `astro preview`: run the built Worker locally in `workerd` |
 | `npm run deploy` | `cf deploy`: build and deploy to Cloudflare. Not part of the development workflow; Workers Builds deploys |

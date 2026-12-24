@@ -28,6 +28,7 @@ Visit `http://localhost:4321` to see the site. The agreements and policies are r
 
 ```bash
 npm run check   # astro check
+npm test        # tests, against a stand-in governance server
 npm run build   # build the Worker and the static pages into .cloudflare/output/
 ```
 

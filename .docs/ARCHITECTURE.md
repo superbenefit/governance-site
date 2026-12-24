@@ -8,7 +8,7 @@ The site is a plain Astro 7 project built as a Cloudflare Worker with `@astrojs/
 
 - **Rendering mode:** Astro's default static output. Every page is prerendered unless it sets `export const prerender = false`; those render on request in the Worker.
 - **Agreements and policies** come from the governance server's `/api/v1/documents` at build time and are prerendered (`src/pages/[...slug].astro`, `/policies/`, `/code-of-conduct/`, `/contributing/`). They only change when the server starts a new build.
-- **Governance routes** render on request: the overview `/`, the body pages `/community/`, `/dao/` and `/administration/`, `/metagovernance/`, `/proposals/`, `/proposals/[slug]`, `/members/`, `/members/directory/`, `/members/directory/[address]` and `/search/`. They read the governance server through Astro live collections (plan §7, see below).
+- **Governance routes** render on request: the overview `/`, the body pages `/community/`, `/dao/` and `/administration/`, `/metagovernance/`, `/proposals/`, `/proposals/[slug]`, `/members/`, `/members/directory/`, `/members/directory/[address]`, `/members/cells/` and `/search/`. They read the governance server through Astro live collections (plan §7, see below).
 - **No live data:** the server collects data every 12 hours (plan §1 Refresh) and nothing on the site tries to be current between runs. A finished proposal is archived by the server once and never changes; an open one shows only its basic information, who can vote and a link to the Aragon app.
 - **No sessions:** `session: false` in `astro.config.mjs`, so the adapter configures no KV namespace.
 - **No image service binding:** the adapter uses `imageService: 'passthrough'`; the site has no images to transform.
@@ -72,6 +72,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 | `/members/` | `src/pages/members/index.astro` | Membership Bodies: the three governing bodies, each with what it decides, how it decides, its member count, its open proposals and links to its page and its members in the directory |
 | `/members/directory/` | `src/pages/members/directory/index.astro` | every member by voting power, ten at a time, with a search box and a body dropdown |
 | `/members/directory/[address]` | `src/pages/members/directory/[address].astro` | each membership (body, role, evidence), a token holder's voting power beside its balance and delegate, and the member's votes and approvals |
+| `/members/cells/` | `src/pages/members/cells/index.astro` | each of the DAO's cells: whether it is set up, its account, its members, what it is a member of, when it was last read, and a link to set it up |
 | `/search/` | `src/pages/search/index.astro` | documents from the Pagefind index, then proposals and members matching every word of the query (see Search) |
 | `/policies/` | `src/pages/policies/index.astro` | every agreement, policy and template, grouped by body, then rules for every body, templates and metagovernance |
 
@@ -94,7 +95,7 @@ The body pages use the site's own names for the bodies (`src/site/bodies.ts`): t
 Governance pages are cached in Workers Cache by Astro route caching with the Cloudflare provider (plan §7 Caching).
 
 - **Provider:** `cache: { provider: cacheCloudflare() }` in `astro.config.mjs` (`cacheCloudflare` from `@astrojs/cloudflare/cache`). It sends `Cloudflare-CDN-Cache-Control` and `Cache-Tag` headers and turns on `"cache": { "enabled": true }` in the Worker's config in the Build Output (`.cloudflare/output/v1/workers/default/worker.config.json`). Responses that declare no cache intent get `Cloudflare-CDN-Cache-Control: no-store` from the adapter, so prerendered pages and uncached routes are never cached by accident.
-- **Route rules:** `routeRules` give `/`, `/community`, `/dao`, `/administration`, `/metagovernance`, `/proposals`, `/proposals/[slug]`, `/members`, `/members/directory` and `/members/directory/[address]` `{ maxAge: 43200 }`: 12 hours, since the server collects data every 12 hours. There is no `swr`. The rules match with or without a trailing slash.
+- **Route rules:** `routeRules` give `/`, `/community`, `/dao`, `/administration`, `/metagovernance`, `/proposals`, `/proposals/[slug]`, `/members`, `/members/directory`, `/members/directory/[address]` and `/members/cells` `{ maxAge: 43200 }`: 12 hours, since the server collects data every 12 hours. There is no `swr`. The rules match with or without a trailing slash.
 - **Pages:** each governance page calls `cachePage(Astro.cache, results, archived)` from `src/cache.ts` with every `getLiveEntry` / `getLiveCollection` result it rendered from:
   - each result's `cacheHint` tags are passed to `Astro.cache.set()` and accumulate into the `Cache-Tag` header;
   - an archived or legacy proposal page passes `archived`, which sets `Astro.cache.set({ maxAge: 2592000 })` (`ARCHIVE_RULE`, 30 days): its record never changes. An open proposal page keeps the route's 12 hours, so "Voting ended, final record pending" can show up to 12 hours after the end date;

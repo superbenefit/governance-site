@@ -82,6 +82,7 @@ export default defineConfig({
 		'/members': { maxAge: 43200 },
 		'/members/directory': { maxAge: 43200 },
 		'/members/directory/[address]': { maxAge: 43200 },
+		'/members/cells': { maxAge: 43200 },
 	},
 	// The old site's proposal URLs, and the governing bodies' old pages
 	// (src/legacy-redirects.mjs). /api goes to the governance server's API

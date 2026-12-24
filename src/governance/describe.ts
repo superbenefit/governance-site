@@ -22,8 +22,6 @@ export const TOKEN_DECIMALS = 18;
 /** Aragon's ratio base: 10^6 is 100% (supportThreshold, minParticipation, …). */
 const RATIO_BASE = 1_000_000;
 
-const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
-
 /** Whether a live collection error means "no such entry" (a 404), not "server unavailable". */
 export function isNotFound(error: unknown): boolean {
 	return error instanceof Error && error.name === 'LiveEntryNotFoundError';
@@ -64,11 +62,6 @@ function helperRole(body: Body, helper: string): string {
 	if (body.permissions.some((p) => p.permission === 'MINT_PERMISSION' && addressKey(p.where) === key)) return 'token';
 	if (body.permissions.some((p) => p.condition && addressKey(p.condition.id) === key)) return 'condition';
 	return 'helper contract';
-}
-
-/** The token among the body's helpers (token voting), if any. */
-export function tokenOf(body: Body): string | undefined {
-	return body.helpers.find((h) => helperRole(body, h) === 'token');
 }
 
 /** Labels for the body, the DAO, the body's helpers and its members. */
@@ -244,12 +237,6 @@ export function formatDuration(seconds: string): string {
 	return parts.length ? parts.join(' ') : '0 seconds';
 }
 
-const VOTING_MODES: Record<string, string> = {
-	'0': 'Standard: a vote cannot be changed, and a proposal is executed after voting ends',
-	'1': 'Early execution: a proposal can be executed as soon as its outcome is certain',
-	'2': 'Vote replacement: voters can change their vote until voting ends',
-};
-
 const KIND_NAMES: Record<string, string> = {
 	admin: 'Admin',
 	multisig: 'Multisig',
@@ -259,12 +246,6 @@ const KIND_NAMES: Record<string, string> = {
 /** `Multisig`, `Token voting`, `Admin`, or `Unknown plugin`. */
 export function kindName(body: Pick<Body, 'kind'>): string {
 	return KIND_NAMES[body.kind] ?? 'Unknown plugin';
-}
-
-/** One setting in plain language. */
-export interface SettingRow {
-	label: string;
-	value: string;
 }
 
 /** The members of `body` among `members`, with their membership in it. */
@@ -280,100 +261,4 @@ export function membershipsIn(body: Pick<Body, 'id'>, members: readonly Member[]
 		const wb = BigInt(b.membership.weight ?? '0');
 		return wa === wb ? 0 : wa > wb ? -1 : 1;
 	});
-}
-
-/** `signers`, `token holders`, `admins`. */
-export function memberNoun(body: Pick<Body, 'kind'>): string {
-	if (body.kind === 'multisig') return 'signers';
-	if (body.kind === 'tokenVoting') return 'token holders';
-	if (body.kind === 'admin') return 'admins';
-	return 'members';
-}
-
-/** Where the body's proposals are executed (its target config). */
-function targetText(body: Body, directory: Directory): string | undefined {
-	const config = body.settings?.targetConfig;
-	if (typeof config !== 'object' || config === null) return undefined;
-	const { target, operation } = config as { target?: unknown; operation?: unknown };
-	if (typeof target !== 'string') return undefined;
-	const on = lower(target) === ZERO_ADDRESS ? 'the DAO' : partyOf(target, directory).label;
-	return String(operation ?? '0') === '1' ? `${on}, by delegatecall` : on;
-}
-
-/**
- * The body's settings in plain language. `memberCount` is the number of
- * members the members document lists for it, when that document was read.
- */
-export function settingRows(body: Body, memberCount?: number, directory: Directory = directoryFor(body)): SettingRow[] {
-	const rows: SettingRow[] = [];
-	const known = new Set(['targetConfig']);
-	if (body.kind === 'multisig') {
-		const min = stringSetting(body, 'minApprovals');
-		known.add('minApprovals').add('onlyListed');
-		if (min !== undefined) {
-			rows.push({
-				label: 'Approvals needed',
-				value: memberCount === undefined ? `${min} signer approvals` : `${min} of ${memberCount} signers`,
-			});
-		}
-		const onlyListed = body.settings?.onlyListed;
-		if (typeof onlyListed === 'boolean') {
-			rows.push({ label: 'Who can create proposals', value: onlyListed ? 'Listed signers only' : 'Any address' });
-		}
-	} else if (body.kind === 'tokenVoting') {
-		known.add('votingMode').add('supportThreshold').add('minParticipation').add('minDuration').add('minProposerVotingPower').add('minApprovals');
-		const mode = stringSetting(body, 'votingMode');
-		if (mode !== undefined) rows.push({ label: 'Voting mode', value: VOTING_MODES[mode] ?? `Mode ${mode}` });
-		const support = stringSetting(body, 'supportThreshold');
-		if (support !== undefined) {
-			rows.push({ label: 'Support needed', value: `More than ${formatRatio(support)} of the Yes and No votes` });
-		}
-		const participation = stringSetting(body, 'minParticipation');
-		if (participation !== undefined) {
-			rows.push({ label: 'Minimum participation', value: `${formatRatio(participation)} of the voting power` });
-		}
-		const minApprovals = stringSetting(body, 'minApprovals');
-		if (minApprovals !== undefined && BigInt(minApprovals) > 0n) {
-			rows.push({ label: 'Minimum approval', value: `Yes votes of at least ${formatRatio(minApprovals)} of the voting power` });
-		}
-		const duration = stringSetting(body, 'minDuration');
-		if (duration !== undefined) rows.push({ label: 'Minimum voting period', value: formatDuration(duration) });
-		const proposer = stringSetting(body, 'minProposerVotingPower');
-		if (proposer !== undefined) {
-			rows.push({
-				label: 'Who can create proposals',
-				value: BigInt(proposer) === 0n ? 'Any address' : `Holders of at least ${formatToken(proposer)} tokens of voting power`,
-			});
-		}
-		const token = tokenOf(body);
-		if (token) rows.push({ label: 'Token', value: addressOf(token) });
-		if (memberCount !== undefined) rows.push({ label: 'Token holders', value: String(memberCount) });
-	} else if (body.kind === 'admin') {
-		rows.push({ label: 'How it decides', value: 'Each admin creates and executes a proposal alone, in one transaction' });
-		if (memberCount !== undefined) rows.push({ label: 'Admins', value: String(memberCount) });
-	}
-	const target = targetText(body, directory);
-	if (target) rows.push({ label: 'Proposals execute on', value: target });
-	for (const [key, value] of Object.entries(body.settings ?? {})) {
-		if (!known.has(key)) rows.push({ label: key, value: typeof value === 'string' ? value : JSON.stringify(value) });
-	}
-	return rows;
-}
-
-/** A one-line summary of how a body decides, for the governance overview. */
-export function summary(body: Body): string {
-	if (!body.supported) return `A ${body.build ? `${body.build} ` : ''}build the governance server cannot read.`;
-	if (body.kind === 'multisig') {
-		const min = stringSetting(body, 'minApprovals');
-		return min === undefined ? 'Signers approve proposals.' : `${min} signer approvals pass a proposal.`;
-	}
-	if (body.kind === 'tokenVoting') {
-		const support = stringSetting(body, 'supportThreshold');
-		const participation = stringSetting(body, 'minParticipation');
-		return support && participation
-			? `Token holders vote: more than ${formatRatio(support)} support with ${formatRatio(participation)} participation passes a proposal.`
-			: 'Token holders vote on proposals.';
-	}
-	if (body.kind === 'admin') return 'Each admin executes proposals alone.';
-	return 'A plugin the governance server does not describe.';
 }

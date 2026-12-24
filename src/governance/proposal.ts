@@ -13,8 +13,8 @@
  * counts. Earlier votes of a voter who voted again (vote replacement) are
  * shown as replaced, so the record stays complete.
  */
-import type { Activity, Body, Proposal } from '../loaders/governance.ts';
-import { formatToken, memberNoun } from './describe.ts';
+import type { Activity, Proposal } from '../loaders/governance.ts';
+import { formatToken } from './describe.ts';
 import type { Evidence } from './links.ts';
 
 type Action = NonNullable<Proposal['actions']>[number];
@@ -32,24 +32,9 @@ export function proposalView(proposal: Pick<Proposal, 'source' | 'status'>): Pro
 	return (proposal.status ?? 'OPEN').toUpperCase() === 'OPEN' ? 'open' : 'archived';
 }
 
-/** What an open proposal whose end date has passed reads, until it is archived. */
-export const VOTING_ENDED = 'Voting ended, final record pending';
-
 /** Whether an open proposal's end date has passed at `now` (Unix seconds). */
 export function votingEnded(proposal: Pick<Proposal, 'endDate'>, now: number): boolean {
 	return proposal.endDate !== undefined && proposal.endDate < now;
-}
-
-/** An open proposal's status line at `now`: `Open`, or `Voting ended, final record pending`. */
-export function openStatusText(proposal: Pick<Proposal, 'endDate'>, now: number): string {
-	return votingEnded(proposal, now) ? VOTING_ENDED : 'Open';
-}
-
-/** Who can vote on an open proposal: `6 signers of General Circle can approve this proposal.` */
-export function votersLine(body: Pick<Body, 'kind' | 'name'>, count: number): string {
-	const noun = count === 1 ? memberNoun(body).replace(/s$/, '') : memberNoun(body);
-	const verb = body.kind === 'multisig' ? 'approve' : 'vote on';
-	return `${count} ${noun} of ${body.name} can ${verb} this proposal.`;
 }
 
 /** One line of a table of labels and values. */
@@ -76,33 +61,6 @@ export function formatTime(seconds: number): string {
 
 const text = (value: unknown): string | undefined =>
 	typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint' ? String(value) : undefined;
-
-/**
- * The tally as rows:
- * - multisig `{approvals, minApprovals}`: `Approvals: 1 of 3 needed`;
- * - token voting `{yes, no, abstain}` in token base units: `Yes`, `No`, `Abstain`;
- * - a legacy proposal: each Snapshot choice and its final score, in the server's order.
- */
-export function tallyRows(proposal: Pick<Proposal, 'tally' | 'source'>): Row[] {
-	const tally = proposal.tally ?? {};
-	if (proposal.source !== 'snapshot') {
-		const approvals = text(tally.approvals);
-		if (approvals !== undefined) {
-			const min = text(tally.minApprovals);
-			return [{ label: 'Approvals', value: min === undefined ? approvals : `${approvals} of ${min} needed` }];
-		}
-		if (['yes', 'no', 'abstain'].some((k) => text(tally[k]) !== undefined)) {
-			return (['yes', 'no', 'abstain'] as const).flatMap((k) => {
-				const v = text(tally[k]);
-				return v === undefined ? [] : [{ label: k.charAt(0).toUpperCase() + k.slice(1), value: `${formatToken(v)} voting power` }];
-			});
-		}
-	}
-	return Object.entries(tally).flatMap(([label, v]) => {
-		const value = text(v);
-		return value === undefined ? [] : [{ label, value: formatDecimal(value) }];
-	});
-}
 
 /** One vote or approval on the page. */
 export interface VoteRow {
@@ -208,9 +166,3 @@ export function actionViews(actions: readonly Action[] = []): ActionView[] {
 	});
 }
 
-/** `declared by the proposer` / `derived from its actions`, for the proposal type line. */
-export function typeSourceText(proposal: Pick<Proposal, 'proposalTypeSource'>): string {
-	if (proposal.proposalTypeSource === 'declared') return 'declared by the proposer';
-	if (proposal.proposalTypeSource === 'derived') return 'derived from its actions';
-	return '';
-}

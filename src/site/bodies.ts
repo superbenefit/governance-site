@@ -17,8 +17,7 @@
  * and its server key (`bodyKey()`), and links to the home page.
  */
 import type { Body } from '../loaders/governance.ts';
-import { bodyKey } from '../loaders/governance.ts';
-import { addressOf } from '../governance/links.ts';
+import { addressOf, bodyKey } from '../governance/links.ts';
 
 export interface SiteBody {
 	/** The key in the site's filters: ?body=community. */

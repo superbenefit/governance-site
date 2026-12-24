@@ -49,6 +49,14 @@ export function addressOf(id: string): string {
 	return id.slice(id.lastIndexOf(':') + 1);
 }
 
+/**
+ * A body's key, its entry id: its slug (the proposals' slug prefix, e.g.
+ * `gcp`), lowercased, or its lowercase address while its metadata is pending.
+ */
+export function bodyKey(body: { id: string; slug?: string }): string {
+	return (body.slug ?? addressOf(body.id)).toLowerCase();
+}
+
 /** `0x2333…c6d2`. */
 export function shortAddress(address: string): string {
 	const a = addressOf(address);

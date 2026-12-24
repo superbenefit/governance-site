@@ -37,6 +37,7 @@ import { GOVERNANCE_URL } from 'astro:env/server';
 import type { LiveDataCollection, LiveDataEntry } from 'astro';
 import type { LiveLoader, Loader } from 'astro/loaders';
 import type { components } from '../../types/governance-api';
+import { addressOf, bodyKey } from '../governance/links.ts';
 import { documentId } from '../site/docs.ts';
 
 type Schemas = components['schemas'];
@@ -208,13 +209,7 @@ function list<T>(value: T[] | undefined, what: string): T[] {
 	return value;
 }
 
-
 const lower = (value: string) => value.toLowerCase();
-
-/** The plain address of a CAIP-10 id (`eip155:1:0x…`), or the value itself. */
-function addressOf(id: string): string {
-	return id.slice(id.lastIndexOf(':') + 1);
-}
 
 /** Whether a CAIP-10 id names `wanted` (a CAIP-10 id or an address), case-insensitive. */
 function sameAccount(id: string, wanted: string): boolean {
@@ -224,14 +219,6 @@ function sameAccount(id: string, wanted: string): boolean {
 /** The prefix of a proposal slug: `GCP` for `GCP-1`. */
 function slugPrefix(slug: string): string {
 	return slug.slice(0, Math.max(0, slug.lastIndexOf('-')));
-}
-
-/**
- * A body's key, its entry id: its slug (the proposals' slug prefix, e.g.
- * `gcp`), lowercased, or its lowercase address while its metadata is pending.
- */
-export function bodyKey(body: Pick<Body, 'id' | 'slug'>): string {
-	return lower(body.slug ?? addressOf(body.id));
 }
 
 function matchesBody(body: Body, wanted: string): boolean {
@@ -406,7 +393,6 @@ export function governanceLoader<C extends GovernanceCollection>(collection: C):
 // Documents: the governance repository's agreements, policies, proposal
 // templates and guides, read once per build.
 
-export type GovernanceDocument = Schemas['Document'];
 type DocumentSet = Schemas['Documents'];
 
 /** The server's public origin, read when `GOVERNANCE_URL` is not set. */

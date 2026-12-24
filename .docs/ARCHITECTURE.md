@@ -42,7 +42,7 @@ The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`, a
 
 ## Live collections
 
-`src/live.config.ts` defines four live collections that mirror the server's documents (plan §6, §7). All are backed by one loader, `src/loaders/governance.ts`, the only code in the site that knows the server: no other file under `src/` names the binding, `GOVERNANCE_URL` or an API path.
+`src/live.config.ts` defines five live collections that mirror the server's documents (plan §6, §7). All are backed by one loader, `src/loaders/governance.ts`, the only code in the site that knows the server: no other file under `src/` names the binding, `GOVERNANCE_URL` or an API path.
 
 | Collection | Server document | Entry id | Collection filter |
 |---|---|---|---|
@@ -50,10 +50,11 @@ The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`, a
 | `proposals` | `/api/v1/proposals`; entries from `/api/v1/proposals/{slug}` | the slug (`GCP-1`, `1-L`) | `body` (key, CAIP-10 id or address), `status` (`OPEN` or an outcome, case-insensitive), `type` (DAOIP-4), `source` |
 | `members` | `/api/v1/members` | the checksummed address | `body` (CAIP-10 id or address) |
 | `activities` | `/api/v1/activity` (archived and legacy proposals only) | the DAOIP-2 activity id | `proposal` (slug), `member` (CAIP-10 id or address), `kind` |
+| `cells` | `/api/v1/cells` | the cell's slug, or its account's lowercase address while it has no file | none |
 
 - `loadCollection` fetches the whole document and filters it in the loader. `loadEntry` fetches `/api/v1/proposals/{slug}` for a proposal (the entry then also has `actions` and, once archived, `activities`; an Aragon proposal's description, which the server sends as HTML, is the entry's `rendered` HTML, shown with `render()`) and picks a body, member or activity from its document. A body or member can be looked up by key, CAIP-10 id or address.
 - **Server access:** the `GOVERNANCE` service binding, called with `fetch` (never RPC methods: Workers Cache only covers `fetch`). In `astro dev` the loader reads `GOVERNANCE_URL` (an `astro:env` variable set in the shell), or else `https://governance.superbenefit.org`, with the global `fetch`. `cloudflare:workers` is imported on first use, because `astro sync` (run by `astro check` and `astro build`) loads the live config in Node, where that module does not exist. Its types are the ones `@astrojs/cloudflare` generates in `.cloudflare/types/`.
-- **Cache hints:** every entry has `tags` (`bodies` + `body:<key>`, `proposals` + `proposal:<slug>`, `members` + `member:<lowercase address>`, `activities` + `proposal:<slug>`). A collection result also carries its collection tag.
+- **Cache hints:** every entry has `tags` (`bodies` + `body:<key>`, `proposals` + `proposal:<slug>`, `members` + `member:<lowercase address>`, `activities` + `proposal:<slug>`, `cells` + `cell:<slug>`). A collection result also carries its collection tag.
 - **Errors:** nothing throws. A server that is unreachable, answers non-2xx or sends an unexpected body gives `error`, a `GovernanceError` (`GovernanceError.is(error)`, `error.status` is the HTTP status when there was one). An unknown entry gives Astro's `LiveEntryNotFoundError` (`LiveEntryNotFoundError.is(error)`), so pages can tell "not found" (404) from "data unavailable".
 - **Types:** `types/governance-api.d.ts` is generated from the server's `/api/v1/openapi.json` by `npm run api:types` and committed. The loader's `LiveLoader<…>` generics use it, so `astro check` fails where the loader uses a field the API no longer has. There is no second schema in the site.
 

@@ -86,7 +86,7 @@ governance-site/
 │   │   ├── base.css           # Element defaults, the page-width container, shared text styles
 │   │   └── prose.css          # Rendered Markdown and proposal text
 │   ├── content.config.ts      # The docs and snapshotProposals collections
-│   └── live.config.ts         # Live collections: bodies, proposals, members, activities
+│   └── live.config.ts         # Live collections: bodies, proposals, members, activities, cells
 ├── scripts/api-types.mjs      # `npm run api:types`
 ├── types/                     # Generated API types
 ├── astro.config.mjs           # Astro and adapter config

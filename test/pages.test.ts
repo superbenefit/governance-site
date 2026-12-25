@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { dev } from 'astro';
-import { ANA, startServer } from './server.ts';
+import { ANA, UNNAMED, startServer } from './server.ts';
 
 let server: Awaited<ReturnType<typeof startServer>>;
 let site: Awaited<ReturnType<typeof dev>>;
@@ -48,6 +48,38 @@ test('with no proposals or members yet, the pages say that there are none', asyn
 	server.state.mode = 'empty';
 	assert.match((await read('/proposals/')).text, /No proposals match/);
 	assert.match((await read('/members/directory/')).text, /No members match/);
+});
+
+test('the Cells page tells a cell without known members from one that was not read, and shows the last good members after a failed read', async () => {
+	const { html } = await read('/members/cells/');
+	/** A row of one cell's panel, as text. */
+	const row = (slug: string, label: string) => {
+		const panel = html.split(/(?=<section)/).find((part) => part.includes(`id="${slug}"`)) ?? '';
+		return new RegExp(`${label}</dt>(.*?)</dd>`, 's').exec(panel)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+	};
+	assert.equal(row('alpha', 'Members'), '0x1111…1111 ben.eth');
+	assert.match(row('alpha', 'Account') ?? '', /1 of its 2 owners must sign/);
+	assert.equal(row('alpha', 'Problem'), undefined);
+	assert.equal(row('beta', 'Members'), 'Alpha (a cell)');
+	assert.match(row('beta', 'Problem') ?? '', /every provider failed/);
+	assert.match(row('gamma', 'Members') ?? '', /Not known, because the account isn.+t a Safe/);
+	assert.equal(row(UNNAMED, 'Members'), 'Not read yet.');
+	assert.equal(row(UNNAMED, 'Status'), 'Needs setting up.');
+});
+
+test("the Cells page links a member to their page here, a member cell to its own entry, and an unnamed cell to a form with its address", async () => {
+	const { html } = await read('/members/cells/');
+	assert.match(html, new RegExp(`<a[^>]*href="/members/directory/${ANA}/"`));
+	assert.match(html, /<a[^>]*href="#alpha"[^>]*>\s*Alpha/);
+	assert.match(html, new RegExp(`href="https://github\\.com/superbenefit/governance/issues/new\\?template=6-cell-setup\\.yml&(?:amp;|#38;)?address=${UNNAMED}"`));
+});
+
+test('with no cells yet, the Cells page works and does not say that the data is unavailable', async () => {
+	server.state.mode = 'empty';
+	const { status, text } = await read('/members/cells/');
+	assert.equal(status, 200);
+	assert.match(text, /Set up a cell/);
+	assert.doesNotMatch(text, /Data unavailable/);
 });
 
 test('an unknown proposal or member is a 404', async () => {

@@ -1,0 +1,91 @@
+/**
+ * A stand-in for the governance server, with made-up governance data. The
+ * bodies' addresses are the real ones, because the site knows the bodies by
+ * address (src/site/bodies.ts).
+ */
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import type { components } from '../types/governance-api.d.ts';
+
+type Schemas = components['schemas'];
+
+export const COMMUNITY = 'eip155:1:0x59e266D8d2715773ec640Dd7B1EDaC507929Efd8';
+export const CIRCLE = 'eip155:1:0x05e781bDa6365D97bF80bF053E39d9490D1e6020';
+export const ANA = '0x1111111111111111111111111111111111111111';
+export const BEN = '0x2222222222222222222222222222222222222222';
+const evidence = { tx: `0x${'ab'.repeat(32)}`, logIndex: 7 };
+
+const now = Math.floor(Date.now() / 1000);
+const DAY = 86_400;
+
+export const bodies: Schemas['Body'][] = [
+	{
+		id: COMMUNITY, name: 'Community Governance', description: '', kind: 'tokenVoting', build: '1.5', slug: 'SBP', supported: true, installedBlock: 1, helpers: [],
+		settings: { votingMode: '2', supportThreshold: '500000', minParticipation: '100000', minDuration: '1209600', minProposerVotingPower: '0' },
+		permissions: [],
+	},
+	{
+		id: CIRCLE, name: 'General Circle', description: '', kind: 'multisig', build: '1.3', slug: 'GCP', supported: true, installedBlock: 1, helpers: [],
+		settings: { minApprovals: '2', onlyListed: true },
+		permissions: [{ permission: 'EXECUTE_PROPOSAL_PERMISSION', permissionId: '0x01', where: CIRCLE, who: 'ANY_ADDR', evidence }],
+	},
+];
+
+const chain = { type: 'proposal' as const, source: 'aragon' as const, calls: [], evidence: { created: evidence }, links: { aragon: 'https://app.aragon.org/x' } };
+const legacy = { type: 'proposal' as const, source: 'snapshot' as const, calls: [], links: { snapshot: 'https://snapshot.org/#/superbenefit.eth/proposal/x' }, status: 'closed' };
+
+export const proposals: Schemas['Proposal'][] = [
+	{ ...chain, id: 'a', slug: 'SBP-1', name: 'Still open', body: COMMUNITY, status: 'OPEN', startDate: now - DAY, endDate: now + DAY },
+	{ ...chain, id: 'b', slug: 'GCP-1', name: 'Past its end', body: CIRCLE, status: 'OPEN', startDate: now - 9 * DAY, endDate: now - DAY },
+	{ ...chain, id: 'c', slug: 'GCP-2', name: 'Add a signer', body: CIRCLE, status: 'EXECUTED', startDate: now - 9 * DAY, endDate: now - 2 * DAY, tally: { approvals: '2', minApprovals: '2' } },
+	{ ...legacy, id: 'd', slug: '1-L', name: 'An old vote', startDate: 1_650_000_000, endDate: 1_650_100_000, tally: { For: '3', Against: '1' } },
+];
+
+const holder = (address: string, weight: string): Schemas['Member'] => ({
+	id: `eip155:1:${address}`, address, memberships: [{ body: COMMUNITY, role: 'holder', weight, balance: weight, evidence }],
+});
+export const members = [holder(ANA, '3000000000000000000'), holder(BEN, '1000000000000000000')];
+
+const doc = (path: string, title: string, body: string) => ({ path, title, frontmatter: { title }, body });
+const documents = [
+	doc('index.md', 'Home', ''),
+	doc('CODE_OF_CONDUCT.md', 'Code of conduct', 'Be kind.'),
+	doc('CONTRIBUTING.md', 'Contributing', 'Help.'),
+	doc(
+		'agreements/dao/operating-agreement.md',
+		'Operating agreement',
+		'[policy](../../policies/metagovernance/Voting-Policy.md#delegation) [folder](../../policies/) [conduct](../../CODE_OF_CONDUCT.md) [unpublished](../notes.md) [web](https://example.org/a.md) [proposals](../../proposals/)',
+	),
+	doc('policies/index.md', 'Policies', ''),
+	doc('policies/metagovernance/voting-policy.md', 'Voting policy', 'Vote.'),
+];
+
+/** What the server answers: its data, documents without entries, or errors only. */
+export type Mode = 'ok' | 'empty' | 'down';
+
+export async function startServer() {
+	const state: { mode: Mode; html: string } = { mode: 'ok', html: '' };
+	const context = { '@context': 'https://www.daostar.org/schemas' };
+	const list = <T>(items: T[]) => (state.mode === 'empty' ? [] : items);
+	const answer = (path: string): unknown => {
+		switch (path) {
+			case '/api/v1/documents': return { ...context, repository: 'https://github.com/superbenefit/governance', documents };
+			case '/api/v1/bodies': return { ...context, bodies: list(bodies) };
+			case '/api/v1/proposals': return { ...context, type: 'DAO', proposals: list(proposals) };
+			case '/api/v1/members': return { ...context, type: 'DAO', members: list(members) };
+			case '/api/v1/activity': return { ...context, type: 'DAO', activities: [] };
+			case '/api/v1/cells': return { ...context, cells: [] };
+		}
+		const proposal = proposals.find(({ slug }) => path === `/api/v1/proposals/${slug}`);
+		if (!proposal) return undefined;
+		return { ...context, ...proposal, actions: [], ...(proposal.source === 'snapshot' ? { markdown: '# Old heading\n\n![chart](ipfs://bafychart)' } : { description: state.html }) };
+	};
+	const server = createServer((request, response) => {
+		const body = state.mode === 'down' ? undefined : answer(request.url ?? '');
+		response.statusCode = state.mode === 'down' ? 500 : body ? 200 : 404;
+		response.setHeader('content-type', 'application/json');
+		response.end(JSON.stringify(body ?? {}));
+	});
+	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+	return { state, origin: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, close: () => server.close() };
+}

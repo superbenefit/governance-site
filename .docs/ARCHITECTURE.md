@@ -152,4 +152,5 @@ There are no inline `style` attributes and no `!important`. A bar whose length c
 ## Checks
 
 - `npm run check`: `astro check`.
+- `npm test`: the tests.
 - `npm run build`.

@@ -27,6 +27,7 @@ Then open `http://localhost:4321`. [.docs/DEVELOPMENT.md](.docs/DEVELOPMENT.md) 
 
 ```bash
 npm run check   # astro check
+npm test
 npm run build
 npm run preview
 ```

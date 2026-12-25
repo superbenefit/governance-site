@@ -91,3 +91,15 @@ test('an account that is not a member links to Etherscan, not to a page that doe
 	assert.equal(accountLink(CIRCLE, current).external, true);
 	assert.equal(accountLink(ANA, undefined).external, true);
 });
+
+test('a page is not kept past the end of a vote it shows as open', () => {
+	const maxAge = (...endDates: number[]) => {
+		let age: number | undefined;
+		const entries = endDates.map((endDate) => ({ data: { status: 'OPEN', endDate } }));
+		cachePage({ set: (input) => { if (input && 'maxAge' in input) age = input.maxAge; } }, [{ entries }], false, now);
+		return age;
+	};
+	assert.equal(maxAge(now + 600, now + 9000), 601);
+	assert.equal(maxAge(now - 600), undefined);
+	assert.equal(maxAge(now + 86_400), undefined);
+});

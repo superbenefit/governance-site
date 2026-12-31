@@ -23,6 +23,7 @@ import PageHead from './PageHead.astro';
 import Panel from './Panel.astro';
 import Panels from './Panels.astro';
 import ProposalList from './ProposalList.astro';
+import SharedAccount from './SharedAccount.astro';
 import { getCollection } from 'astro:content';
 import type { BodyPageData } from '../site/body-data.ts';
 import { membershipsIn } from '../governance/describe.ts';
@@ -165,6 +166,7 @@ const toc = [
 													<a class={d.member.ensName ? undefined : 'mono'} href={memberPath(d.member.address)}>
 														{d.member.ensName ?? shortAddress(d.member.address)}
 													</a>
+													<SharedAccount member={d.member} />
 												</td>
 												<td class="num">{d.power}</td>
 												<td class="share-cell">

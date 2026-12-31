@@ -78,6 +78,11 @@ export function membershipViews(member: Pick<Member, 'address' | 'memberships'>,
 	});
 }
 
+/** Whether the member is a Safe with more than one owner, so not one person. */
+export function isSharedAccount(member: Pick<Member, 'safe'>): boolean {
+	return (member.safe?.owners ?? 0) > 1;
+}
+
 /** One of the member's votes or approvals. */
 export interface MemberVoteRow {
 	/** The activity id. */

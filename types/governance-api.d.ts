@@ -1721,6 +1721,19 @@ export interface components {
             address: string;
             /** @description Extension: the primary ENS name; omitted when there is none. */
             ensName?: string;
+            /** @description Extension: set when the address is a Safe, an account its owners share; omitted for any other account, and until the server has checked. */
+            safe?: {
+                /**
+                 * @description How many owners the Safe has.
+                 * @example 7
+                 */
+                owners: number;
+                /**
+                 * @description How many of them must sign.
+                 * @example 4
+                 */
+                threshold: number;
+            };
             /** @description Extension: one entry for each body the address belongs to. */
             memberships: components["schemas"]["Membership"][];
             cell?: components["schemas"]["CellRef"];
@@ -2140,7 +2153,7 @@ export interface components {
              */
             state: "detected" | "set-up" | "linked" | "self-hosted";
             /**
-             * @description Where the member list comes from. Omitted when the account is not a Safe, so the cell still needs setting up.
+             * @description Where the member list comes from. Omitted when the account is not a Safe, so the cell still needs setting up, and before the first read.
              * @enum {string}
              */
             source?: "safe";
@@ -2164,7 +2177,7 @@ export interface components {
             readAt?: number;
             /** @description The Ethereum block it was read at. */
             block?: number;
-            /** @description The error from the last read; the rest is then from the last good one. Omitted when there is none. */
+            /** @description The error from the last read; the rest is then from the last good one. A cell whose account has never been read says so here, with the reason. Omitted when there is none. */
             error?: string;
             /** @description From the cell's file or its own document; otherwise its ENS name or short address. */
             name: string;
@@ -2248,7 +2261,7 @@ export interface components {
              */
             state: "detected" | "set-up" | "linked" | "self-hosted";
             /**
-             * @description Where the member list comes from. Omitted when the account is not a Safe, so the cell still needs setting up.
+             * @description Where the member list comes from. Omitted when the account is not a Safe, so the cell still needs setting up, and before the first read.
              * @enum {string}
              */
             source?: "safe";
@@ -2272,7 +2285,7 @@ export interface components {
             readAt?: number;
             /** @description The Ethereum block it was read at. */
             block?: number;
-            /** @description The error from the last read; the rest is then from the last good one. Omitted when there is none. */
+            /** @description The error from the last read; the rest is then from the last good one. A cell whose account has never been read says so here, with the reason. Omitted when there is none. */
             error?: string;
         };
         CellMembers: {
@@ -2337,7 +2350,7 @@ export interface components {
                 /** @description The error from the last check, or from a failed request to rebuild the website; omitted when there is none. */
                 error?: string;
             };
-            /** @description The repositories that cell files are read from. Errors reading a cell's account are in /api/v1/cells. */
+            /** @description The repositories that cell files are read from. An account that has never been read is in `unread_cells`; other errors reading an account are in /api/v1/cells. */
             cell_repositories: {
                 /**
                  * Format: uri
@@ -2354,6 +2367,18 @@ export interface components {
                 error?: string;
                 /** @description Why each cell file that was not accepted was refused. The cell's last good file, if there is one, is still in use. */
                 file_errors: string[];
+            }[];
+            /** @description Cells whose account has never been read from Ethereum, so their members on chain are not known. */
+            unread_cells: {
+                /**
+                 * @description The cell's slug, as in /api/v1/cells.
+                 * @example aifs
+                 */
+                slug: string;
+                /** @description CAIP-10 id of the cell's account. */
+                id: string;
+                /** @description That the account has not been read yet, and why when a read failed. */
+                error: string;
             }[];
             /** @description Whether the DAO's on-chain daoURI points to this server. */
             registration: {

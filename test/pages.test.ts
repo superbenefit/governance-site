@@ -60,18 +60,18 @@ test('the Cells page tells a cell without known members from one that was not re
 	assert.equal(row('alpha', 'Members'), '0x1111…1111 ben.eth');
 	assert.match(row('alpha', 'Account') ?? '', /1 of its 2 owners must sign/);
 	assert.equal(row('alpha', 'Problem'), undefined);
-	assert.equal(row('beta', 'Members'), 'Alpha (a cell)');
+	assert.equal(row('beta', 'Members'), 'Alpha (a cell) 0x3333…3333 (a cell)');
 	assert.match(row('beta', 'Problem') ?? '', /every provider failed/);
 	assert.match(row('gamma', 'Members') ?? '', /Not known, because the account isn.+t a Safe/);
-	assert.equal(row(UNNAMED, 'Members'), 'Not read yet.');
-	assert.equal(row(UNNAMED, 'Status'), 'Needs setting up.');
+	assert.equal(row('delta', 'Members'), 'Not read yet.');
 });
 
-test("the Cells page links a member to their page here, a member cell to its own entry, and an unnamed cell to a form with its address", async () => {
+test("the Cells page leaves out a cell that is not set up, and links a member to their page here, a member cell to its own entry, and a cell that is left out to its account", async () => {
 	const { html } = await read('/members/cells/');
 	assert.match(html, new RegExp(`<a[^>]*href="/members/directory/${ANA}/"`));
 	assert.match(html, /<a[^>]*href="#alpha"[^>]*>\s*Alpha/);
-	assert.match(html, new RegExp(`href="https://github\\.com/superbenefit/governance/issues/new\\?template=6-cell-setup\\.yml&(?:amp;|#38;)?address=${UNNAMED}"`));
+	assert.doesNotMatch(html, new RegExp(`id="${UNNAMED}"|href="#${UNNAMED}"`));
+	assert.match(html, new RegExp(`<a[^>]*href="https://etherscan\\.io/address/${UNNAMED}"`));
 });
 
 test('with no cells yet, the Cells page works and does not say that the data is unavailable', async () => {

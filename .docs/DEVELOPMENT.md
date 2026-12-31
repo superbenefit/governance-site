@@ -81,7 +81,7 @@ governance-site/
 │   │                          #   proposals, members, search, policies, [...slug] (documents)
 │   ├── plugins/               # governance-links.mjs (links between documents), snapshot-proposals.mjs (legacy proposal text)
 │   ├── cache.ts               # cachePage(): route caching for governance pages
-│   ├── legacy-redirects.mjs   # Old proposal and body URLs
+│   ├── legacy-redirects.mjs   # Old proposal, body and document URLs
 │   ├── styles/
 │   │   ├── tokens.css         # The design's custom properties: colours, fonts, sizes, spacing
 │   │   ├── base.css           # Element defaults, the page-width container, shared text styles

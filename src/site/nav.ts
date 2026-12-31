@@ -64,7 +64,7 @@ export const HEADER_NAV: readonly HeaderLink[] = [
  * - DAO: the DAO agreements and the operational policies, which "govern
  *   SuperBenefit DAO".
  * - Administration: the General Circle Policy, and the platform
- *   administration policies (data, digital infrastructure, Hats roles).
+ *   administration policies (data, digital infrastructure, roles).
  * - Metagovernance: what is clearly about changing or maintaining governance
  *   itself: the Amendment Policy, the record-keeping policies (keeping the
  *   governance repository), the metagovernance index and the contributing

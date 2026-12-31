@@ -39,7 +39,7 @@ After a server API change, run `npm run api:types`, commit `types/governance-api
 - `src/components/`: the design's components (`Header`, `Footer`, `Side`, `Toc`, `Mbar`, `ProposalCard`, `StatusPill`, `Callout` and others), `BodyPage` (the shared body page) and `DocPage` (a governance document).
 - `src/site/`: pure TypeScript for the page structure: the header navigation and sidebar groups (`nav.ts`), the sidebar with its documents nested in (`sidebar.ts`), the site's names for the bodies (`bodies.ts`), proposal filters, statuses and counts.
 - `src/plugins/governance-links.mjs`: a Sätteri Markdown plugin that points links between governance documents at site pages, or at GitHub for files the server doesn't publish. `src/plugins/snapshot-proposals.mjs`: a Sätteri Markdown plugin for legacy Snapshot proposal text.
-- `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`, and from the old `/governance/` body pages to the new ones.
+- `src/legacy-redirects.mjs`: the fixed map from the old site's proposal URLs to `/proposals/<n>-L`, from the old `/governance/` body pages to the new ones, and from governance documents that moved.
 - `src/cache.ts`: `cachePage()`, called by every governance page with the live results it rendered. Call it in the page file, never in a component: a component's frontmatter runs after the response headers are sent, so its caching is lost. The body pages load their data with `loadBodyPageData()` (`src/site/body-data.ts`) for this reason.
 - `src/styles/`: the global stylesheets.
 - `test/`: the tests. `pages.test.ts` runs the site with Astro's dev server and reads its pages; `data.test.ts` tests `src/governance/` and `src/site/`; `server.ts` is the stand-in for the governance server.

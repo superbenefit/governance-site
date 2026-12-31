@@ -43,8 +43,15 @@ const bodyPages = {
 	'/proposals/templates': '/policies/#templates',
 };
 
+/** Governance documents that moved, or that another page replaced. */
+const documentPages = {
+	'/policies/platforms/hats': '/policies/platforms/',
+	'/policies/platforms/hats/role-advice-policy': '/policies/platforms/role-amendment-policy/',
+};
+
 /** @type {Record<string, string>} */
 export const legacyRedirects = {
 	...Object.fromEntries(snapshotIds.map((id, index) => [`/proposals/${id}`, `/proposals/${index + 1}-L`])),
 	...bodyPages,
+	...documentPages,
 };

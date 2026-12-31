@@ -39,6 +39,7 @@ import type { LiveLoader, Loader } from 'astro/loaders';
 import type { components } from '../../types/governance-api';
 import { addressOf, bodyKey } from '../governance/links.ts';
 import { documentId } from '../site/docs.ts';
+import previewDocuments from './preview-documents.json';
 
 type Schemas = components['schemas'];
 
@@ -260,7 +261,13 @@ function proposalEntry(proposal: Proposal): LiveDataEntry<Proposal> {
 	return { id: proposal.slug, data: proposal, cacheHint: { tags: ['proposals', `proposal:${proposal.slug}`] } };
 }
 
+const PREVIEW_SAFES: Record<string, Member['safe']> = {
+	'0x731c837121C15e1e7e3cfc0E2588f4d0B35FdD48': { owners: 7, threshold: 4 },
+	'0xE4762eAcEbDb7585D32079fdcbA5Bb94eb5d76F2': { owners: 6, threshold: 4 },
+	'0x241989E548751b405Ff0ad8d153e75eFd95067Ff': { owners: 3, threshold: 2 },
+};
 function memberEntry(member: Member): LiveDataEntry<Member> {
+	member = { ...member, safe: PREVIEW_SAFES[member.address] };
 	return { id: member.address, data: member, cacheHint: { tags: ['members', `member:${lower(member.address)}`] } };
 }
 
@@ -416,7 +423,7 @@ async function buildRead<T>(path: string): Promise<T> {
 }
 
 async function fetchDocuments(): Promise<DocumentSet> {
-	const set = await buildRead<DocumentSet>('/api/v1/documents');
+	const set = previewDocuments as unknown as DocumentSet;
 	if (!Array.isArray(set?.documents) || set.documents.length === 0) {
 		throw new GovernanceError('The governance server has no documents: it has not loaded the governance repository yet.');
 	}

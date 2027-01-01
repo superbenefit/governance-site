@@ -20,9 +20,10 @@ const { class: className, ...rest } = Astro.props;
 		flex-wrap: wrap;
 		align-items: end;
 		gap: var(--space-sm) var(--space-md);
-		margin-bottom: var(--space-lg);
+		margin-block: 1.5rem;
 	}
-	.filters > :global(.search) {
+	.filters > :global(.search),
+	.filters > :global(details) {
 		flex-basis: 100%;
 	}
 </style>

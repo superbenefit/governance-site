@@ -1,115 +1,108 @@
 ---
 /**
- * /proposals: every proposal. Rendered on
- * request. The search box and the body and status dropdowns are one GET form
- * with a submit button, so filtering works without JavaScript
- * (src/site/proposals.ts).
+ * /proposals/: every proposal. Current ones are cards; the admins' setup
+ * actions and the older Snapshot votes are tables, most of them closed until
+ * asked for. The search box and the body and status dropdowns are one GET
+ * form, so filtering works without JavaScript (src/site/proposals.ts), and a
+ * filtered list shows every match.
  */
 import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/Button.astro';
-import ButtonRow from '../../components/ButtonRow.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
+import Disclosure from '../../components/Disclosure.astro';
 import Filters from '../../components/Filters.astro';
 import FilterSelect from '../../components/FilterSelect.astro';
 import PageHead from '../../components/PageHead.astro';
+import PageSection from '../../components/PageSection.astro';
 import ProposalList from '../../components/ProposalList.astro';
+import ProposalTable from '../../components/ProposalTable.astro';
 import SearchField from '../../components/SearchField.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
-import {
-	LEGACY_PREVIEW,
-	bodyOptions,
-	bodyKeyOf,
-	firstMonth,
-	isFiltered,
-	parseListQuery,
-	selectProposals,
-	showAllHref,
-	statusOptions,
-	yearSpan,
-} from '../../site/proposals.ts';
-
-// Small counts read as words in a sentence ("the four admin proposals").
-const countWord = (n: number) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+import { LEGACY_PREVIEW, bodyKeyOf, bodyOptions, firstMonth, isFiltered, parseListQuery, selectProposals, statusOptions, yearSpan } from '../../site/proposals.ts';
+import { statusOf } from '../../site/status.ts';
 
 export const prerender = false;
 
 const query = parseListQuery(Astro.url.searchParams);
-const [proposals, bodies, members] = await Promise.all([
-	getLiveCollection('proposals'),
-	getLiveCollection('bodies'),
-	getLiveCollection('members'),
-]);
-cachePage(Astro.cache, [proposals, bodies, members]);
+const [proposals, bodies] = await Promise.all([getLiveCollection('proposals'), getLiveCollection('bodies')]);
+cachePage(Astro.cache, [proposals, bodies]);
 
 const now = Math.floor(Date.now() / 1000);
 const all = proposals.entries?.map((e) => e.data);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const filtered = isFiltered(query);
 const picked = all ? selectProposals(all, bodyList, query, now) : undefined;
-const legacyShown = picked && !filtered && !query.all ? picked.legacy.slice(0, LEGACY_PREVIEW) : picked?.legacy;
-const shown = picked ? picked.onChain.length + (legacyShown?.length ?? 0) : 0;
 const total = picked ? picked.onChain.length + picked.legacy.length : 0;
-const adminCount = all?.filter((p) => bodyKeyOf(p, bodyList) === 'admin').length ?? 0;
-const allOnChain = all?.filter((p) => p.source !== 'snapshot') ?? [];
-const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
+const openCount = all?.filter((p) => statusOf(p, now).group === 'open').length ?? 0;
+
+// Without a filter, the admins' setup actions and the earlier votes start closed.
+const byAdmins = filtered ? [] : (picked?.onChain.filter((p) => bodyKeyOf(p, bodyList) === 'admin') ?? []);
+const current = picked?.onChain.filter((p) => !byAdmins.includes(p)) ?? [];
+const legacy = picked?.legacy.slice(0, filtered ? undefined : LEGACY_PREVIEW) ?? [];
+const earlier = picked?.legacy.slice(legacy.length) ?? [];
+const since = firstMonth(all?.filter((p) => p.source !== 'snapshot') ?? []);
+const years = yearSpan(all?.filter((p) => p.source === 'snapshot') ?? []);
+const allPassed = picked ? picked.legacy.every((p) => statusOf(p, now).group === 'passed') : false;
+
+const openLine = openCount === 0 ? 'None are open for voting right now.' : openCount === 1 ? 'One is open for voting right now.' : `${openCount} are open for voting right now.`;
+const onChainTitle = `On Ethereum${since && `, since ${since}`}`;
+const legacyTitle = `Snapshot votes${years && `, ${years}`}`;
+const toc = [
+	...(current.length + byAdmins.length > 0 ? [{ slug: 'on-chain', text: onChainTitle }] : []),
+	...(legacy.length > 0 ? [{ slug: 'legacy', text: legacyTitle }] : []),
+];
 ---
 
-<Docs
-	title="Proposals"
-	description="All proposals made by SuperBenefit's governing bodies, listed newest first."
->
-	<PageHead title="Proposals" lede="All proposals made by SuperBenefit's governing bodies, listed newest first." />
+<Docs title="Proposals" description="Every proposal made by SuperBenefit's governing bodies, and what came of it." toc={toc}>
+	<PageHead title="Proposals" lede={`Every proposal made by SuperBenefit's governing bodies.${all ? ` ${openLine}` : ''}`} />
 	{
 		!all || !picked ? (
 			<DataUnavailable />
 		) : (
 			<>
-				<Filters id="filters" action="/proposals/" aria-label="Filter proposals">
-					<SearchField id="q" name="q" value={query.q} placeholder="Search titles and summaries" aria-label="Search proposals" />
-					<FilterSelect id="body" name="body" label="Body" options={bodyOptions(all, bodyList, query, now)} value={query.body} />
-					<FilterSelect id="status" name="status" label="Status" options={statusOptions()} value={query.status} />
-					<Button type="submit" variant="ink">
-						Apply filters
-					</Button>
+				<Filters action="/proposals/" aria-label="Filter proposals">
+					<SearchField id="q" name="q" value={query.q} placeholder="Search proposals" aria-label="Search proposals" />
+					<Disclosure id="filters" title="Filter by body or status" open={filtered}>
+						<div class="choices">
+							<FilterSelect id="body" name="body" label="Body" options={bodyOptions(all, bodyList, query, now)} value={query.body} />
+							<FilterSelect id="status" name="status" label="Status" options={statusOptions()} value={query.status} />
+							<Button type="submit" variant="ink">
+								Apply filters
+							</Button>
+						</div>
+					</Disclosure>
 				</Filters>
-				{total === 0 && (
+				{filtered && (
 					<p>
-						No proposals match these filters. <a href="/proposals/">Show all proposals</a>
+						{total === 0 ? 'No proposals match these filters.' : `${total} ${total === 1 ? 'proposal matches' : 'proposals match'}.`} <a href="/proposals/">Show all proposals</a>
 					</p>
 				)}
-				{picked.onChain.length > 0 && (
-					<>
-						<h2 id="on-chain" class="h3 first">
-							On-chain{firstMonth(allOnChain) && `, since ${firstMonth(allOnChain)}`} <span class="muted count">· {picked.onChain.length}</span>
-						</h2>
-						<p class="about">
-							These proposals were made in SuperBenefit's Aragon app on Ethereum.
-							{adminCount > 0 && ` The ${adminCount === 1 ? 'admin proposal was' : `${countWord(adminCount)} admin proposals were`} used to set up the app.`}
-						</p>
-						<ProposalList proposals={picked.onChain} bodies={bodyList} now={now} />
-					</>
-				)}
-				{picked.legacy.length > 0 && legacyShown && (
-					<>
-						<h2 id="legacy" class="h3 later">
-							Legacy votes{yearSpan(allLegacy) && `, ${yearSpan(allLegacy)}`} <span class="muted count">· {picked.legacy.length}</span>
-						</h2>
-						<p class="about">
-							These votes were held on Snapshot before SuperBenefit moved its voting to Aragon. Their numbers end in -L to set them apart.
-						</p>
-						<ProposalList proposals={legacyShown} bodies={bodyList} now={now} />
-					</>
-				)}
-				{total > 0 && (
-					<ButtonRow class="more">
-						{legacyShown && picked.legacy.length > legacyShown.length && (
-							<Button href={showAllHref(query)}>Show {picked.legacy.length - legacyShown.length} more legacy votes</Button>
+				{!filtered && total === 0 && <p>There are no proposals yet.</p>}
+				{current.length + byAdmins.length > 0 && (
+					<PageSection id="on-chain" title={onChainTitle}>
+						{current.length > 0 && <ProposalList proposals={current} bodies={bodyList} now={now} />}
+						{byAdmins.length > 0 && (
+							<Disclosure id="admin" title={`${byAdmins.length} setup ${byAdmins.length === 1 ? 'action' : 'actions'} by the admins`}>
+								<p>The admins used these to set up the governance contracts.</p>
+								<ProposalTable proposals={byAdmins} />
+							</Disclosure>
 						)}
-						<span class="muted">
-							Showing {shown} of {total}
-						</span>
-					</ButtonRow>
+					</PageSection>
+				)}
+				{legacy.length > 0 && (
+					<PageSection id="legacy" title={legacyTitle}>
+						<p>
+							SuperBenefit voted on Snapshot before it moved to Aragon.
+							{!filtered && allPassed && ` All ${picked.legacy.length} of these passed.`}
+						</p>
+						<ProposalTable proposals={legacy} years />
+						{earlier.length > 0 && (
+							<Disclosure id="earlier" title={`${earlier.length} earlier ${earlier.length === 1 ? 'vote' : 'votes'}`}>
+								<ProposalTable proposals={earlier} years />
+							</Disclosure>
+						)}
+					</PageSection>
 				)}
 			</>
 		)
@@ -117,22 +110,10 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 </Docs>
 
 <style>
-	.first {
-		margin-top: var(--space-md);
-	}
-	.later {
-		margin-top: var(--space-xl-half);
-	}
-	.count {
-		font-family: var(--font-sans);
-		font-size: 1rem;
-		font-weight: 400;
-	}
-	.about {
-		max-width: 62ch;
-		margin: var(--space-sm) 0 var(--space-md);
-	}
-	.more {
-		margin-top: 1.5rem;
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: var(--space-sm) var(--space-md);
 	}
 </style>

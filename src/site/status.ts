@@ -100,12 +100,14 @@ export function formatRange(start: number, end: number): string {
 
 /**
  * The date a proposal card shows: for an open proposal, when voting ends or
- * ended (`Ended Dec 9, 2026`); for any other, the day voting closed.
+ * ended (`Ended Dec 9, 2026`); for a finished one, when it opened, because a
+ * multisig can carry a proposal out before its end date; for a Snapshot vote,
+ * the day voting closed.
  */
 export function cardDate(proposal: Pick<Proposal, 'source' | 'status' | 'startDate' | 'endDate'>, now: number): string {
 	const open = proposal.source !== 'snapshot' && (proposal.status ?? 'OPEN').toUpperCase() === 'OPEN';
 	const day = proposal.endDate ?? proposal.startDate;
 	if (day === undefined) return '';
 	if (open && proposal.endDate !== undefined) return `${proposal.endDate < now ? 'Ended' : 'Ends'} ${formatDate(proposal.endDate)}`;
-	return formatDate(day);
+	return proposal.source === 'snapshot' || proposal.startDate === undefined ? formatDate(day) : `Opened ${formatDate(proposal.startDate)}`;
 }

@@ -48,7 +48,7 @@ The server refuses a set of documents in which any file has no `title`, and keep
 ## How Documents Become Pages
 
 1. **Collections:** `src/content.config.ts` fills the `docs` collection with `documentsLoader` from `src/loaders/governance.ts`. Each entry keeps its repository path in `path`.
-2. **Validation:** each document must have a `title`; `description` is optional.
+2. **Validation:** each document must have a `title`; `description`, `status` and `filed` are optional. `status` is `draft`, `in effect` or `not written yet`, and the site shows it beside the document everywhere it is listed.
 3. **Prerendering:** `src/pages/[...slug].astro` prerenders one page per document with `src/components/DocPage.astro`, except the repository's folder pages, whose places are taken by the site's own pages (`FOLDER_PAGES` in `src/site/docs.ts`).
 4. **Navigation:** every document is listed by topic on `/policies/` and, on that page and the documents' own pages, in the sidebar. `TOPICS` in `src/site/docs.ts` sets the topics, and `BODY_DOCUMENTS` the documents each body's page lists.
 5. **Links:** links between documents, written for GitHub (`../voting-policy.md`), are pointed at the site's pages by `src/plugins/governance-links.mjs`. A link to a file the server doesn't publish goes to that file on GitHub.

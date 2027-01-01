@@ -68,7 +68,7 @@ export const cells: Schemas['Cell'][] = [
 	{ ...account(UNNAMED), ...unnamed, state: 'detected', error: 'The account has not been read from Ethereum yet, so its members on chain are not known.', members: [], memberOf: [dao] },
 ];
 
-const doc = (path: string, title: string, body: string) => ({ path, title, frontmatter: { title }, body });
+const doc = (path: string, title: string, body: string, frontmatter: { status?: string; filed?: string } = {}) => ({ path, title, frontmatter: { title, ...frontmatter }, body });
 const documents = [
 	doc('index.md', 'Home', ''),
 	doc('CODE_OF_CONDUCT.md', 'Code of conduct', 'Be kind.'),
@@ -76,10 +76,12 @@ const documents = [
 	doc(
 		'agreements/dao/operating-agreement.md',
 		'Operating agreement',
-		'[policy](../../policies/metagovernance/Voting-Policy.md#delegation) [folder](../../policies/) [conduct](../../CODE_OF_CONDUCT.md) [unpublished](../notes.md) [web](https://example.org/a.md) [proposals](../../proposals/)',
+		'[policy](../../policies/metagovernance/Decision-Making-Policy.md#delegation) [folder](../../policies/) [conduct](../../CODE_OF_CONDUCT.md) [unpublished](../notes.md) [web](https://example.org/a.md) [proposals](../../proposals/)',
+		{ status: 'in effect', filed: '2025-09-17' },
 	),
 	doc('policies/index.md', 'Policies', ''),
-	doc('policies/metagovernance/voting-policy.md', 'Voting policy', 'Vote.'),
+	doc('policies/metagovernance/decision-making-policy.md', 'Decision-making policy', 'Vote.', { status: 'draft' }),
+	doc('policies/operations/cell-policy.md', 'Cell policy', 'Cells.'),
 ];
 
 /** What the server answers: its data, documents without entries, or errors only. */

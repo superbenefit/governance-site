@@ -1,0 +1,45 @@
+---
+/** A section of a page: a heading, which the page's contents list links to, and what follows it. */
+interface Props {
+	id: string;
+	title: string;
+}
+const { id, title } = Astro.props;
+---
+
+<section aria-labelledby={id}>
+	<h2 id={id}>{title}</h2>
+	<slot />
+</section>
+
+<style>
+	section {
+		margin-top: 2.5rem;
+	}
+	@media (min-width: 1024px) {
+		section {
+			margin-top: var(--space-xl-half);
+		}
+	}
+	h2 {
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: var(--text-xl);
+		line-height: 1.2;
+		letter-spacing: -0.005em;
+	}
+	section > :global(* + *) {
+		margin-top: 0.75rem;
+	}
+	section > :global(p) {
+		max-width: 66ch;
+	}
+	section > :global(ul:not([class])) {
+		max-width: 66ch;
+		padding-left: 1.35rem;
+		list-style: disc;
+	}
+	section > :global(ul:not([class]) li + li) {
+		margin-top: 0.4rem;
+	}
+</style>

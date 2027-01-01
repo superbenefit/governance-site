@@ -22,7 +22,7 @@ const live = await loadBodyPageData();
 cachePage(Astro.cache, live);
 ---
 
-<BodyPage live={live} bodyKey="community" kicker="Community governance" description="The SuperBenefit Community decides on SuperBenefit's shared values, culture and wider ecosystem. SPRB holders vote, directly or through a delegate.">
+<BodyPage live={live} bodyKey="community" description="The SuperBenefit Community decides on SuperBenefit's shared values, culture and wider ecosystem. SPRB holders vote, directly or through a delegate.">
 	<Fragment slot="decides">
 		<p>
 			Everyone who takes part in SuperBenefit belongs to the SuperBenefit Community. It decides on matters that affect the wider community, its culture and its shared values, and it changes the <a href="/agreements/community/">community agreements</a>.

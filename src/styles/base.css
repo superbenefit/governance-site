@@ -44,6 +44,15 @@ ol {
 	list-style: none;
 }
 
+/* Links in text, lists and tables are underlined. */
+main :is(p, li, dd, td) a {
+	text-decoration: underline 2px var(--color-orange);
+	text-underline-offset: 0.22em;
+}
+main :is(p, li, dd, td) a:hover {
+	text-decoration-thickness: 3px;
+}
+
 :focus-visible {
 	outline: 3px solid var(--color-charcoal);
 	outline-offset: 3px;

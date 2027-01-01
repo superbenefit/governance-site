@@ -38,8 +38,6 @@ import { statusOf } from '../site/status.ts';
 interface Props {
 	/** The site key: community, dao or general-circle. */
 	bodyKey: 'community' | 'dao' | 'general-circle';
-	/** The kicker above the title: the kind of governance the body does. */
-	kicker: string;
 	/** One-sentence page description, short enough for Open Graph. */
 	description: string;
 	/**
@@ -49,7 +47,7 @@ interface Props {
 	 */
 	live: BodyPageData;
 }
-const { bodyKey, kicker, description } = Astro.props;
+const { bodyKey, description } = Astro.props;
 const site = siteBodyByKey(bodyKey)!;
 
 const [bodies, proposals, members] = Astro.props.live;
@@ -85,7 +83,7 @@ const toc = [
 ---
 
 <Docs title={site.name} description={description} toc={toc} image={previewImage(bodyKey)}>
-	<PageHead crumbs={[{ label: 'Members', href: '/members/' }, { label: site.name }]} kicker={kicker} title={site.name} lede={site.purpose} data-body={bodyKey} />
+	<PageHead crumbs={[{ label: 'Members', href: '/members/' }, { label: site.name }]} title={site.name} lede={site.purpose} data-body={bodyKey} />
 	{
 		!body ? (
 			<DataUnavailable />

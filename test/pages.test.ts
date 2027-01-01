@@ -123,7 +123,7 @@ test('links between governance documents lead to the site, or to GitHub for a fi
 	assert.deepEqual(
 		{ policy: href('policy'), folder: href('folder'), conduct: href('conduct'), unpublished: href('unpublished'), web: href('web'), proposals: href('proposals') },
 		{
-			policy: '/policies/metagovernance/voting-policy/#delegation',
+			policy: '/policies/metagovernance/decision-making-policy/#delegation',
 			folder: '/policies/',
 			conduct: '/code-of-conduct/',
 			unpublished: 'https://github.com/superbenefit/governance/blob/main/agreements/notes.md',
@@ -131,6 +131,16 @@ test('links between governance documents lead to the site, or to GitHub for a fi
 			proposals: '/proposals/',
 		},
 	);
+});
+
+test('a document says whether it is a draft or in effect, and says nothing when its status is not known', async () => {
+	assert.match((await read('/agreements/dao/operating-agreement/')).text, /Status In effect .*Filed on September 17, 2025/);
+	assert.match((await read('/policies/metagovernance/decision-making-policy/')).text, /Status Draft for Revolution 3/);
+	assert.doesNotMatch((await read('/policies/operations/cell-policy/')).text, /Status|Draft|In effect/);
+	const { text } = await read('/policies/');
+	assert.match(text, /Operating agreement In effect Filed on September 17, 2025/);
+	assert.match(text, /Decision-making policy Draft/);
+	assert.doesNotMatch(text, /Cell policy (Draft|In effect)/);
 });
 
 test('old addresses still lead to their new pages', async () => {
@@ -143,6 +153,7 @@ test('old addresses still lead to their new pages', async () => {
 	assert.deepEqual(await target('/agreements/dao/'), [301, '/policies/#agreements']);
 	assert.deepEqual(await target('/proposals/QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf'), [301, '/proposals/1-L']);
 	assert.deepEqual(await target(`/members/${ANA}/`), [301, `/members/directory/${ANA}/`]);
-	assert.deepEqual(await target('/policies/platforms/hats/role-advice-policy/'), [301, '/policies/platforms/role-amendment-policy/']);
+	assert.deepEqual(await target('/policies/platforms/hats/role-advice-policy/'), [301, '/policies/operations/authority-delegation/']);
+	assert.deepEqual(await target('/policies/metagovernance/voting-policy/'), [301, '/policies/metagovernance/decision-making-policy/']);
 	assert.deepEqual(await target('/policies/platforms/hats/'), [301, '/policies/#records']);
 });

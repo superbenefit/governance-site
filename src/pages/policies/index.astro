@@ -1,54 +1,54 @@
 ---
 /**
- * /policies/: every agreement, policy, guide and proposal template, grouped
- * by topic (TOPICS in src/site/docs.ts). Prerendered, like the documents.
+ * /policies/: every agreement and policy by topic (TOPICS in
+ * src/site/docs.ts), each with its status, and the guides and templates,
+ * closed until asked for. Prerendered, like the documents.
  */
 import Docs from '../../layouts/Docs.astro';
-import ListRow from '../../components/ListRow.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import DocumentList from '../../components/DocumentList.astro';
 import PageHead from '../../components/PageHead.astro';
+import PageSection from '../../components/PageSection.astro';
 import { getCollection } from 'astro:content';
 import { TOPICS, listedDocuments, topicOf } from '../../site/docs.ts';
 
-const docs = listedDocuments(await getCollection('docs'));
-const groups = TOPICS.map((topic) => ({ ...topic, docs: docs.filter((d) => topicOf(d.path) === topic) })).filter((g) => g.docs.length > 0);
-const toc = groups.map((g) => ({ slug: g.id, text: g.title }));
+const documents = listedDocuments(await getCollection('docs'));
+const topics = TOPICS.map((topic) => ({ ...topic, documents: documents.filter((d) => topicOf(d.path) === topic) })).filter((t) => t.documents.length > 0);
+const sections = topics.filter((t) => t.id !== 'templates');
+const templates = topics.find((t) => t.id === 'templates');
+const toc = topics.map((t) => ({ slug: t.id, text: t.title }));
 ---
 
-<Docs title="Agreements and policies" description="Every SuperBenefit agreement, policy and proposal template, grouped by topic." toc={toc} searchable>
+<Docs title="Agreements and policies" description="Every SuperBenefit agreement, policy and proposal template, by topic, and where each one stands." toc={toc} searchable>
 	<PageHead
-		kicker="Policies"
 		title="Agreements and policies"
-		lede="Agreements set out how members work together. Policies set out how decisions are made and how work gets done."
+		lede="Agreements set out what people commit to when they take part. Policies set out how decisions are made and how work gets done."
 	/>
+	{documents.some((d) => d.status) && <p class="note">Each document shows where it stands. Drafts are being prepared for adoption in Revolution 3.</p>}
 	{
-		groups.map((g) => (
-			<section>
-				<h2 id={g.id} class="h3">
-					{g.title}
-				</h2>
-				<div class="list">
-					{g.docs.map((d) => (
-						<ListRow>
-							<a class="doclink" href={d.href}>
-								{d.title}
-							</a>
-							<p>{d.description}</p>
-						</ListRow>
-					))}
-				</div>
-			</section>
+		sections.map((topic) => (
+			<PageSection id={topic.id} title={topic.title}>
+				<DocumentList documents={topic.documents} />
+			</PageSection>
 		))
+	}
+	{
+		templates && (
+			<div class="templates">
+				<Disclosure id={templates.id} title={`${templates.documents.length} ${templates.title.toLowerCase()}`}>
+					<DocumentList documents={templates.documents} />
+				</Disclosure>
+			</div>
+		)
 	}
 </Docs>
 
 <style>
-	h2 {
-		margin-top: 2.5rem;
-	}
-	section:first-of-type h2 {
-		margin-top: var(--space-lg);
-	}
-	.list {
+	.note {
 		margin-top: var(--space-md);
+		font-size: var(--text-sm);
+	}
+	.templates {
+		margin-top: 2.5rem;
 	}
 </style>

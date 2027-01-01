@@ -139,7 +139,7 @@ export function topicOf(path: string): Topic | undefined {
 }
 
 export interface DocEntry {
-	data: { title: string; description?: string; path: string };
+	data: { title: string; description?: string; path: string; status?: string; filed?: string };
 }
 
 export interface DocLink {
@@ -148,6 +148,23 @@ export interface DocLink {
 	href: string;
 	/** The document's path in the governance repository. */
 	path: string;
+	/** `draft`, `in effect` or `not written yet`; templates and guides have none. */
+	status?: string;
+	/** The day an agreement was filed with the Registrar, `2025-09-17`. */
+	filed?: string;
+}
+
+/** A status as the site shows it: `Draft`, `In effect`, `Not written yet`. */
+export function statusLabel(status: string): string {
+	return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+const LONG_DATE = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+/** `Filed on September 17, 2025`, for a document that has been filed. */
+export function filedLine(filed: string | undefined): string | undefined {
+	const date = filed ? new Date(filed) : undefined;
+	return date && !Number.isNaN(date.getTime()) ? `Filed on ${LONG_DATE.format(date)}` : undefined;
 }
 
 /** The kind of document, from its folder: Agreement, Policy, Template or Guide. */
@@ -161,9 +178,9 @@ export function docKind(path: string): string {
 /** Every document the site lists, as links, in the order of TOPICS. Folder pages are left out. */
 export function listedDocuments(docs: readonly DocEntry[]): DocLink[] {
 	return docs
-		.flatMap(({ data: { title, description, path } }) => {
+		.flatMap(({ data: { title, description, path, status, filed } }) => {
 			const place = Object.hasOwn(FOLDER_PAGES, path) ? undefined : placeOf(path);
-			return place ? [{ place, link: { title, description, href: documentHref(path), path } }] : [];
+			return place ? [{ place, link: { title, description, href: documentHref(path), path, status, filed } }] : [];
 		})
 		.sort((a, b) => a.place[0] - b.place[0] || a.place[1] - b.place[1] || a.link.path.localeCompare(b.link.path))
 		.map(({ link }) => link);

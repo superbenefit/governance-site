@@ -1,56 +1,44 @@
 ---
 /**
  * A list of facts: a `<dl>` whose rows (a `<div>` holding a `<dt>` and a
- * `<dd>`) sit between rules, the label in small capitals beside the value.
- * `flush` drops the outer margins and the rules above the first row and
- * below the last, for a list that fills a panel.
+ * `<dd>`) sit between thin lines, the label beside the value, or above it on
+ * a phone.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-interface Props extends HTMLAttributes<'dl'> {
-	flush?: boolean;
-}
-const { flush, class: className, ...rest } = Astro.props;
+type Props = HTMLAttributes<'dl'>;
+const { class: className, ...rest } = Astro.props;
 ---
 
-<dl class:list={['ledger', { flush }, className]} {...rest}><slot /></dl>
+<dl class:list={['ledger', className]} {...rest}><slot /></dl>
 
 <style>
-	.ledger {
-		margin-block: var(--space-lg);
-		border-bottom: var(--rule);
-	}
 	.ledger > :global(div) {
 		display: grid;
-		grid-template-columns: 8.5rem minmax(0, 1fr);
-		gap: var(--space-md);
-		padding-block: 0.9rem;
-		border-top: var(--rule);
+		gap: 0.1rem;
+		padding-block: 0.7rem;
+		border-bottom: var(--hairline);
 	}
-	@media (max-width: 480px) {
-		.ledger > :global(div) {
-			grid-template-columns: 1fr;
-			gap: 0.15rem;
-		}
+	.ledger > :global(div:first-child) {
+		border-top: var(--hairline);
 	}
 	.ledger :global(dt) {
-		padding-top: 0.2em;
+		color: var(--color-soft);
+		font-size: 0.875rem;
 	}
 	.ledger :global(dd) {
 		font-weight: 500;
-		line-height: 1.45;
-	}
-	/* A full address breaks where it must to fit the column. */
-	.ledger :global(dd > a.mono) {
+		line-height: 1.5;
 		overflow-wrap: anywhere;
 	}
-
-	.flush {
-		margin-block: 0;
-		border-bottom: 0;
-	}
-	.flush > :global(div:first-child) {
-		padding-top: 0;
-		border-top: 0;
+	@media (min-width: 700px) {
+		.ledger > :global(div) {
+			grid-template-columns: 12.5rem minmax(0, 1fr);
+			gap: var(--space-md);
+		}
+		.ledger :global(dt) {
+			padding-top: 0.05rem;
+			font-size: var(--text-sm);
+		}
 	}
 </style>

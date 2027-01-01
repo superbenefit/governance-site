@@ -1,64 +1,62 @@
 /**
- * What a governing body's page shows: how a vote works,
- * its delegates (token voting) or signers (multisig).
- *
- * The voting rules come from the body's contract settings, worded as the
- * Voting Policy words them ("Community Governance Rules"); the contract
- * decides, so the page reads the contract.
+ * What a governing body's page shows: how a vote works, and its delegates
+ * (token voting). Voting rules are read from the body's contract, so the page
+ * never states a number of its own.
  */
 import type { Body, Member } from '../loaders/governance.ts';
 import { formatDuration, formatRatio, formatToken, membershipsIn } from '../governance/describe.ts';
 import { VOTING_TOKEN } from './bodies.ts';
-
-export interface LedgerRow {
-	label: string;
-	value: string;
-}
 
 const setting = (body: Body, key: string): string | undefined => {
 	const value = body.settings?.[key];
 	return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
 };
 
-/** How a vote works in this body, from its contract settings. */
-export function voteRows(body: Body, memberCount?: number): LedgerRow[] {
-	const rows: LedgerRow[] = [];
-	if (body.kind === 'tokenVoting') {
-		const proposer = setting(body, 'minProposerVotingPower');
-		if (proposer !== undefined) {
-			rows.push({
-				label: 'Who can propose',
-				value: BigInt(proposer) === 0n ? 'Anyone' : `Anyone with at least ${formatToken(proposer)} ${VOTING_TOKEN} of voting power`,
-			});
-		}
-		const duration = setting(body, 'minDuration');
-		if (duration !== undefined) rows.push({ label: 'How long a vote runs', value: `At least ${formatDuration(duration)}` });
-		rows.push({ label: 'Voting power', value: `The ${VOTING_TOKEN} delegated to you when the proposal is created` });
-		const support = setting(body, 'supportThreshold');
-		if (support !== undefined) rows.push({ label: 'To pass', value: `More than ${formatRatio(support)} of the Yes and No votes are Yes` });
-		const participation = setting(body, 'minParticipation');
-		if (participation !== undefined) rows.push({ label: 'Turnout needed', value: `At least ${formatRatio(participation)} of all voting power takes part` });
-		const mode = setting(body, 'votingMode');
-		if (mode !== undefined) {
-			rows.push({
-				label: 'Changing your vote',
-				value: mode === '2' ? 'Allowed until the vote closes' : mode === '1' ? 'Not allowed; a proposal can pass early' : 'Not allowed',
-			});
-		}
-	} else if (body.kind === 'multisig') {
-		const min = setting(body, 'minApprovals');
-		if (min !== undefined) {
-			rows.push({
-				label: 'To pass',
-				value: memberCount === undefined ? `${min} signers approve` : Number(min) === memberCount ? (memberCount === 2 ? 'Both of its signers approve' : `All ${memberCount} of its signers approve`) : `${min} of its ${memberCount} signers approve`,
-			});
-		}
-		const onlyListed = body.settings?.onlyListed;
-		if (typeof onlyListed === 'boolean') rows.push({ label: 'Who can propose', value: onlyListed ? 'Its signers' : 'Anyone' });
-	} else if (body.kind === 'admin') {
-		rows.push({ label: 'To pass', value: 'Each admin can act alone' });
-	}
-	return rows;
+/** A token vote's steps, from the contract's settings. A rule the contract doesn't give is left out. */
+export function voteSteps(body: Body): { title: string; text: string }[] {
+	const minimum = proposerMinimum(body);
+	const duration = setting(body, 'minDuration');
+	const mode = setting(body, 'votingMode');
+	const support = setting(body, 'supportThreshold');
+	const participation = setting(body, 'minParticipation');
+	return [
+		{
+			title: 'Propose',
+			text: minimum ? `Anyone with at least ${minimum} of voting power can make a proposal.` : 'Anyone can make a proposal.',
+		},
+		{
+			title: 'Vote',
+			text: [
+				duration === undefined ? '' : `Voting lasts at least ${formatDuration(duration)}.`,
+				mode === '2' ? 'You can change your vote until it closes.' : mode === undefined ? '' : "You can't change your vote.",
+			]
+				.filter(Boolean)
+				.join(' '),
+		},
+		{
+			title: 'Pass',
+			text: [
+				support === undefined ? '' : `More than ${formatRatio(support)} of the Yes and No votes are Yes`,
+				participation === undefined ? '' : `at least ${formatRatio(participation)} of all voting power takes part`,
+			]
+				.filter(Boolean)
+				.join(', and ')
+				.concat('.'),
+		},
+		{ title: 'Carry out', text: 'Anyone can carry out a proposal that has passed.' },
+	].filter((step) => step.text.length > 1);
+}
+
+/** The voting power a token vote asks for before someone can make a proposal, `10,000 SPRB`; undefined when it asks for none. */
+export function proposerMinimum(body: Body): string | undefined {
+	const minimum = setting(body, 'minProposerVotingPower');
+	return minimum === undefined || BigInt(minimum) === 0n ? undefined : `${formatToken(minimum)} ${VOTING_TOKEN}`;
+}
+
+/** How many approvals a multisig asks for. */
+export function approvalsNeeded(body: Pick<Body, 'settings'>): number | undefined {
+	const min = Number(body.settings?.minApprovals);
+	return Number.isFinite(min) && min > 0 ? min : undefined;
 }
 
 /** One delegate: an account with voting power in a token-voting body. */

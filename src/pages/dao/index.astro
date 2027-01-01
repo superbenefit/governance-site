@@ -1,14 +1,7 @@
 ---
 /**
- * /dao/: SuperBenefit DAO, SuperBenefit's operational governance body
- * (BodyPage).
- *
- * Sources for "What it decides": CONTRIBUTING.md, "Who decides what"
- * (operational governance "covers resources, projects and how the
- * organization is structured"), the Operating Agreement, Article III (Cells
- * are the Company's Members; "Only Cells exercise voting rights";
- * Contributors take part through Cells) and agreements/dao/index.md (the Operating Agreement
- * "establishes SuperBenefit DAO as a Marshall Islands non-profit DAO LLC").
+ * /dao/: SuperBenefit DAO, the cells deciding together (BodyPage). What it
+ * decides is in the Decision-Making Policy, "SuperBenefit DAO".
  */
 import BodyPage from '../../components/BodyPage.astro';
 import { cachePage } from '../../cache.ts';
@@ -20,13 +13,11 @@ const live = await loadBodyPageData();
 cachePage(Astro.cache, live);
 ---
 
-<BodyPage live={live} bodyKey="dao" description="SuperBenefit DAO makes SuperBenefit's operational decisions about resources, projects and organizational structure.">
+<BodyPage live={live} bodyKey="dao" description="SuperBenefit DAO's members are its cells. Together they can make any decision for the DAO, and every cell approves.">
 	<Fragment slot="decides">
 		<p>
-			SuperBenefit DAO is SuperBenefit's operational governance body. Its members are <a href="/members/cells/">Cells</a>, the teams that carry out SuperBenefit's work, and only Cells vote. Individuals take part as contributors through a Cell. It decides on resources, projects and how the organization is structured.
+			SuperBenefit DAO's members are its <a href="/members/cells/">cells</a>, the teams that carry out SuperBenefit's work. Together they can make any decision for the DAO. Normally the <a href="/general-circle/">General Circle</a> votes for them, and they can vote directly when they need to.
 		</p>
-		<p>
-			Its <a href="/agreements/dao/operating-agreement/">Operating Agreement</a> establishes SuperBenefit DAO as a Marshall Islands non-profit DAO LLC. Decisions about SuperBenefit's shared values and culture are made by the <a href="/community/">SuperBenefit Community</a>.
-		</p>
+		<p>People take part as contributors through a cell.</p>
 	</Fragment>
 </BodyPage>

@@ -1,27 +1,31 @@
 ---
 /**
- * /members/: Membership Bodies. The three governing bodies people belong to,
- * each with what it decides, how it decides, how many members it has and
- * its open proposals, and a link to its own page and to its members in the
- * directory; then the member directory (/members/directory/).
+ * /members/: the five roles in SuperBenefit, each with who holds it now,
+ * what they can do, and its commitments closed until asked for; then the way
+ * to the member directory.
  *
  * The member list used to live here. Its links (?q=, ?body=, ?all=) go on
  * to the directory, so old links still land on the list they showed.
- * Rendered on request, so the counts are live.
+ * Rendered on request, so who holds each role is live.
  */
 import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/Button.astro';
 import ButtonRow from '../../components/ButtonRow.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import DraftNote from '../../components/DraftNote.astro';
 import Icon from '../../components/Icon.astro';
-import MoreLink from '../../components/MoreLink.astro';
+import Ledger from '../../components/Ledger.astro';
 import PageHead from '../../components/PageHead.astro';
-import { getLiveCollection } from 'astro:content';
+import PageSection from '../../components/PageSection.astro';
+import { getCollection, getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { membershipsIn } from '../../governance/describe.ts';
-import { decidesLine, orderBodies, siteBody } from '../../site/bodies.ts';
-import { bodyKeyOf } from '../../site/proposals.ts';
-import { statusOf } from '../../site/status.ts';
+import { memberPath, shortAddress } from '../../governance/links.ts';
+import { findBody } from '../../site/bodies.ts';
+import { delegateRows, proposerMinimum } from '../../site/body-page.ts';
+import { listedDocuments, pickDocuments } from '../../site/docs.ts';
+import { ROLES } from '../../site/roles.ts';
 
 export const prerender = false;
 
@@ -29,157 +33,127 @@ if (['q', 'body', 'all'].some((key) => Astro.url.searchParams.has(key))) {
 	return Astro.redirect(`/members/directory/${Astro.url.search}`, 301);
 }
 
-const [bodies, proposals, members] = await Promise.all([
-	getLiveCollection('bodies'),
-	getLiveCollection('proposals'),
-	getLiveCollection('members'),
-]);
-cachePage(Astro.cache, [bodies, proposals, members]);
+const [bodies, members] = await Promise.all([getLiveCollection('bodies'), getLiveCollection('members')]);
+cachePage(Astro.cache, [bodies, members]);
 
-const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
-const proposalList = proposals.entries?.map((e) => e.data);
-const featured = bodyList ? orderBodies(bodyList).filter((b) => siteBody(b).featured) : undefined;
-const KICKERS: Record<string, string> = { community: 'Community governance', dao: 'Operational governance', 'general-circle': 'Administration' };
-const openIn = (key: string) => (proposalList && bodyList ? proposalList.filter((p) => bodyKeyOf(p, bodyList) === key && statusOf(p, now).group === 'open').length : undefined);
-const toc = [
-	...(featured ?? []).map((b) => ({ slug: siteBody(b).key, text: siteBody(b).name })),
-	{ slug: 'directory', text: 'Member directory' },
-];
+const inBody = (key: string) => {
+	const body = bodyList && findBody(key, bodyList);
+	return body && memberList ? membershipsIn(body, memberList).map(({ member }) => member) : undefined;
+};
+const delegates = inBody('general-circle');
+const admins = inBody('admin');
+const community = bodyList && findBody('community', bodyList);
+const minimum = community && proposerMinimum(community);
+const voters = community && memberList ? delegateRows(community, memberList).length : undefined;
+const documents = listedDocuments(await getCollection('docs'));
+const toc = [...ROLES.map((r) => ({ slug: r.id, text: r.title })), { slug: 'cell-roles', text: 'Roles inside a cell' }, { slug: 'directory', text: 'Find someone' }];
 ---
 
-<Docs title="Membership Bodies" description="SuperBenefit's three governing bodies: what each decides, how it votes and who belongs to it." toc={toc}>
+<Docs title="Members" description="The roles that people, teams and governing bodies hold in SuperBenefit, and who holds them now." toc={toc}>
 	<PageHead
-		title="Membership Bodies"
-		lede="SuperBenefit has three governing bodies. Each decides a different kind of matter and votes in its own way. The member directory lists everyone who belongs to one of them."
+		title="Members"
+		lede="The roles that people, teams and governing bodies hold in SuperBenefit. A role is a set of responsibilities and permissions, and whoever holds it answers for it. Someone can hold more than one."
 	/>
+	<DraftNote>These descriptions are being prepared for adoption in Revolution 3.</DraftNote>
+	{(!bodyList || !memberList) && <DataUnavailable />}
 	{
-		!featured || !memberList ? (
-			<DataUnavailable />
-		) : (
-			<div class="cards">
-				{featured.map((body) => {
-					const site = siteBody(body);
-					const count = membershipsIn(body, memberList).length;
-					const open = openIn(site.key);
-					return (
-						<section class:list={['card', site.key]} data-body={site.key} aria-labelledby={site.key}>
-							<div class="head">
-								<span class="caps">{KICKERS[site.key] ?? 'Governing body'}</span>
-								<h2 id={site.key} class="h3">
-									<a href={site.path}>{site.name}</a>
-								</h2>
+		ROLES.map((role) => (
+			<section class="role" aria-labelledby={role.id}>
+				<div>
+					<h2 id={role.id}>{role.title}</h2>
+					<p class="now">
+						{role.id === 'member' && voters !== undefined && <a href="/community/">{voters} accounts hold voting power</a>}
+						{role.id === 'contributor' && 'Each cell knows its own'}
+						{role.id === 'cell' && <a href="/members/cells/">See the cells</a>}
+						{role.id === 'general-circle' && delegates && <a href="/general-circle/">{delegates.length} delegates</a>}
+						{role.id === 'admin' &&
+							admins?.map((admin, i) => (
+								<>
+									{i > 0 && ' and '}
+									<a href={memberPath(admin.address)}>{admin.ensName ?? shortAddress(admin.address)}</a>
+								</>
+							))}
+					</p>
+				</div>
+				<div>
+					<p>{role.who}</p>
+					<p>
+						<b>Can:</b> {role.can.charAt(0).toLowerCase() + role.can.slice(1)}
+					</p>
+					<Disclosure id={`${role.id}-commitments`} title="Commitments, start and end" plain>
+						<Ledger>
+							<div>
+								<dt>Starts</dt>
+								<dd>
+									{role.starts}
+									{role.id === 'contributor' && minimum && ` That is ${minimum} today.`}
+								</dd>
 							</div>
-							<div class="body">
-								<p>{site.purpose ?? body.description}</p>
-								<dl class="facts">
-									<div>
-										<dt class="caps">How it decides</dt>
-										<dd>{decidesLine(body, count)}</dd>
-									</div>
-									<div>
-										<dt class="caps">Members</dt>
-										<dd>{count}</dd>
-									</div>
-									{open !== undefined && (
-										<div>
-											<dt class="caps">Open proposals</dt>
-											<dd>{open}</dd>
-										</div>
-									)}
-								</dl>
-								<ButtonRow>
-									<Button href={site.path}>
-										{site.name} <Icon name="right" />
-									</Button>
-									<MoreLink href={`/members/directory/?body=${site.key}`}>
-										Its members <Icon name="right" />
-									</MoreLink>
-								</ButtonRow>
+							<div>
+								<dt>Takes on</dt>
+								<dd>{role.takesOn}</dd>
 							</div>
-						</section>
-					);
-				})}
-				<section class="card directory" data-body="directory" aria-labelledby="directory">
-					<div class="head">
-						<span class="caps">Everyone</span>
-						<h2 id="directory" class="h3">
-							<a href="/members/directory/">Member directory</a>
-						</h2>
-					</div>
-					<div class="body">
-						<p>Every member of every body, by address or ENS name, with their Community voting power. Each member's page shows their memberships and how they voted.</p>
-						<ButtonRow>
-							<Button href="/members/directory/">
-								All {memberList.length} members <Icon name="right" />
-							</Button>
-						</ButtonRow>
-					</div>
-				</section>
-			</div>
-		)
+							<div>
+								<dt>Ends</dt>
+								<dd>{role.ends}</dd>
+							</div>
+							{pickDocuments(documents, role.documents).map((doc) => (
+								<div>
+									<dt>Set out in</dt>
+									<dd>
+										<a href={doc.href}>{doc.title}</a>
+									</dd>
+								</div>
+							))}
+						</Ledger>
+					</Disclosure>
+				</div>
+			</section>
+		))
 	}
+	<PageSection id="cell-roles" title="Roles inside a cell">
+		<p>
+			A cell can define roles of its own, and lists them in its cell state. Knowledge stewardship and governance are workstreams, which are categories for the work of running the DAO, and not roles.
+		</p>
+	</PageSection>
+	<PageSection id="directory" title="Find someone">
+		<p>
+			The directory lists {memberList ? `all ${memberList.length} accounts` : 'every account'} in the governing bodies, with their voting power and how they voted.
+		</p>
+		<ButtonRow>
+			<Button href="/members/directory/">
+				Member directory <Icon name="right" />
+			</Button>
+		</ButtonRow>
+	</PageSection>
 </Docs>
 
 <style>
-	.cards {
-		display: grid;
-		gap: var(--space-lg);
-		margin-top: var(--space-lg);
+	.role {
+		padding-block: 1.5rem;
+		border-bottom: var(--hairline);
 	}
-	/* Each body's card is headed in its colour: green for the Community,
-	   orange for the DAO, gold for the General Circle, charcoal for the
-	   directory. */
-	.card {
-		overflow: hidden;
-		border: var(--rule);
-		border-radius: var(--radius-md);
-		background: var(--color-cream-light);
-	}
-	.head {
-		padding: 1rem 1.5rem;
-		border-bottom: var(--rule);
-		background: var(--color-green-sage);
-	}
-	.dao .head {
-		background: var(--color-orange);
-	}
-	.general-circle .head {
-		background: var(--color-gold);
-	}
-	.directory .head {
-		background: var(--color-charcoal);
-		color: var(--color-cream);
-	}
-	.head .caps {
-		display: block;
-		margin-bottom: var(--space-xs);
-	}
-	h2 a:hover {
-		text-decoration: underline 2px currentcolor;
-		text-underline-offset: 0.15em;
-	}
-	.body {
-		display: grid;
-		gap: var(--space-md);
-		padding: 1.25rem 1.5rem 1.5rem;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: 0.75rem 1.5rem;
-		padding-top: var(--space-md);
-		border-top: var(--rule);
-	}
-	.facts dd {
-		margin-top: 0.15rem;
-		font-weight: 600;
-	}
-	@media (max-width: 559px) {
-		.head,
-		.body {
-			padding-inline: var(--space-md);
+	@media (min-width: 1024px) {
+		.role {
+			display: grid;
+			grid-template-columns: 11rem minmax(0, 1fr);
+			gap: 1.5rem;
 		}
+	}
+	h2 {
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: 1.5rem;
+		line-height: 1.2;
+	}
+	.now {
+		margin-block: 0.35rem;
+		font-size: var(--text-sm);
+	}
+	div > p + p {
+		max-width: 64ch;
+		margin-top: 0.5rem;
 	}
 </style>

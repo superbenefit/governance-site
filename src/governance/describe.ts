@@ -73,9 +73,9 @@ export function directoryFor(body: Body, members: readonly Member[] = []): Direc
 	const dao = daoAddress(body);
 	if (dao) names.set(dao, { label: 'the DAO', href: etherscanAddress(dao) });
 	for (const helper of body.helpers) {
-		names.set(addressKey(helper), { label: `the ${siteBody(body).name} ${helperRole(body, helper)}`, href: etherscanAddress(helper) });
+		names.set(addressKey(helper), { label: `this body's ${helperRole(body, helper)}`, href: etherscanAddress(helper) });
 	}
-	names.set(addressKey(body.id), { label: siteBody(body).name, href: siteBody(body).path });
+	names.set(addressKey(body.id), { label: 'this body', href: siteBody(body).path });
 	return { body, dao, names };
 }
 
@@ -114,7 +114,7 @@ function action(permission: Permission, directory: Directory): string {
 		case 'UPDATE_ADDRESSES_PERMISSION':
 			return `add and remove the signers of ${where}`;
 		case 'MINT_PERMISSION':
-			return `mint new tokens of ${where}`;
+			return `mint new tokens in ${where}`;
 		case 'UPGRADE_PLUGIN_PERMISSION':
 		case 'UPGRADE_DAO_PERMISSION':
 			return `upgrade ${where}`;
@@ -146,35 +146,31 @@ export function conditionText(permission: Permission, directory: Directory): str
 			? 'Its condition currently allows nothing.'
 			: `Its condition currently allows only ${listOf(allowed)}.`;
 	}
-	// A plugin's own helper condition: its rules are the plugin's settings.
-	const body = directory.body;
-	const own = body.helpers.some((h) => addressKey(h) === addressKey(condition.id));
-	if (own && body.kind === 'multisig') {
-		return body.settings?.onlyListed === false
-			? `Its condition currently lets any address through (${body.name} is not limited to listed signers).`
-			: `Its condition currently allows only the listed signers of ${body.name}.`;
-	}
-	if (own && body.kind === 'tokenVoting') {
-		const min = stringSetting(body, 'minProposerVotingPower');
-		return min === undefined || BigInt(min) === 0n
-			? `Its condition currently lets any address through (${body.name} has no minimum voting power for proposals).`
-			: `Its condition currently allows only addresses with at least ${formatToken(min)} tokens of voting power.`;
-	}
 	return `It is limited by a condition contract, ${shortAddress(condition.id)}, whose rules are not tracked here.`;
+}
+
+/**
+ * Who a permission is for, at the start of a sentence. A plugin lets anyone
+ * call it and checks the caller with a condition of its own, which follows
+ * its settings: a multisig's listed members, or a minimum of voting power.
+ */
+function holder(permission: Permission, directory: Directory): { label: string; checked: boolean } {
+	const { body } = directory;
+	const own = permission.condition && body.helpers.some((h) => addressKey(h) === addressKey(permission.condition!.id));
+	if (permission.who === ANY_ADDR && own && body.kind === 'multisig' && body.settings?.onlyListed !== false) return { label: 'The listed members', checked: true };
+	if (permission.who === ANY_ADDR && own && body.kind === 'tokenVoting') {
+		const min = stringSetting(body, 'minProposerVotingPower');
+		const limited = min !== undefined && BigInt(min) > 0n;
+		return { label: limited ? `Anyone with at least ${formatToken(min)} tokens of voting power` : 'Anyone', checked: true };
+	}
+	return { label: subject(partyOf(permission.who, directory)), checked: false };
 }
 
 /** One permission in plain language, with its evidence. */
 export interface PermissionLine {
-	permission: Permission;
-	who: Party;
-	/** The grantee's label at the start of the sentence, e.g. `Anyone`, `The DAO`. */
-	subject: string;
-	/** True for a grant to `ANY_ADDR`. */
-	anyone: boolean;
-	/** The verb phrase after "can", e.g. `create proposals in General Circle`. */
-	action: string;
-	/** `<Who> can <action>.` */
+	/** `The DAO can mint new tokens in this body's token.` */
 	sentence: string;
+	/** What a condition contract currently allows, as a sentence. */
 	condition?: string;
 	/** One Etherscan and one Blockscout link to the grant's log. */
 	evidence: ExplorerLink[];
@@ -182,21 +178,16 @@ export interface PermissionLine {
 
 /** Every permission of the body, in plain language, grants to anyone first. */
 export function permissionLines(directory: Directory): PermissionLine[] {
-	const lines = directory.body.permissions.map((permission) => {
-		const who = partyOf(permission.who, directory);
-		const what = action(permission, directory);
-		return {
-			permission,
-			who,
-			subject: subject(who),
-			anyone: permission.who === ANY_ADDR,
-			action: what,
-			sentence: `${subject(who)} can ${what}.`,
-			condition: conditionText(permission, directory),
-			evidence: evidenceLinks(permission.evidence),
-		};
-	});
-	return lines.sort((a, b) => Number(b.anyone) - Number(a.anyone));
+	return [...directory.body.permissions]
+		.sort((a, b) => Number(b.who === ANY_ADDR) - Number(a.who === ANY_ADDR))
+		.map((permission) => {
+			const { label, checked } = holder(permission, directory);
+			return {
+				sentence: `${label} can ${action(permission, directory)}.`,
+				condition: checked ? undefined : conditionText(permission, directory),
+				evidence: evidenceLinks(permission.evidence),
+			};
+		});
 }
 
 function stringSetting(body: Body, key: string): string | undefined {

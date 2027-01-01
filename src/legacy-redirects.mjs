@@ -41,7 +41,7 @@ const bodyPages = {
 	'/governance/sbp': '/community/',
 	'/governance/0xebfe24114b17c662181447ae7176063c09148bf7': '/dao/',
 	'/governance/gcp': '/general-circle/',
-	'/governance/admin': '/metagovernance/#admin',
+	'/governance/admin': '/members/#admin',
 	'/proposals/templates': '/policies/#templates',
 	'/administration': '/general-circle/',
 };

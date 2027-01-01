@@ -1,6 +1,6 @@
 ---
 /**
- * A table between rules, with column heads in small capitals, that scrolls
+ * A table with thin lines between its rows that scrolls
  * sideways when it is wider than the page. The table's own markup
  * (`<thead>`, `<tbody>`, rows and cells) goes in the slot; a cell with the
  * class `num` is right-aligned with even-width figures. A page sets a
@@ -23,36 +23,34 @@ const { class: className, ...rest } = Astro.props;
 	}
 	table {
 		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-		border-bottom: var(--rule);
+		border-collapse: collapse;
 		font-size: var(--text-sm);
 	}
 	table :global(th),
 	table :global(td) {
-		padding: 0.8rem 1rem 0.8rem 0;
-		border-top: var(--rule);
+		padding: 0.65rem 0.9rem 0.65rem 0;
+		line-height: 1.45;
 		text-align: left;
-		vertical-align: middle;
+		vertical-align: top;
 	}
-	table :global(th + th),
-	table :global(td + td) {
-		padding-left: 1rem;
+	table :global(:is(th, td):last-child) {
+		padding-right: 0;
 	}
 	table :global(th) {
-		font-size: var(--text-xs);
+		color: var(--color-soft);
+		font-size: 0.875rem;
 		font-weight: 600;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+	}
+	table :global(thead th) {
+		border-bottom: var(--rule);
+	}
+	table :global(tbody tr) {
+		border-bottom: var(--hairline);
 	}
 	table :global(.num) {
 		text-align: right;
 		font-variant-numeric: tabular-nums;
-	}
-	table :global(a) {
-		font-weight: 500;
-		text-decoration: underline 2px var(--color-orange);
-		text-underline-offset: 0.25em;
+		white-space: nowrap;
 	}
 	table :global(a.mono) {
 		white-space: nowrap;

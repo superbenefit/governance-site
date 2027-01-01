@@ -1,14 +1,7 @@
 ---
 /**
- * /general-circle/: the General Circle, which coordinates across
- * SuperBenefit's governing bodies (BodyPage).
- *
- * Sources for "What it decides": the General Circle Policy ("facilitates
- * coordination across SuperBenefit initiatives, particularly in matters
- * affecting shared resources and cross-body collaboration"; "operates within
- * authority explicitly delegated by governance bodies"; "accountability
- * through regular reporting to the governance bodies that delegate its
- * authority"; and its list of what the Circle may do).
+ * /general-circle/: the General Circle (BodyPage). What it does is in the
+ * General Circle Policy and the Decision-Making Policy.
  */
 import BodyPage from '../../components/BodyPage.astro';
 import { cachePage } from '../../cache.ts';
@@ -20,22 +13,20 @@ const live = await loadBodyPageData();
 cachePage(Astro.cache, live);
 ---
 
-<BodyPage live={live} bodyKey="general-circle" description="The General Circle coordinates work across SuperBenefit's governing bodies, especially where shared resources are involved.">
+<BodyPage live={live} bodyKey="general-circle" description="The General Circle's delegates decide for SuperBenefit DAO on behalf of the cells, and coordinate across them.">
 	<Fragment slot="decides">
 		<p>
-			The General Circle coordinates across SuperBenefit's governing bodies, especially on shared resources and work that involves more than one body. It acts only within authority the bodies delegate to it, and it reports to them.
+			The General Circle is made up of delegates from the cells and from SuperBenefit. It has the same authority as the cells acting together, and neither waits for the other. It normally votes for the cells, and it also:
 		</p>
-		<p>Within that authority, the General Circle can:</p>
 		<ul>
-			<li>pass information between the bodies about shared resources</li>
-			<li>carry out decisions that affect more than one body</li>
-			<li>prepare analysis and recommendations for the bodies to consider</li>
-			<li>handle administrative work the bodies have delegated to it</li>
-			<li>bring the bodies together to discuss shared infrastructure</li>
-			<li>act as arbitrator or security council of last resort, where no one else has that role</li>
+			<li>passes information between the cells and the governing bodies</li>
+			<li>settles disputes, and answers messages sent to SuperBenefit</li>
+			<li>keeps the list of shared costs and makes the filings the law requires</li>
+			<li>looks after the governance repository, this site and the online venues</li>
+			<li>takes on operational work that nobody else has been given</li>
 		</ul>
 		<p>
-			The <a href="/policies/metagovernance/general-circle-policy/">General Circle Policy</a> sets out its role in full.
+			This work is sorted into workstreams, such as governance, and knowledge stewardship, which includes the websites. The General Circle reports on its work to the cells and the community at least once a year.
 		</p>
 	</Fragment>
 </BodyPage>

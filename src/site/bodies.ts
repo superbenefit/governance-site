@@ -5,12 +5,11 @@
  * the names SuperBenefit uses. The site matches each body by its plugin
  * contract address and shows the name below:
  *
- * - SuperBenefit Community: the token-voting body. The governance repository's
- *   Voting Policy calls it "Community Governance".
- * - SuperBenefit DAO: the operational body, a 2 of 2 multisig. SuperBenefit
- *   DAO LLC is the operational governance body; the Voting Policy calls it
- *   "Operational Governance". The server has no slug for it yet.
- * - General Circle: the 3 of 6 multisig.
+ * - SuperBenefit Community: the token-voting body, "Community Governance" in
+ *   Aragon.
+ * - SuperBenefit DAO: the cells deciding together through a multisig,
+ *   "Operational Governance" in Aragon.
+ * - General Circle: the multisig of the General Circle's delegates.
  * - Admin: the Aragon admin plugin, listed for reference and not featured.
  *
  * A body the server adds later that isn't listed here keeps the server's name
@@ -18,6 +17,7 @@
  */
 import type { Body } from '../loaders/governance.ts';
 import { addressOf, bodyKey } from '../governance/links.ts';
+import type { BodyColor } from './nav.ts';
 
 export interface SiteBody {
 	/** The key in the site's filters: ?body=community. */
@@ -31,13 +31,12 @@ export interface SiteBody {
 	featured: boolean;
 	/** Older keys that still find the body: the server's slug, and the old site keys. */
 	aliases: readonly string[];
-	/**
-	 * What the body decides, in one plain sentence. Each comes from the
-	 * governance repository: CONTRIBUTING.md ("Who decides what") for the
-	 * Community and the DAO, and the General
-	 * Circle Policy ("Purpose") for the General Circle.
-	 */
+	/** Who the body is and what it decides, in a sentence or two, from the Decision-Making Policy. */
 	purpose?: string;
+	/** What the accounts in the body are called, in the plural. */
+	people: string;
+	/** The colour of the body's title block. */
+	color?: BodyColor;
 }
 
 export const SITE_BODIES: readonly SiteBody[] = [
@@ -48,7 +47,9 @@ export const SITE_BODIES: readonly SiteBody[] = [
 		address: '0x59e266d8d2715773ec640dd7b1edac507929efd8',
 		featured: true,
 		aliases: ['sbp'],
-		purpose: "Makes decisions that affect the whole community, including SuperBenefit's shared values, culture and wider ecosystem.",
+		purpose: "Decides on SuperBenefit's culture, shared values and community agreements.",
+		color: 'community',
+		people: 'delegates',
 	},
 	{
 		key: 'dao',
@@ -57,7 +58,9 @@ export const SITE_BODIES: readonly SiteBody[] = [
 		address: '0xebfe24114b17c662181447ae7176063c09148bf7',
 		featured: true,
 		aliases: ['cell', '0xebfe24114b17c662181447ae7176063c09148bf7'],
-		purpose: 'Makes operational decisions about resources, projects and organizational structure.',
+		purpose: 'The cells, deciding together for SuperBenefit DAO. Every cell approves.',
+		color: 'dao',
+		people: 'cells',
 	},
 	{
 		key: 'general-circle',
@@ -66,16 +69,19 @@ export const SITE_BODIES: readonly SiteBody[] = [
 		address: '0x05e781bda6365d97bf80bf053e39d9490d1e6020',
 		featured: true,
 		aliases: ['gcp', 'administration'],
-		purpose: "Coordinates work across SuperBenefit's governing bodies, especially where shared resources are involved.",
+		purpose: 'Delegates who decide for SuperBenefit DAO on behalf of the cells, and coordinate across them.',
+		color: 'circle',
+		people: 'delegates',
 	},
 	{
 		key: 'admin',
 		name: 'Admin',
-		path: '/metagovernance/#admin',
+		path: '/members/#admin',
 		address: '0x2333d0ffd18b4672418b2649753cf04c11e7c6d2',
 		featured: false,
 		aliases: [],
-		purpose: 'Each admin can carry out an action on its own.',
+		purpose: 'Each admin can carry out an action on its own. This is temporary, while the contracts are being set up.',
+		people: 'admins',
 	},
 ];
 
@@ -85,7 +91,7 @@ export function siteBody(body: Pick<Body, 'id' | 'slug' | 'name'>): SiteBody {
 	const known = SITE_BODIES.find((b) => b.address === address);
 	if (known) return known;
 	const key = bodyKey(body);
-	return { key, name: body.name, path: '/', address, featured: false, aliases: [key] };
+	return { key, name: body.name, path: '/', address, featured: false, aliases: [key], people: 'members' };
 }
 
 /** The site body for a CAIP-10 id or address, if it is one of the server's bodies. */
@@ -114,7 +120,7 @@ export function orderBodies(bodies: readonly Body[]): Body[] {
 	return [...bodies].sort((a, b) => rank(a) - rank(b));
 }
 
-/** `/community/`, `/dao/`, `/general-circle/`, `/metagovernance/#admin`. */
+/** `/community/`, `/dao/`, `/general-circle/`, `/members/#admin`. */
 export function siteBodyPath(body: Pick<Body, 'id' | 'slug' | 'name'>): string {
 	return siteBody(body).path;
 }
@@ -125,24 +131,22 @@ export function siteBodyByKey(key: string): SiteBody | undefined {
 	return SITE_BODIES.find((b) => b.key === wanted || b.aliases.includes(wanted));
 }
 
-/** The token Community votes count, named as the Voting Policy names it ($SPRB). */
+/** The token Community votes count, named as the Decision-Making Policy names it ($SPRB). */
 export const VOTING_TOKEN = 'SPRB';
 
 /**
- * How a body decides, in a few words: `6 signers; any 3 can approve`,
- * `2 signers; both must approve`, `Voted on by SPRB token holders`,
- * `Each admin can act alone`.
+ * How a body decides, in a few words: `A vote of delegated SPRB`, `Every
+ * member approves`, `3 of its 6 delegates approve`, `Each admin can act
+ * alone`. `people` is what the body calls the accounts that approve.
  */
-export function decidesLine(body: Pick<Body, 'kind' | 'settings'>, memberCount?: number): string {
-	if (body.kind === 'tokenVoting') return `Voted on by ${VOTING_TOKEN} token holders`;
+export function decidesLine(body: Pick<Body, 'kind' | 'settings'>, count?: number, people = 'members'): string {
+	if (body.kind === 'tokenVoting') return `A vote of delegated ${VOTING_TOKEN}`;
 	if (body.kind === 'admin') return 'Each admin can act alone';
 	if (body.kind === 'multisig') {
 		const min = Number(body.settings?.minApprovals);
-		if (!Number.isFinite(min) || min <= 0) return memberCount === undefined ? 'Signers approve proposals' : `${memberCount} signers`;
-		if (memberCount === undefined) return `${min} signer approvals pass a proposal`;
-		const signers = `${memberCount} ${memberCount === 1 ? 'signer' : 'signers'}`;
-		if (min >= memberCount) return `${signers}; ${memberCount === 2 ? 'both' : 'all'} must approve`;
-		return `${signers}; any ${min} can approve`;
+		if (!Number.isFinite(min) || min <= 0) return `Its ${people} approve`;
+		if (count === undefined) return `${min} of its ${people} approve`;
+		return min >= count ? `Every ${people.replace(/s$/, '')} approves` : `${min} of its ${count} ${people} approve`;
 	}
 	return 'A plugin this site does not describe';
 }

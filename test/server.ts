@@ -50,14 +50,16 @@ const account = (address: string) => ({ id: `eip155:1:${address}`, address });
 /** The account of a cell that signs but has no file. */
 export const UNNAMED = '0x3333333333333333333333333333333333333333';
 const alpha = { slug: 'alpha', name: 'Alpha', daoURI: 'https://governance.superbenefit.org/api/v1/cells/alpha' };
+const unnamed = { slug: UNNAMED, name: '0x3333…3333', daoURI: `https://governance.superbenefit.org/api/v1/cells/${UNNAMED}` };
 const dao = { type: 'DAO' as const, name: 'Test DAO', daoURI: 'https://governance.superbenefit.org/api/v1/dao' };
 
-/** A cell read from Ethereum, one whose last read failed, one never read and one whose account is no Safe. */
+/** A cell read from Ethereum, one whose last read failed, one whose account is no Safe, one never read and one that is not set up. */
 export const cells: Schemas['Cell'][] = [
 	{ ...account('0x4444444444444444444444444444444444444444'), ...alpha, state: 'linked', source: 'safe', threshold: 1, readAt: now, block: 9, members: [{ ...account(ANA), source: 'safe' }, { ...account(BEN), source: 'safe', ensName: 'ben.eth' }], memberOf: [dao] },
-	{ ...account('0x5555555555555555555555555555555555555555'), slug: 'beta', name: 'Beta', daoURI: 'https://beta.example/dao.json', state: 'set-up', source: 'safe', threshold: 1, readAt: now - DAY, error: 'every provider failed', members: [{ ...account('0x4444444444444444444444444444444444444444'), source: 'safe', cell: alpha }], memberOf: [] },
+	{ ...account('0x5555555555555555555555555555555555555555'), slug: 'beta', name: 'Beta', daoURI: 'https://beta.example/dao.json', state: 'set-up', source: 'safe', threshold: 1, readAt: now - DAY, error: 'every provider failed', members: [{ ...account('0x4444444444444444444444444444444444444444'), source: 'safe', cell: alpha }, { ...account(UNNAMED), source: 'safe', cell: unnamed }], memberOf: [] },
 	{ ...account('0x6666666666666666666666666666666666666666'), slug: 'gamma', name: 'Gamma', daoURI: 'https://governance.superbenefit.org/api/v1/cells/gamma', state: 'set-up', readAt: now, error: 'the account is not a Safe', members: [], memberOf: [] },
-	{ ...account(UNNAMED), slug: UNNAMED, name: '0x3333…3333', daoURI: `https://governance.superbenefit.org/api/v1/cells/${UNNAMED}`, state: 'detected', error: 'The account has not been read from Ethereum yet, so its members on chain are not known.', members: [], memberOf: [dao] },
+	{ ...account('0x8888888888888888888888888888888888888888'), slug: 'delta', name: 'Delta', daoURI: 'https://governance.superbenefit.org/api/v1/cells/delta', state: 'set-up', error: 'The account has not been read from Ethereum yet, so its members on chain are not known.', members: [], memberOf: [] },
+	{ ...account(UNNAMED), ...unnamed, state: 'detected', error: 'The account has not been read from Ethereum yet, so its members on chain are not known.', members: [], memberOf: [dao] },
 ];
 
 const doc = (path: string, title: string, body: string) => ({ path, title, frontmatter: { title }, body });

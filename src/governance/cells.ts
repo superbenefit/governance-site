@@ -1,5 +1,5 @@
 /**
- * What the Cells page says about a cell, and the link that sets one up. Pure
+ * What the Cells page says about a cell, and the form that sets one up. Pure
  * functions of the server's cells (/api/v1/cells).
  */
 import type { Cell } from '../loaders/governance.ts';
@@ -8,23 +8,18 @@ import type { Cell } from '../loaders/governance.ts';
 export const CELL_FORM = 'https://github.com/superbenefit/governance/issues/new?template=6-cell-setup.yml';
 
 /**
- * The form with a cell's address filled in, and its ENS name as the cell's
- * name when it has one. GitHub fills a form's text fields from the query, by
- * field id.
+ * Whether the cell is set up. The server also lists a signer of Operational
+ * Governance that has no cell file yet, as `detected`.
  */
-export function cellFormUrl(cell: Pick<Cell, 'address' | 'ensName'>): string {
-	const url = new URL(CELL_FORM);
-	if (cell.ensName) url.searchParams.set('cell-name', cell.ensName);
-	url.searchParams.set('address', cell.address);
-	return url.href;
+export function isSetUp(cell: Pick<Cell, 'state'>): boolean {
+	return cell.state !== 'detected';
 }
 
-/** Whether the cell is set up, in a sentence. */
-export function cellStatus(cell: Pick<Cell, 'state' | 'source'>): string {
+/** How a cell that is set up publishes its data, in a sentence. */
+export function cellStatus(cell: Pick<Cell, 'state'>): string {
 	if (cell.state === 'self-hosted') return 'Set up. The cell hosts its own data.';
 	if (cell.state === 'linked') return "Set up. The cell's ENS name points to its data here.";
-	if (cell.state === 'set-up') return 'Set up.';
-	return cell.source ? 'Found on chain. Its name and description are not set up yet.' : 'Needs setting up.';
+	return 'Set up.';
 }
 
 /** `2 of its 4 owners must sign`, when the cell's account is a Safe. */

@@ -16,7 +16,6 @@ import { CELL_FORM } from '../../../governance/cells.ts';
 import { CELL_DOCUMENTS } from '../../../loaders/governance.ts';
 
 const toc = [
-	{ slug: 'listed', text: 'Already listed' },
 	{ slug: 'form', text: 'Set up a cell' },
 	{ slug: 'members', text: 'Members' },
 	{ slug: 'daouri', text: 'daoURI' },
@@ -32,14 +31,12 @@ const toc = [
 		lede="Fill in one form, and your cell's name, description and members show on the Cells page."
 	/>
 	<div class="prose">
-		<h2 id="listed">Already listed</h2>
-		<p>
-			If your cell signs for Operational Governance, it is on the <a href="/members/cells/">Cells page</a> already. If its account is a Safe, the Safe's owners are listed as its members too. The form then adds a name, a description and links.
-		</p>
-
 		<h2 id="form">Set up a cell</h2>
+		<p>
+			The <a href="/members/cells/">Cells page</a> shows the cells that are set up. A cell that signs for Operational Governance needs this step too.
+		</p>
 		<ol>
-			<li>Fill in the “Add a cell” form on GitHub with the cell's name, its account on Ethereum and where its members are. If nobody in your cell has a GitHub account, ask on <a href="https://discord.gg/DMezXT7UAt" rel="external noopener">Discord</a> and someone can fill it in for you.</li>
+			<li>Fill in the “Add a cell” form on GitHub with the cell's name, a short description, its account on Ethereum and where its members are. If nobody in your cell has a GitHub account, ask on <a href="https://discord.gg/DMezXT7UAt" rel="external noopener">Discord</a> and someone can fill it in for you.</li>
 			<li>A maintainer turns your answers into the cell's file, checks that its members can be read, and adds it to the governance repository.</li>
 			<li>Your cell shows on the Cells page with its members.</li>
 		</ol>
@@ -53,7 +50,7 @@ const toc = [
 	<div class="prose after">
 		<h2 id="members">Members</h2>
 		<p>
-			A cell's members are the owners of its Safe, read from Ethereum every 12 hours. When the owners change, the page follows. If your members are somewhere else, such as a hat, a badge or a split, say so in the form: the server needs an addition before it can read them.
+			A cell's members are the owners of its Safe, read from Ethereum every 12 hours. When the owners change, the page follows. If your members are somewhere else, such as a badge or a split, say so in the form: the server needs an addition before it can read them.
 		</p>
 		<p>
 			A cell can be a member of another cell, and of more than one. When a cell's account owns another cell's Safe, it is listed there without any setup. Otherwise the cell whose member it is names it in the form.

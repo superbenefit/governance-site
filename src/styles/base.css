@@ -45,11 +45,11 @@ ol {
 }
 
 /* Links in text, lists and tables are underlined. */
-main :is(p, li, dd, td) a {
+main :is(p, li, dt, dd, td) a {
 	text-decoration: underline 2px var(--color-orange);
 	text-underline-offset: 0.22em;
 }
-main :is(p, li, dd, td) a:hover {
+main :is(p, li, dt, dd, td) a:hover {
 	text-decoration-thickness: 3px;
 }
 
@@ -89,14 +89,6 @@ main :is(p, li, dd, td) a:hover {
 	font-size: var(--text-xl);
 	line-height: 1.15;
 }
-/* Small capitals for labels, kickers and column heads. */
-.caps {
-	font-size: var(--text-xs);
-	font-weight: 600;
-	line-height: 1.4;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-}
 .muted {
 	color: var(--color-soft);
 }
@@ -105,10 +97,4 @@ main :is(p, li, dd, td) a:hover {
 	font-family: var(--font-mono);
 	font-size: 0.9em;
 	letter-spacing: 0;
-}
-/* A link inside running text. */
-.doclink {
-	font-weight: 500;
-	text-decoration: underline 2px var(--color-orange);
-	text-underline-offset: 0.2em;
 }

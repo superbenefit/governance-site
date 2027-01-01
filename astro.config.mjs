@@ -6,6 +6,7 @@ import { legacyRedirects } from './src/legacy-redirects.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { governanceLinks } from './src/plugins/governance-links.mjs';
 import { snapshotProposals } from './src/plugins/snapshot-proposals.mjs';
+import { SEARCH_RECORDS } from './src/site/search-records.ts';
 import { fileURLToPath } from 'node:url';
 import * as pagefind from 'pagefind';
 
@@ -13,6 +14,8 @@ import * as pagefind from 'pagefind';
  * Builds the search index for the prerendered pages after the build, as
  * Starlight's integrations/pagefind.ts does, with Pagefind's Node API. Pages
  * mark the text to index with `data-pagefind-body` (src/layouts/Docs.astro).
+ * Pages that render on request have no file to read, so their sections are
+ * added as custom records (src/site/search-records.ts).
  * The index is written to `pagefind/` in the build output and served with the
  * other static files.
  * @returns {import('astro').AstroIntegration}
@@ -27,7 +30,11 @@ function pagefindIndex() {
 					if (!index) throw new Error(errors.join('\n'));
 					const added = await index.addDirectory({ path: fileURLToPath(dir) });
 					if (added.errors.length > 0) throw new Error(added.errors.join('\n'));
-					logger.info(`Pagefind read ${added.page_count} HTML files.`);
+					for (const { url, page, section, text } of SEARCH_RECORDS) {
+						const record = await index.addCustomRecord({ url, content: `${page}. ${section ? `${section}. ` : ''}${text}`, language: 'en', meta: { title: page, ...(section && { section }) } });
+						if (record.errors.length > 0) throw new Error(record.errors.join('\n'));
+					}
+					logger.info(`Pagefind read ${added.page_count} HTML files and ${SEARCH_RECORDS.length} records.`);
 					const written = await index.writeFiles({ outputPath: fileURLToPath(new URL('./pagefind/', dir)) });
 					if (written.errors.length > 0) throw new Error(written.errors.join('\n'));
 				} finally {

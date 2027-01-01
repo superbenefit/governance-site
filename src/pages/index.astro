@@ -1,58 +1,62 @@
 ---
 /**
- * /: the home page, an overview of the site's sections: the three governing
- * bodies (each with its own page), recent proposals, the agreements and the
- * rules every body follows, the Governance API's main endpoints
- * (Metagovernance lists them all), and a pointer to Metagovernance. Each part
- * is its own section, with a straight rule between sections, ending in
+ * /: who makes decisions for SuperBenefit, what they decided last, how to
+ * take part, and the official record. Each part is its own band, ending in
  * green above the footer.
- * Rendered on request, so the counts and the recent proposals are live.
+ * Rendered on request, so the counts and the decisions are live.
  */
 import Base from '../layouts/Base.astro';
-import Button from '../components/Button.astro';
-import ButtonRow from '../components/ButtonRow.astro';
 import DataUnavailable from '../components/DataUnavailable.astro';
+import DraftNote from '../components/DraftNote.astro';
 import Icon from '../components/Icon.astro';
-import ListRow from '../components/ListRow.astro';
 import MoreLink from '../components/MoreLink.astro';
 import ProposalList from '../components/ProposalList.astro';
-import { getCollection, getLiveCollection } from 'astro:content';
+import SearchField from '../components/SearchField.astro';
+import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../cache.ts';
 import { membershipsIn } from '../governance/describe.ts';
-import { decidesLine, orderBodies, siteBody, siteBodyPath, SITE_BODIES } from '../site/bodies.ts';
+import { API_REFERENCE } from '../loaders/governance.ts';
+import { SITE_BODIES, decidesLine, findBody } from '../site/bodies.ts';
+import { delegateRows } from '../site/body-page.ts';
+import { HOME_DESCRIPTION } from '../site/og.ts';
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
-import { listedDocuments, pickDocuments } from '../site/docs.ts';
-import { API_REFERENCE } from '../loaders/governance.ts';
-import { HOME_DESCRIPTION } from '../site/og.ts';
 
 export const prerender = false;
 
-const [bodies, proposals, members] = await Promise.all([
-	getLiveCollection('bodies'),
-	getLiveCollection('proposals'),
-	getLiveCollection('members'),
-]);
+const [bodies, proposals, members] = await Promise.all([getLiveCollection('bodies'), getLiveCollection('proposals'), getLiveCollection('members')]);
 cachePage(Astro.cache, [bodies, proposals, members]);
 
 const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
-const featured = bodyList ? orderBodies(bodyList).filter((b) => siteBody(b).featured) : undefined;
 const proposalList = proposals.entries?.map((e) => e.data);
-// Admin is reference only, so its proposals stay off the home page; the proposals index lists them.
-const notFeatured = new Set(SITE_BODIES.filter((b) => !b.featured).map((b) => b.key));
-const recent =
-	proposalList && bodyList
-		? newestFirst(proposalList)
-				.filter((p) => !notFeatured.has(bodyKeyOf(p, bodyList)))
-				.slice(0, 3)
-		: undefined;
-const openCount = proposalList?.filter((p) => statusOf(p, now).group === 'open').length ?? 0;
 
-const docs = listedDocuments(await getCollection('docs'));
-const AGREEMENTS = pickDocuments(docs, ['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
-const RULES = pickDocuments(docs, ['policies/metagovernance/decision-making-policy.md', 'policies/metagovernance/proposal-policy.md', 'policies/metagovernance/dispute-policy.md']);
+const community = bodyList && findBody('community', bodyList);
+const voters = community && memberList ? delegateRows(community, memberList).length : undefined;
+const circle = bodyList && findBody('general-circle', bodyList);
+const circleDecides = circle && memberList ? decidesLine(circle, membershipsIn(circle, memberList).length, 'delegates') : undefined;
+
+// The admins' setup actions stay off the home page; the proposals page lists them.
+const unfeatured = new Set(SITE_BODIES.filter((b) => !b.featured).map((b) => b.key));
+const decisions = proposalList && bodyList ? newestFirst(proposalList.filter((p) => !unfeatured.has(bodyKeyOf(p, bodyList)))) : undefined;
+const open = decisions?.filter((p) => statusOf(p, now).group === 'open') ?? [];
+const shown = decisions && (open.length > 0 ? open : decisions.slice(0, 1));
+const openLine =
+	open.length === 0 ? 'No proposals are open for voting right now. This is the most recent decision.' : open.length === 1 ? 'One proposal is open for voting.' : `${open.length} proposals are open for voting.`;
+
+const TAKE_PART = [
+	{ href: '/participate/#vote', title: 'Vote or delegate', text: 'Use your SPRB to vote, or give your voting power to someone you trust.' },
+	{ href: '/participate/#propose', title: 'Make a proposal', text: 'Start a draft, discuss it, and take it to the body that decides.' },
+	{ href: '/participate/#cell', title: 'Join or set up a cell', text: 'Work in SuperBenefit DAO through a team, or bring your own.' },
+	{ href: '/participate/#dispute', title: 'Raise a dispute', text: "Who to talk to first, and who settles it if talking doesn't." },
+];
+const RECORD = [
+	{ href: '/policies/', title: 'Agreements and policies', text: 'Every agreement and policy, and whether it is a draft or in effect.' },
+	{ href: '/legal/', title: 'Legal', text: 'SuperBenefit DAO LLC, its documents and its contracts on Ethereum.' },
+	{ href: '/metagovernance/', title: 'Metagovernance', text: 'How the agreements, policies and governing bodies themselves change.' },
+	{ href: API_REFERENCE, title: 'API', text: 'The same records as data that other tools can read.' },
+];
 ---
 
 <Base description={HOME_DESCRIPTION}>
@@ -60,195 +64,234 @@ const RULES = pickDocuments(docs, ['policies/metagovernance/decision-making-poli
 		<section class="hero">
 			<div class="wrap">
 				<h1 class="display">SuperBenefit Governance</h1>
-				<p class="intro-line">This site publishes SuperBenefit's governance records: our governing bodies, proposals, members, agreements and policies.</p>
-				<ButtonRow class="hero-actions">
-					<Button variant="ink" href="/proposals/">Browse proposals <Icon name="right" /></Button>
-					<Button href="/policies/">Agreements and policies</Button>
-				</ButtonRow>
+				<p>Who makes decisions for SuperBenefit, what they have decided, and the agreements and policies behind it.</p>
+				<form action="/search/" method="get" role="search">
+					<SearchField id="home-search" name="q" placeholder="Search governance" aria-label="Search governance" />
+				</form>
 			</div>
 		</section>
-		<section class="sec">
+		<section class="band" aria-labelledby="who">
 			<div class="wrap">
-				<div class="top">
-					<h2 class="h2">Governing bodies</h2>
-					<MoreLink href="/members/">Membership Bodies <Icon name="right" /></MoreLink>
+				<div class="heading">
+					<h2 id="who" class="h2">Who decides</h2>
+					<MoreLink href="/members/">Members and roles <Icon name="right" /></MoreLink>
 				</div>
-				<p class="intro">
-					SuperBenefit has three governing bodies. Each one's page shows what it decides, how it votes, its proposals, its people and its rules.
+				<p class="lead">
+					The community decides on culture, shared values and its agreements. The cells and the General Circle share the same authority for SuperBenefit DAO, which is SuperBenefit's operational body.
 				</p>
-				{
-					!featured || !memberList ? (
-						<DataUnavailable />
-					) : (
-						featured.map((body) => (
-							<ListRow columns={3}>
-								<a class="doclink" href={siteBodyPath(body)}>{siteBody(body).name}</a>
-								<p>{siteBody(body).purpose ?? body.description}</p>
-								<p><span class="muted">{decidesLine(body, membershipsIn(body, memberList).length)}</span></p>
-							</ListRow>
-						))
-					)
-				}
+				<div class="deciders">
+					<div class="decider community">
+						<h3><a href="/community/">SuperBenefit Community</a></h3>
+						<p>Everyone who takes part in SuperBenefit. Decides on culture, shared values and the community agreements.</p>
+						<p class="how">Votes with delegated SPRB. {voters !== undefined && `${voters} accounts hold voting power.`}</p>
+					</div>
+					<div class="organization">
+						<h3><a href="/dao/">SuperBenefit DAO</a></h3>
+						<p>SuperBenefit's operational body. Either of these can make any decision for it.</p>
+						<div class="parts">
+							<div class="decider dao">
+								<h3><a href="/members/cells/">Cells</a></h3>
+								<p>Teams that carry out SuperBenefit's work. They are the DAO's members.</p>
+								<p class="how">Together, every cell approves.</p>
+							</div>
+							<div class="decider circle">
+								<h3><a href="/general-circle/">General Circle</a></h3>
+								<p>Delegates who decide on behalf of the cells, and coordinate across them.</p>
+								{circleDecides && <p class="how">{circleDecides}.</p>}
+							</div>
+						</div>
+					</div>
+				</div>
+				<DraftNote />
 			</div>
 		</section>
-		<section class="sec alt">
+		<section class="band light" aria-labelledby="decisions">
 			<div class="wrap">
-				<div class="top">
-					<h2 class="h2">Recent proposals</h2>
+				<div class="heading">
+					<h2 id="decisions" class="h2">Decisions</h2>
 					{proposalList && <MoreLink href="/proposals/">All {proposalList.length} proposals <Icon name="right" /></MoreLink>}
 				</div>
 				{
-					!recent || !bodyList ? (
+					!shown || !bodyList ? (
 						<DataUnavailable />
+					) : shown.length === 0 ? (
+						<p class="lead">There are no proposals yet.</p>
 					) : (
 						<>
-							<p class="intro">
-								{openCount === 0
-									? 'No proposals are open for voting right now. These are the most recent ones.'
-									: `${openCount} ${openCount === 1 ? 'proposal is' : 'proposals are'} open for voting. These are the most recent proposals.`}
-							</p>
-							<ProposalList proposals={recent} bodies={bodyList} now={now} />
+							<p class="lead">{openLine}</p>
+							<ProposalList proposals={shown} bodies={bodyList} now={now} ground="cream" />
 						</>
 					)
 				}
 			</div>
 		</section>
-		<section class="sec">
-			<div class="wrap">
-				<div class="top">
-					<h2 class="h2">Agreements and policies</h2>
-					<MoreLink href="/policies/">All agreements and policies <Icon name="right" /></MoreLink>
-				</div>
-				<p class="intro">
-					Agreements set out how members work together. Policies set out how decisions are made and how work gets done.
-				</p>
-				<div class="docs">
-					<div>
-						<h3 class="h3 group">Agreements</h3>
-						{AGREEMENTS.map((d) => (
-							<ListRow class="doc">
-								<a class="doclink" href={d.href}>{d.title}</a>
-								<p>{d.description}</p>
-							</ListRow>
-						))}
-					</div>
-					<div>
-						<h3 class="h3 group">Policies</h3>
-						<h4 class="caps sub">Rules for every body</h4>
-						<div>
-							{RULES.map((d) => (
-								<ListRow class="doc">
-									<a class="doclink" href={d.href}>{d.title}</a>
-									<p>{d.description}</p>
-								</ListRow>
+		{
+			[
+				{ id: 'take-part', title: 'Take part', links: TAKE_PART },
+				{ id: 'record', title: 'Official record', links: RECORD, last: true },
+			].map(({ id, title, links, last }) => (
+				<section class:list={['band', { last }]} aria-labelledby={id}>
+					<div class="wrap">
+						<h2 id={id} class="h2">
+							{title}
+						</h2>
+						<ul>
+							{links.map((link) => (
+								<li>
+									<a href={link.href}>{link.title}</a>
+									<p>{link.text}</p>
+								</li>
 							))}
-						</div>
+						</ul>
 					</div>
-				</div>
-			</div>
-		</section>
-		<section class="sec alt">
-			<div class="wrap">
-				<div class="top">
-					<h2 class="h2">API</h2>
-					<MoreLink href={API_REFERENCE}>API reference <Icon name="right" /></MoreLink>
-				</div>
-				<p class="intro">
-					This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data.
-				</p>
-			</div>
-		</section>
-		<section class="sec sage">
-			<div class="wrap">
-				<div class="top">
-					<h2 class="h2">Metagovernance</h2>
-				</div>
-				<p class="intro">
-					How governance itself works and changes: amending agreements and policies, how the bodies are set up on-chain, keeping the governance repository, standards for documents and proposals, and the public Governance API.
-				</p>
-				<ButtonRow>
-					<Button variant="ink" href="/metagovernance/">How governance changes <Icon name="right" /></Button>
-				</ButtonRow>
-			</div>
-		</section>
+				</section>
+			))
+		}
 	</main>
 </Base>
 
 <style>
 	.hero {
-		padding-block: var(--space-xl) var(--space-xl-half);
+		padding-block: var(--space-xl-half);
 		background: var(--color-green-sage);
-	}
-	@media (min-width: 900px) {
-		.hero {
-			padding-block: 5.5rem 4.5rem;
-		}
 	}
 	.hero h1 {
-		max-width: 14ch;
-		margin-top: var(--space-md);
-		font-size: clamp(2.75rem, 1.7rem + 4.4vw, 5.25rem);
+		max-width: 12em;
+		font-size: clamp(2.6rem, 1.7rem + 4vw, 4.5rem);
 	}
-	.intro-line {
-		max-width: 34ch;
-		margin-top: var(--space-lg);
-		font-family: var(--font-serif);
-		font-style: italic;
-		font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
-		line-height: 1.4;
+	.hero p {
+		max-width: 36em;
+		margin-block: 1.25rem 1.75rem;
+		font-size: 1.1875rem;
+		line-height: 1.5;
 	}
-	.hero .hero-actions {
-		gap: var(--space-md);
-		margin-top: var(--space-xl-half);
+	.hero form {
+		display: flex;
+		max-width: 34rem;
 	}
 
-	.sec {
-		padding-block: var(--space-xl);
+	.band {
+		padding-block: var(--space-xl-half);
 		border-top: var(--rule);
-		background: var(--color-cream);
 	}
-	@media (min-width: 900px) {
-		.sec {
-			padding-block: 6.5rem;
-		}
-	}
-	.alt {
+	.light {
 		background: var(--color-cream-light);
 	}
-	.sage {
+	.last {
 		background: var(--color-green-sage);
 	}
-	.top {
+	@media (min-width: 1024px) {
+		.hero {
+			padding-block: 4.25rem;
+		}
+		.band {
+			padding-block: var(--space-xl);
+		}
+	}
+	.heading {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
+		align-items: baseline;
 		justify-content: space-between;
-		gap: var(--space-md);
-		margin-bottom: var(--space-lg);
+		gap: 0.25rem 1.5rem;
 	}
-	.intro {
+	.lead {
 		max-width: 62ch;
-		margin: -0.5rem 0 var(--space-lg);
+		margin-block: 0.75rem 1.5rem;
 	}
 
-	/* Agreements and policies: one column, two side by side from 1280px. */
-	.docs {
+	/* Who decides: the Community beside the DAO, which holds the cells and the
+	   General Circle. Each block is a link: its heading's link covers it. */
+	.deciders,
+	.parts {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-xl-half);
+		gap: var(--space-md);
 	}
-	@media (min-width: 1280px) {
-		.docs {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	.decider,
+	.organization {
+		padding: 1.1rem 1.25rem 1.25rem;
+		border: var(--rule);
+		border-radius: var(--radius-md);
+	}
+	.decider {
+		position: relative;
+	}
+	.decider a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.community {
+		background: var(--color-green-sage);
+	}
+	.dao {
+		background: var(--color-orange);
+	}
+	.circle {
+		background: var(--color-gold);
+	}
+	.organization {
+		background: var(--color-cream-light);
+	}
+	.parts {
+		margin-top: var(--space-md);
+	}
+	h3 {
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: 1.3125rem;
+		line-height: 1.2;
+	}
+	h3 a {
+		text-decoration: underline 2px var(--color-charcoal);
+		text-underline-offset: 0.2em;
+	}
+	h3 + p,
+	.how {
+		margin-top: 0.4rem;
+		line-height: 1.5;
+	}
+	.how {
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+	@media (min-width: 700px) {
+		.parts {
+			grid-template-columns: 1fr 1fr;
 		}
-		.docs .doc {
-			grid-template-columns: 9rem minmax(0, 1fr);
+	}
+	@media (min-width: 900px) {
+		.deciders {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
 		}
 	}
-	.group {
-		margin-bottom: var(--space-md);
+
+	ul {
+		margin-top: 1.25rem;
 	}
-	.sub {
-		margin-bottom: var(--space-sm);
+	li {
+		padding-block: 0.9rem;
+		border-top: var(--hairline);
+	}
+	li a {
+		font-family: var(--font-serif);
+		font-weight: 700;
+		font-size: 1.1875rem;
+		line-height: 1.3;
+	}
+	li p {
+		max-width: 52ch;
+		margin-top: 0.2rem;
+	}
+	/* The links' underlines show against the green. */
+	.last li a {
+		text-decoration-color: var(--color-charcoal);
+	}
+	@media (min-width: 700px) {
+		ul {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			column-gap: var(--space-xl-half);
+		}
 	}
 </style>

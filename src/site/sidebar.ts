@@ -3,9 +3,8 @@
  * lists its section's own pages, then the documents from the `docs`
  * collection that belong to its section (DOC_OWNERS). A folder's index page
  * holds the documents in its folder, so Operational Policies holds the
- * operational policies and Platform Administration Policies holds Hats
- * Protocol Governance, which holds the Role Advice Policy. Labels are the
- * documents' own titles.
+ * operational policies and Platform Administration Policies holds the
+ * platform policies. Labels are the documents' own titles.
  */
 import { isIndex, type DocLink } from './docs.ts';
 import { SIDEBAR, type SideGroup, type SideItem } from './nav.ts';

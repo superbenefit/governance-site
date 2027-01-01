@@ -14,6 +14,7 @@ import Icon from '../../../components/Icon.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { getCollection } from 'astro:content';
 import { CELL_FORM } from '../../../governance/cells.ts';
+import { DISCORD } from '../../../governance/links.ts';
 import { CELL_DOCUMENTS } from '../../../loaders/governance.ts';
 import { listedDocuments, pickDocuments } from '../../../site/docs.ts';
 
@@ -34,7 +35,7 @@ const toc = [
 	/>
 	<div class="prose">
 		<p>
-			A team becomes a cell by proposal. The General Circle, or the cells together, decides, and the vote adds its multisig to the Operational Governance contract.
+			A team becomes a cell by proposal. The General Circle, or the cells together, decides, and the vote adds its multisig to the Operational Governance contract.{' '}
 			{cellPolicy && <>The <a href={cellPolicy.href}>Cell Policy</a> has the details.</>}
 		</p>
 		<h2 id="form">Set up a cell</h2>
@@ -42,7 +43,7 @@ const toc = [
 			The <a href="/members/cells/">Cells page</a> shows the cells that are set up. A cell that signs for Operational Governance needs this step too.
 		</p>
 		<ol>
-			<li>Fill in the “Add a cell” form on GitHub with the cell's name, a short description, its account on Ethereum and where its members are. If nobody in your cell has a GitHub account, ask on <a href="https://discord.gg/DMezXT7UAt" rel="external noopener">Discord</a> and someone can fill it in for you.</li>
+			<li>Fill in the “Add a cell” form on GitHub with the cell's name, a short description, its account on Ethereum and where its members are. If nobody in your cell has a GitHub account, ask on <a href={DISCORD} rel="external noopener">Discord</a> and someone can fill it in for you.</li>
 			<li>A maintainer turns your answers into the cell's file, checks that its members can be read, and adds it to the governance repository.</li>
 			<li>Your cell shows on the Cells page with its members.</li>
 		</ol>

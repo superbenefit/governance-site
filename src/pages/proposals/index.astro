@@ -8,10 +8,12 @@
  */
 import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/Button.astro';
+import ButtonRow from '../../components/ButtonRow.astro';
 import DataUnavailable from '../../components/DataUnavailable.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import Filters from '../../components/Filters.astro';
 import FilterSelect from '../../components/FilterSelect.astro';
+import Icon from '../../components/Icon.astro';
 import PageHead from '../../components/PageHead.astro';
 import PageSection from '../../components/PageSection.astro';
 import ProposalList from '../../components/ProposalList.astro';
@@ -104,12 +106,20 @@ const toc = [
 						)}
 					</PageSection>
 				)}
+				<ButtonRow class="propose">
+					<Button href="/participate/#propose">
+						Make a proposal <Icon name="right" />
+					</Button>
+				</ButtonRow>
 			</>
 		)
 	}
 </Docs>
 
 <style>
+	.propose {
+		margin-top: 2rem;
+	}
 	.choices {
 		display: flex;
 		flex-wrap: wrap;

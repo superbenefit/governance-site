@@ -12,7 +12,7 @@
  * - `loadCollection` fetches the whole document (DAOIP-2 has no paging) and
  *   filters it here.
  * - `loadEntry` fetches `/api/v1/proposals/{slug}` for a proposal and picks a
- *   body, member, activity or cell from its document.
+ *   body, member, activity, cell or contract from its document.
  * - Every entry carries a `cacheHint` with tags such as `proposals` and
  *   `proposal:GCP-1`.
  * - Nothing here throws. A server that is down, answers 5xx or sends an
@@ -47,6 +47,7 @@ export type Body = Schemas['Body'];
 export type Member = Schemas['Member'];
 export type Activity = Schemas['Activity'];
 export type Cell = Schemas['Cell'];
+export type Contract = Schemas['Contract'];
 export type ProposalSummary = Schemas['Proposal'];
 export type ProposalDetail = Schemas['ProposalDetail'];
 /**
@@ -94,8 +95,8 @@ export interface ActivityFilter {
 	kind?: Activity['kind'];
 }
 
-/** `getLiveCollection('cells')` takes no filter. */
-export type CellFilter = Record<string, never>;
+/** `getLiveCollection('cells')` and `getLiveCollection('contracts')` take no filter. */
+export type NoFilter = Record<string, never>;
 
 /** Data and collection filter of each governance collection. */
 export interface GovernanceCollections {
@@ -103,7 +104,8 @@ export interface GovernanceCollections {
 	proposals: { data: Proposal; filter: ProposalFilter };
 	members: { data: Member; filter: MemberFilter };
 	activities: { data: Activity; filter: ActivityFilter };
-	cells: { data: Cell; filter: CellFilter };
+	cells: { data: Cell; filter: NoFilter };
+	contracts: { data: Contract; filter: NoFilter };
 }
 
 export type GovernanceCollection = keyof GovernanceCollections;
@@ -138,8 +140,8 @@ export class GovernanceError extends Error {
 
 /**
  * The server's daoURI, its DAOIP-2 entry document, for other tools: the
- * server's public origin (its `PUBLIC_URL`) and `/api/v1/dao`. /governance links
- * to it. A link, not a request: the site reads the server through the binding.
+ * server's public origin (its `PUBLIC_URL`) and `/api/v1/dao`. The Legal page
+ * links to it. A link, not a request: the site reads the server through the binding.
  */
 export const DAO_URI = 'https://governance.superbenefit.org/api/v1/dao';
 
@@ -251,6 +253,7 @@ type ProposalsDocument = Schemas['Proposals'];
 type MembersDocument = Schemas['Members'];
 type ActivityDocument = Schemas['ActivityLog'];
 type CellsDocument = Schemas['Cells'];
+type ContractsDocument = Schemas['Contracts'];
 
 function bodyEntry(body: Body): LiveDataEntry<Body> {
 	const id = bodyKey(body);
@@ -271,6 +274,10 @@ function activityEntry(activity: Activity): LiveDataEntry<Activity> {
 
 function cellEntry(cell: Cell): LiveDataEntry<Cell> {
 	return { id: cell.slug, data: cell, cacheHint: { tags: ['cells', `cell:${cell.slug}`] } };
+}
+
+function contractEntry(contract: Contract): LiveDataEntry<Contract> {
+	return { id: lower(addressOf(contract.id)), data: contract, cacheHint: { tags: ['contracts'] } };
 }
 
 function collectionOf<T extends Record<string, unknown>>(tag: GovernanceCollection, entries: LiveDataEntry<T>[]): LiveDataCollection<T> {
@@ -379,6 +386,25 @@ const loaders: { [C in GovernanceCollection]: Omit<GovernanceLoader<C>, 'name'> 
 				const doc = await document<CellsDocument>('/api/v1/cells');
 				const cell = list(doc.cells, 'cells').find((c) => c.slug === filter.id);
 				return cell && cellEntry(cell);
+			} catch (cause) {
+				return failure(cause);
+			}
+		},
+	},
+	contracts: {
+		async loadCollection() {
+			try {
+				const doc = await document<ContractsDocument>('/api/v1/contracts');
+				return collectionOf('contracts', list(doc.contracts, 'contracts').map(contractEntry));
+			} catch (cause) {
+				return failure(cause);
+			}
+		},
+		async loadEntry({ filter }) {
+			try {
+				const doc = await document<ContractsDocument>('/api/v1/contracts');
+				const contract = list(doc.contracts, 'contracts').find((c) => sameAccount(c.id, filter.id));
+				return contract && contractEntry(contract);
 			} catch (cause) {
 				return failure(cause);
 			}

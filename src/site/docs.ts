@@ -38,13 +38,15 @@ export function documentId(path: string): string {
 }
 
 /**
- * The repository's folder pages, which only list the documents in their
- * folder. The site's own pages take their places: a folder page has no page
- * here, and a link to one leads to the matching part of the Policies page.
+ * Repository files whose place one of the site's own pages takes: the folder
+ * pages, which only list the documents in their folder, and the legal facts,
+ * which the Legal page shows. They have no page here, and a link to one
+ * leads to the page that takes its place.
  */
-export const FOLDER_PAGES: Readonly<Record<string, string>> = {
+export const SITE_PAGES: Readonly<Record<string, string>> = {
 	'index.md': '/',
 	'policies/index.md': '/policies/',
+	'agreements/dao/legal.md': '/legal/',
 	'agreements/index.md': '/policies/#agreements',
 	'agreements/dao/index.md': '/policies/#agreements',
 	'policies/metagovernance/index.md': '/policies/#decisions',
@@ -55,10 +57,10 @@ export const FOLDER_PAGES: Readonly<Record<string, string>> = {
 
 /**
  * The site page of a repository path: `/agreements/dao/operating-agreement/`
- * or `/code-of-conduct/`, and for a folder page the page that takes its place.
+ * or `/code-of-conduct/`, or the site's own page that takes its place.
  */
 export function documentHref(path: string): string {
-	return FOLDER_PAGES[path] ?? `/${documentId(path)}/`;
+	return SITE_PAGES[path] ?? `/${documentId(path)}/`;
 }
 
 /** Whether a repository path is a root document with a page of its own. */
@@ -175,11 +177,11 @@ export function docKind(path: string): string {
 	return 'Guide';
 }
 
-/** Every document the site lists, as links, in the order of TOPICS. Folder pages are left out. */
+/** Every document the site lists, as links, in the order of TOPICS. Files that the site's own pages replace are left out. */
 export function listedDocuments(docs: readonly DocEntry[]): DocLink[] {
 	return docs
 		.flatMap(({ data: { title, description, path, status, filed } }) => {
-			const place = Object.hasOwn(FOLDER_PAGES, path) ? undefined : placeOf(path);
+			const place = Object.hasOwn(SITE_PAGES, path) ? undefined : placeOf(path);
 			return place ? [{ place, link: { title, description, href: documentHref(path), path, status, filed } }] : [];
 		})
 		.sort((a, b) => a.place[0] - b.place[0] || a.place[1] - b.place[1] || a.link.path.localeCompare(b.link.path))

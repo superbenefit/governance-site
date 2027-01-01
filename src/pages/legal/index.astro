@@ -1,0 +1,151 @@
+---
+/**
+ * /legal/: the company behind SuperBenefit DAO, its documents, its contracts
+ * on Ethereum and the address of the official record.
+ *
+ * The facts come from the front matter of agreements/dao/legal.md in the
+ * governance repository, list by list, so a fact added there shows here. The
+ * contracts are read live. Without that file the page shows the contracts
+ * and the record only.
+ */
+import Docs from '../../layouts/Docs.astro';
+import ContractRows from '../../components/ContractRows.astro';
+import DataUnavailable from '../../components/DataUnavailable.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import DocumentList from '../../components/DocumentList.astro';
+import Ledger from '../../components/Ledger.astro';
+import PageHead from '../../components/PageHead.astro';
+import PageSection from '../../components/PageSection.astro';
+import { getCollection, getLiveCollection } from 'astro:content';
+import { cachePage } from '../../cache.ts';
+import { DAO_URI } from '../../loaders/governance.ts';
+import { sortContracts } from '../../site/contracts.ts';
+import { filedLine, listedDocuments } from '../../site/docs.ts';
+
+export const prerender = false;
+
+const [contracts, bodies] = await Promise.all([getLiveCollection('contracts'), getLiveCollection('bodies')]);
+cachePage(Astro.cache, [contracts, bodies]);
+const sorted = contracts.entries && sortContracts(contracts.entries.map((e) => e.data), bodies.entries?.map((e) => e.data) ?? []);
+
+const docs = await getCollection('docs');
+const listed = listedDocuments(docs);
+const facts = docs.find((d) => d.data.path === 'agreements/dao/legal.md')?.data;
+const documents = facts?.documents?.map(({ label, value, href, path }) => {
+	const document = listed.find((d) => d.path === path);
+	return document
+		? { title: document.title, href: document.href, status: document.status, description: filedLine(document.filed)?.replace('Filed', 'Filed with the Registrar') }
+		: { title: label, href, status: href ? undefined : value };
+});
+
+/** What the daoURI document links to, by its key. */
+const RECORD = [
+	['membersURI', 'Who is in each governing body, and their voting power. Read from the contracts'],
+	['proposalsURI', 'Proposals and their results. Read from the contracts, and a saved copy of the Snapshot proposals'],
+	['activityLogURI', 'Votes and approvals. Read from the same places'],
+	['governanceURI', "What each role is and how decisions are made. Read from GOVERNANCE.md and the contracts' settings"],
+	['contractsURI', "The DAO's contracts"],
+	['bodiesURI', 'What each governing body can do, and its voting rules. Read from the contracts'],
+	['cellsURI', 'Member cells, their accounts and their people'],
+	['documentsURI', 'Agreements and policies. Read from the governance repository'],
+	['statusURI', 'When the record was last updated'],
+];
+
+const toc = [
+	...(facts?.company ? [{ slug: 'company', text: 'The company' }] : []),
+	...(documents ? [{ slug: 'documents', text: 'Documents' }] : []),
+	{ slug: 'contracts', text: 'Contracts' },
+	...(facts?.money ? [{ slug: 'money', text: 'Money' }] : []),
+	{ slug: 'record', text: 'Official record' },
+];
+---
+
+<Docs title="Legal" description="SuperBenefit DAO LLC, the legal entity behind SuperBenefit DAO: its documents and its contracts on Ethereum." toc={toc}>
+	<PageHead title="Legal" lede="SuperBenefit DAO LLC is the legal entity behind SuperBenefit DAO. This page lists its documents and its contracts on Ethereum." />
+	{
+		facts?.company && (
+			<PageSection id="company" title="The company">
+				<Ledger>
+					{facts.company.map((fact) => (
+						<div>
+							<dt>{fact.label}</dt>
+							<dd>{fact.href ? <a href={fact.href}>{fact.value ?? fact.href}</a> : fact.value}</dd>
+						</div>
+					))}
+					<div>
+						<dt>Members</dt>
+						<dd>
+							<a href="/dao/#people">Shown by the Operational Governance contract</a>
+						</dd>
+					</div>
+				</Ledger>
+			</PageSection>
+		)
+	}
+	{
+		documents && (
+			<PageSection id="documents" title="Documents">
+				<DocumentList documents={documents} />
+				<p>
+					The policies are in <a href="/policies/">Agreements and policies</a>.
+				</p>
+			</PageSection>
+		)
+	}
+	<PageSection id="contracts" title="Contracts">
+		<p>
+			SuperBenefit DAO runs on Aragon, on Ethereum mainnet, as <b>sb.dao.eth</b>. Each governing body has a contract that holds its members, their voting power and its rules.
+		</p>
+		{
+			sorted ? (
+				<>
+					<ContractRows contracts={sorted.main} />
+					{sorted.supporting.length > 0 && (
+						<Disclosure id="supporting" title={`${sorted.supporting.length} supporting ${sorted.supporting.length === 1 ? 'contract' : 'contracts'}`}>
+							<ContractRows contracts={sorted.supporting} />
+						</Disclosure>
+					)}
+				</>
+			) : (
+				<DataUnavailable />
+			)
+		}
+	</PageSection>
+	{
+		facts?.money && (
+			<PageSection id="money" title="Money">
+				<Ledger>
+					{facts.money.map((fact) => (
+						<div>
+							<dt>{fact.label}</dt>
+							<dd>{fact.href ? <a href={fact.href}>{fact.value ?? fact.href}</a> : fact.value}</dd>
+						</div>
+					))}
+				</Ledger>
+			</PageSection>
+		)
+	}
+	<PageSection id="record" title="Official record">
+		<p>
+			The <b>daoURI</b> is the one web address where people and software can start. It opens a short document that links to every part of the record: <a class="address" href={DAO_URI}>{DAO_URI}</a>
+		</p>
+		<Disclosure id="daouri" title="What the daoURI links to">
+			<Ledger>
+				{
+					RECORD.map(([key, text]) => (
+						<div>
+							<dt>{key}</dt>
+							<dd>{text}</dd>
+						</div>
+					))
+				}
+			</Ledger>
+		</Disclosure>
+	</PageSection>
+</Docs>
+
+<style>
+	.address {
+		overflow-wrap: anywhere;
+	}
+</style>

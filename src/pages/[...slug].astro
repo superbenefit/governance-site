@@ -1,6 +1,6 @@
 ---
 /**
- * Every governance document but the folder pages and the two root documents:
+ * Every governance document but the ones the site's own pages replace and the two root documents:
  * /agreements/..., /policies/... and /proposals/templates/..., at their entry
  * ids (documentId in src/site/docs.ts).
  * Prerendered: the governance server starts a new build when the documents
@@ -9,12 +9,12 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import DocPage from '../components/DocPage.astro';
-import { FOLDER_PAGES, isRootDocument } from '../site/docs.ts';
+import { SITE_PAGES, isRootDocument } from '../site/docs.ts';
 
 export const getStaticPaths = (async () => {
 	// /code-of-conduct/ and /contributing/ are pages of their own (src/pages),
-	// and the site's own pages take the place of the repository's folder pages.
-	const docs = await getCollection('docs', ({ data: { path } }) => !isRootDocument(path) && !Object.hasOwn(FOLDER_PAGES, path));
+	// and the site's own pages take the place of the repository's folder pages and legal facts.
+	const docs = await getCollection('docs', ({ data: { path } }) => !isRootDocument(path) && !Object.hasOwn(SITE_PAGES, path));
 	return docs.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }) satisfies GetStaticPaths;
 

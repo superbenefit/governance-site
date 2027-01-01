@@ -10,13 +10,15 @@ import Icon from './Icon.astro';
 interface Props {
 	id: string;
 	title: string;
+	/** Start open. */
+	open?: boolean;
 	/** Without the lines above and below, for a row that has lines of its own. */
 	plain?: boolean;
 }
-const { id, title, plain = false } = Astro.props;
+const { id, title, open = false, plain = false } = Astro.props;
 ---
 
-<details class={plain ? 'plain' : 'ruled'}>
+<details class={plain ? 'plain' : 'ruled'} open={open}>
 	<summary>{title} <Icon name="down" /></summary>
 	<div id={id} class="detail"><slot /></div>
 </details>

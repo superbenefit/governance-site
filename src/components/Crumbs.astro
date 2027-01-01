@@ -1,0 +1,32 @@
+---
+/** The breadcrumb trail above a page's title. */
+export interface Crumb {
+	label: string;
+	/** Leave out for the current page, the last crumb. */
+	href?: string;
+}
+interface Props {
+	crumbs: readonly Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb">
+	<ol>
+		{crumbs.map((crumb) => <li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}</li>)}
+	</ol>
+</nav>
+
+<style>
+	ol {
+		display: flex;
+		flex-wrap: wrap;
+		margin-bottom: 0.9rem;
+		font-size: var(--text-sm);
+	}
+	li + li::before {
+		content: '/';
+		margin-inline: 0.35em;
+		opacity: 0.6;
+	}
+</style>

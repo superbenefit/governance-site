@@ -1,0 +1,45 @@
+---
+/** Past proposals as a short table: number, title and when voting ended. */
+import type { Proposal } from '../loaders/governance.ts';
+import DataTable from './DataTable.astro';
+import { proposalPath } from '../governance/links.ts';
+import { titleOf } from '../governance/proposals.ts';
+import { formatDate } from '../site/status.ts';
+
+interface Props {
+	proposals: readonly Proposal[];
+	/** Show only the year voting ended. */
+	years?: boolean;
+}
+const { proposals, years } = Astro.props;
+const ended = ({ endDate }: Proposal) => (endDate === undefined ? '' : years ? new Date(endDate * 1000).getUTCFullYear() : formatDate(endDate));
+---
+
+<DataTable>
+	<thead>
+		<tr>
+			<th scope="col">Number</th>
+			<th scope="col">Proposal</th>
+			<th scope="col" class="num">Ended</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			proposals.map((proposal) => (
+				<tr data-slug={proposal.slug}>
+					<td class="number">{proposal.slug}</td>
+					<td>
+						<a href={proposalPath(proposal.slug)}>{titleOf(proposal)}</a>
+					</td>
+					<td class="num">{ended(proposal)}</td>
+				</tr>
+			))
+		}
+	</tbody>
+</DataTable>
+
+<style>
+	.number {
+		white-space: nowrap;
+	}
+</style>

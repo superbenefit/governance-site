@@ -46,7 +46,7 @@ test('every page says so when the governance server fails, and none shows a fals
 
 test('with no proposals or members yet, the pages say that there are none', async () => {
 	server.state.mode = 'empty';
-	assert.match((await read('/proposals/')).text, /No proposals match/);
+	assert.match((await read('/proposals/')).text, /There are no proposals yet/);
 	assert.match((await read('/members/directory/')).text, /No members match/);
 });
 
@@ -106,7 +106,7 @@ test('a proposal page tells an open vote, an ended one and a finished one apart'
 	assert.match(ended.text, /Voting ended, result pending/);
 	assert.doesNotMatch(ended.text, /Vote in Aragon|Voting is open/);
 	const done = await read('/proposals/GCP-2/');
-	assert.match(done.text, /Carried out with 2 approvals of the 2 required/);
+	assert.match(done.text, /Carried out.*It passed with 2 approvals\. It needed 2\./);
 });
 
 test("a legacy proposal's text loads nothing from elsewhere and keeps the page's heading order", async () => {

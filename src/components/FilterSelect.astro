@@ -21,7 +21,7 @@ const { id, name, label, options, value } = Astro.props;
 ---
 
 <div class="field">
-	<label class="caps" for={id}>{label}</label>
+	<label for={id}>{label}</label>
 	<div class="control">
 		<select id={id} name={name}>
 			{
@@ -42,6 +42,10 @@ const { id, name, label, options, value } = Astro.props;
 		flex: 1 1 14rem;
 		flex-direction: column;
 		gap: 0.35rem;
+	}
+	label {
+		color: var(--color-soft);
+		font-size: 0.875rem;
 	}
 	.control {
 		position: relative;

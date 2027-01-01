@@ -5,12 +5,8 @@
  * rule of its own, such as a Ledger, so the page doesn't show two lines.
  */
 import type { HTMLAttributes } from 'astro/types';
+import Crumbs, { type Crumb } from './Crumbs.astro';
 
-export interface Crumb {
-	label: string;
-	/** Leave out for the current page, the last crumb. */
-	href?: string;
-}
 interface Props extends HTMLAttributes<'div'> {
 	title: string;
 	crumbs?: readonly Crumb[];
@@ -25,45 +21,16 @@ interface Props extends HTMLAttributes<'div'> {
 const { title, crumbs, lede, monoTitle, monoLede, rule = true, class: className, ...rest } = Astro.props;
 ---
 
-{
-	crumbs && crumbs.length > 0 && (
-		<p class="crumbs">
-			{crumbs.map((c, i) => (
-				<>
-					{i > 0 && <span aria-hidden="true">/</span>}
-					{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
-				</>
-			))}
-		</p>
-	)
-}
+{crumbs && <Crumbs crumbs={crumbs} />}
 <div class:list={['page-head', { ruled: rule }, className]} {...rest}>
-	{Astro.slots.has('meta') && <div class="meta"><slot name="meta" /></div>}
 	<h1 class:list={['display', { mono: monoTitle }]}>{title}</h1>
 	{lede && <p class:list={['lede', { mono: monoLede, address: monoLede }]}>{lede}</p>}
 </div>
 
 <style>
-	.crumbs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35em;
-		margin-bottom: 0.9rem;
-		font-size: var(--text-sm);
-	}
-	.crumbs span[aria-hidden] {
-		opacity: 0.6;
-	}
-
 	.ruled {
 		padding-bottom: 1.5rem;
 		border-bottom: var(--rule);
-	}
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-sm) var(--space-lg);
-		margin-bottom: 0.5rem;
 	}
 	h1 {
 		font-size: var(--text-3xl);

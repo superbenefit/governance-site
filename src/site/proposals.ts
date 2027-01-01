@@ -5,12 +5,11 @@
  * filters here, so the body options can show counts.
  *
  * Query parameters, all optional, from a GET form or a plain link:
- * - `body`: a site body key (`sbp`, `cell`, `gcp`, `admin`) or `legacy`.
+ * - `body`: a site body key (`community`, `dao`, `general-circle`, `admin`) or `legacy`.
  *   The old site's `off-chain` still means `legacy`, and the server's own
  *   keys still find their body.
  * - `status`: `open`, `ended`, `passed` or `failed` (STATUS_GROUPS).
  * - `q`: words to find in the slug, title and summary.
- * - `all=1`: show every legacy vote instead of the first few.
  */
 import type { Body, Proposal } from '../loaders/governance.ts';
 import { sortProposals, titleOf } from '../governance/proposals.ts';
@@ -19,14 +18,13 @@ import { STATUS_GROUPS, statusOf, type StatusGroup } from './status.ts';
 
 export const LEGACY = 'legacy';
 
-/** Legacy votes shown before "Show more" when no filter is on. */
-export const LEGACY_PREVIEW = 4;
+/** Legacy votes shown before the rest, which start closed, when no filter is on. */
+export const LEGACY_PREVIEW = 6;
 
 export interface ListQuery {
 	body: string;
 	status: string;
 	q: string;
-	all: boolean;
 }
 
 const BODY_KEYS = new Set([...SITE_BODIES.flatMap((b) => [b.key, ...b.aliases]), LEGACY]);
@@ -44,7 +42,6 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
 		body,
 		status: STATUS_KEYS.has(status) ? status : '',
 		q: (params.get('q') ?? '').trim().slice(0, 200),
-		all: params.get('all') === '1',
 	};
 }
 
@@ -113,16 +110,6 @@ export function selectProposals(proposals: readonly Proposal[], bodies: readonly
 		onChain: picked.filter((p) => p.source !== 'snapshot'),
 		legacy: picked.filter((p) => p.source === 'snapshot'),
 	};
-}
-
-/** `/proposals/?…&all=1`: the same filters, every legacy vote shown. */
-export function showAllHref(query: ListQuery): string {
-	const params = new URLSearchParams();
-	if (query.q) params.set('q', query.q);
-	if (query.body) params.set('body', query.body);
-	if (query.status) params.set('status', query.status);
-	params.set('all', '1');
-	return `/proposals/?${params}#legacy`;
 }
 
 /** The years of a set of proposals, `2022 to 2023` or `2023`. */

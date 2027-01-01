@@ -1,22 +1,12 @@
 /**
- * Wording for one proposal's page: who decides, the result as bars, and a one-line summary of the
- * votes.
+ * Wording for one proposal's page: who decides, the result, what the
+ * proposal changed, and a one-line summary of the votes.
  */
 import type { Body, Proposal } from '../loaders/governance.ts';
 import { formatToken } from '../governance/describe.ts';
+import { addressOf } from '../governance/links.ts';
 import { formatDecimal, type VoteRow } from '../governance/proposal.ts';
-import { VOTING_TOKEN } from './bodies.ts';
-
-/** `3 of its 6 signers must approve`, `a vote of SPRB token holders`, `each admin can act alone`. */
-export function decidedByLine(body: Pick<Body, 'kind' | 'settings'>, memberCount?: number): string {
-	if (body.kind === 'tokenVoting') return `a vote of ${VOTING_TOKEN} token holders`;
-	if (body.kind === 'admin') return 'each admin can act alone';
-	const min = Number(body.settings?.minApprovals);
-	if (body.kind === 'multisig' && Number.isFinite(min) && min > 0) {
-		return memberCount === undefined ? `${min} signers must approve` : `${min} of its ${memberCount} signers must approve`;
-	}
-	return '';
-}
+import { SITE_BODIES, siteBodyOf } from './bodies.ts';
 
 export interface Bar {
 	label: string;
@@ -74,11 +64,49 @@ export function votesLine(votes: readonly VoteRow[]): string {
 	return `${voters}.`;
 }
 
-/** `Passed. Every vote was For.` for a legacy record's Result line. */
-export function resultLine(status: string, votes: readonly VoteRow[]): string {
-	const counting = votes.filter((v) => v.counts);
-	const choices = new Set(counting.map((v) => v.choice));
-	return choices.size === 1 && counting.length > 1 ? `${status}. Every vote was ${counting[0].choice}.` : `${status}.`;
+/** `It passed with 3 approvals. It needed 3.`, in two parts, for a multisig's result. */
+export function approvalsResult({ approvals, needed }: { approvals: number; needed?: number }, passed: boolean): { result: string; rule: string } {
+	const given = `${approvals} ${approvals === 1 ? 'approval' : 'approvals'}`;
+	return {
+		result: passed ? `It passed with ${given}.` : `It didn't pass. It had ${given}.`,
+		rule: needed === undefined ? '' : `It needed ${needed}.`,
+	};
+}
+
+/** One thing a proposal changed, as a sentence around the accounts it names: `Added` … `as a signer of the General Circle.` */
+export interface Change {
+	before: string;
+	accounts: readonly string[];
+	after: string;
+}
+
+const addressList = (value: unknown): string[] => (Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === 'string');
+
+/**
+ * What a proposal's calls changed, in words, for the calls this site knows:
+ * signers added and removed, a governing body set up, and an admin added.
+ * `others` counts the calls that are left, which the page lists in full.
+ */
+export function changesOf(actions: NonNullable<Proposal['actions']>, bodies: readonly Body[]): { changes: Change[]; others: number } {
+	const changes: Change[] = [];
+	const admin = SITE_BODIES.find((b) => b.key === 'admin')?.address;
+	const nameOf = (id: string) => {
+		const name = siteBodyOf(id, bodies)?.name;
+		return name === 'General Circle' ? 'the General Circle' : name;
+	};
+	for (const { function: call, to, args = {} } of actions) {
+		const body = nameOf(to);
+		if (call === 'addAddresses' && body) changes.push({ before: 'Added', accounts: addressList(args._members), after: `as a signer of ${body}.` });
+		else if (call === 'removeAddresses' && body) changes.push({ before: 'Removed', accounts: addressList(args._members), after: `as a signer of ${body}.` });
+		else if (call === 'applyInstallation') {
+			const plugin = (args._params as { plugin?: unknown } | undefined)?.plugin;
+			const installed = typeof plugin === 'string' ? nameOf(plugin) : undefined;
+			if (installed) changes.push({ before: `Set up the contract for ${installed}.`, accounts: [], after: '' });
+		} else if (call === 'grant' && typeof args._where === 'string' && addressOf(args._where).toLowerCase() === admin) {
+			changes.push({ before: 'Made', accounts: addressList(args._who), after: 'an admin.' });
+		}
+	}
+	return { changes, others: actions.length - changes.length };
 }
 
 /** The Snapshot space of a legacy vote's link, e.g. `superbenefit.eth`. */

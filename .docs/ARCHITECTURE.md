@@ -67,7 +67,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 
 | Route | File | Shows |
 |---|---|---|
-| `/` | `src/pages/index.astro` | an overview: the three governing bodies and how each decides, recent proposals, the main agreements and the rules for every body, and a pointer to Metagovernance |
+| `/` | `src/pages/index.astro` | a search box, who decides, the latest decision or the open votes, the ways to take part, and the official record |
 | `/community/`, `/dao/`, `/general-circle/` | `src/components/BodyPage.astro`, with data loaded and caching set in each page file | everything about one body: its key facts, what it decides, how a vote works, its proposals, its people and its agreements and policies, with its contract and permissions closed until asked for |
 | `/legal/` | `src/pages/legal/index.astro` | the company, its documents, its contracts and the address of the official record. The facts are lists in the front matter of `agreements/dao/legal.md` (`company`, `documents`, `money`), so a fact added there shows without a change here; the contracts come from the `contracts` collection (`src/site/contracts.ts` says what each is for) |
 | `/participate/` | `src/pages/participate/index.astro` | how to vote, make a proposal, work in a cell and raise a dispute, as steps; prerendered |
@@ -79,7 +79,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 | `/members/directory/[address]` | `src/pages/members/directory/[address].astro` | each membership (body, role, evidence), a token holder's voting power beside its balance and delegate, and the member's votes and approvals |
 | `/members/cells/` | `src/pages/members/cells/index.astro` | each of the DAO's cells that is set up: what it does and its people, with its account and when it was last read closed until asked for, and how a team joins |
 | `/members/cells/join/` | `src/pages/members/cells/join.astro` | how a cell sets itself up; prerendered |
-| `/search/` | `src/pages/search/index.astro` | documents from the Pagefind index, then proposals and members matching every word of the query (see Search) |
+| `/search/` | `src/pages/search/index.astro` | the pages and documents that match, part by part, from the Pagefind index, then the proposals, cells and members that match every word of the query (see Search) |
 | `/policies/` | `src/pages/policies/index.astro` | every agreement, policy and template, by topic, with its status; the guides and templates are closed until asked for |
 
 The body pages use the site's own names for the bodies (`src/site/bodies.ts`): the server's SBP is SuperBenefit Community, the 2-of-2 multisig is SuperBenefit DAO, GCP is the General Circle, and ADMIN is listed as Admin on the Members page only. Old keys (`sbp`, `gcp`, the DAO's address) still work in filters.
@@ -138,16 +138,16 @@ There is still no purge.
 Search follows [Starlight's site search](https://starlight.astro.build/guides/site-search/), with [Pagefind](https://pagefind.app/):
 
 - **Index:** the `pagefind-index` integration in `astro.config.mjs` runs Pagefind's [Node API](https://pagefind.app/docs/node-api/) in the `astro:build:done` hook, as Starlight's [`integrations/pagefind.ts`](https://github.com/withastro/starlight/blob/main/packages/starlight/src/integrations/pagefind.ts) does. It reads the prerendered HTML in the build output and writes the index to `pagefind/` there, which the Worker serves as static files.
-- **What is indexed:** pages that pass `searchable` to the Docs layout, which puts `data-pagefind-body` on `<main>`: every governance document, the Policies index, Code of conduct and Contributing. `PageHead`'s kicker is the `kind` metadata shown beside a result. The edit link and the previous and next links carry `data-pagefind-ignore`.
-- **What isn't:** pages rendered on request have no HTML file in the build output, so Pagefind can't read them. `/search/` matches proposals (number, title, summary) and members (ENS name, address) from the live collections on the server instead.
-- **The page:** `/search/?q=` lists the live matches. A script loads `/pagefind/pagefind.js` with Pagefind's [JavaScript API](https://pagefind.app/docs/api/) and adds the document results above them, with Pagefind's highlighted excerpt. Without JavaScript, or under `astro dev` where there is no index, the page shows the live matches only.
+- **What is indexed:** pages that pass `searchable` to the Docs layout, which puts `data-pagefind-body` on `<main>`: every governance document, the Policies index, Participate, Metagovernance, Code of conduct and Contributing. The edit link carries `data-pagefind-ignore`.
+- **Pages rendered on request** have no HTML file in the build output, so Pagefind can't read them. `src/site/search-records.ts` holds a short text for each of their sections, and the integration adds each one with Pagefind's [`addCustomRecord`](https://pagefind.app/docs/node-api/#indexaddcustomrecord). A new section on one of those pages needs a record there. They hold no live values, because the index only changes with a build. `/search/` matches proposals (number, title, summary), cells (name, description) and members (ENS name, address) from the live collections on the server.
+- **The page:** `/search/?q=` lists the live matches. A script loads `/pagefind/pagefind.js` with Pagefind's [JavaScript API](https://pagefind.app/docs/api/) and adds the page results above them: one result for each part of a page that matches ([sub-results](https://pagefind.app/docs/sub-results/)), with Pagefind's highlighted excerpt. Without JavaScript, or under `astro dev` where there is no index, the page shows the live matches only.
 
 ## Styling
 
 Each component and page styles its own markup in a scoped `<style>` ([Astro: scoped styles](https://docs.astro.build/en/guides/styling/#scoped-styles)). A page that places a component passes it a `class` and sets its spacing under that class ([passing a class to a child component](https://docs.astro.build/en/guides/styling/#passing-a-class-to-a-child-component)). The only global stylesheets, imported once in `src/layouts/Base.astro`, are:
 
 - `src/styles/tokens.css`: the design's custom properties (colours, fonts, text sizes, spacing, radii, the rule and the colour band).
-- `src/styles/base.css`: element defaults, the page-width container (`.wrap`) and the shared text styles (`.display`, `.h2`, `.h3`, `.caps`, `.muted`, `.mono`, `.doclink`), which pages share as Starlight's pages share the classes in its global [`util.css`](https://github.com/withastro/starlight/blob/main/packages/starlight/src/style/util.css).
+- `src/styles/base.css`: element defaults, the page-width container (`.wrap`) and the shared text styles (`.display`, `.h2`, `.h3`, `.muted`, `.mono`), which pages share as Starlight's pages share the classes in its global [`util.css`](https://github.com/withastro/starlight/blob/main/packages/starlight/src/style/util.css).
 - `src/styles/prose.css`: rendered Markdown and proposal text, which can't carry a component's scope ([Astro: styling Markdown](https://docs.astro.build/en/guides/styling/#markdown-styling)).
 
 There are no inline `style` attributes and no `!important`. A bar whose length comes from data (vote tallies, voting power shares) is an SVG `<rect>` whose `width` is an attribute, in `src/components/Bar.astro`.

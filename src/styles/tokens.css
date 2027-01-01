@@ -10,18 +10,21 @@
 	--color-green: #7a9a4e;
 	--color-green-sage: #8dad5c;
 	--color-gold: #d4a843;
+	/* Labels and secondary text. */
+	--color-soft: rgba(45, 45, 45, 0.8);
 
 	/* The font families and their fallbacks are set in astro.config.mjs. */
 	--font-serif: var(--font-playfair);
 	--font-sans: var(--font-inter);
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-	--text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
-	--text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
-	--text-base: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
-	--text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.375rem);
-	--text-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
-	--text-2xl: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+	--text-xs: 0.8125rem;
+	--text-sm: 0.9375rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.625rem;
+	--text-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+	--text-3xl: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);
 
 	--space-xs: 0.25rem;
 	--space-sm: 0.5rem;
@@ -34,10 +37,18 @@
 	--radius-pill: 50px;
 
 	--max-width: 1200px;
+	--page-margin: 1.25rem;
 	--header-height: 4rem;
 	--transition-fast: 150ms ease;
 
 	--rule: 2px solid var(--color-charcoal);
+	/* Between the rows of a list or a table. */
+	--hairline: 1px solid rgba(45, 45, 45, 0.28);
 	/* The colour band under the header and above the footer's copyright line. */
 	--stripe: linear-gradient(to bottom, var(--color-red) 0 25%, var(--color-orange) 25% 50%, var(--color-gold) 50% 75%, var(--color-green) 75% 100%);
+}
+@media (min-width: 700px) {
+	:root {
+		--page-margin: 2rem;
+	}
 }

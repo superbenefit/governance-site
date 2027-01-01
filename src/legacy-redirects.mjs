@@ -1,4 +1,6 @@
 // @ts-check
+import { FOLDER_PAGES, documentId } from './site/docs.ts';
+
 /**
  * The old site's proposal URLs, `/proposals/<Snapshot proposal id>`, and the
  * `/proposals/<n>-L` page that now shows each one. The old site listed the 16
@@ -30,7 +32,7 @@ const snapshotIds = [
 ];
 
 /**
- * The governing bodies' pages before the relaunch, `/governance/` and
+ * The governing bodies' older pages: `/administration/`, and `/governance/` and
  * `/governance/<server key>`, and where each body lives now. The DAO's body
  * has no slug, so its old page used its plugin address.
  */
@@ -38,14 +40,22 @@ const bodyPages = {
 	'/governance': '/',
 	'/governance/sbp': '/community/',
 	'/governance/0xebfe24114b17c662181447ae7176063c09148bf7': '/dao/',
-	'/governance/gcp': '/administration/',
+	'/governance/gcp': '/general-circle/',
 	'/governance/admin': '/metagovernance/#admin',
 	'/proposals/templates': '/policies/#templates',
+	'/administration': '/general-circle/',
 };
+
+/** The repository's folder pages, which the site's own pages replace. */
+const folderPages = Object.fromEntries(
+	Object.entries(FOLDER_PAGES)
+		.map(([path, href]) => [`/${documentId(path)}`, href])
+		.filter(([address, href]) => address !== '/index' && href !== `${address}/`),
+);
 
 /** Governance documents that moved, or that another page replaced. */
 const documentPages = {
-	'/policies/platforms/hats': '/policies/platforms/',
+	'/policies/platforms/hats': '/policies/#records',
 	'/policies/platforms/hats/role-advice-policy': '/policies/platforms/role-amendment-policy/',
 };
 
@@ -53,5 +63,6 @@ const documentPages = {
 export const legacyRedirects = {
 	...Object.fromEntries(snapshotIds.map((id, index) => [`/proposals/${id}`, `/proposals/${index + 1}-L`])),
 	...bodyPages,
+	...folderPages,
 	...documentPages,
 };

@@ -1,5 +1,5 @@
 /**
- * The live data a body page (/community/, /dao/, /administration/) renders
+ * The live data a body page (/community/, /dao/, /general-circle/) renders
  * from. Each page loads it in its own frontmatter and calls `cachePage()`
  * there, because caching set inside a component is applied after the
  * response headers have been sent.

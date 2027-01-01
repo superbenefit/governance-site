@@ -3,7 +3,8 @@
  * /members/directory/: everyone who belongs to one of the governing bodies,
  * with a search box and a body dropdown (one GET form, so filtering works
  * without JavaScript), then a table by Community voting power. The first 10 rows show until `all=1`. Body keys are the site's
- * (community, dao, administration, admin); the old keys (sbp, cell, gcp)
+ * (community, dao, general-circle, admin); the old keys (sbp, cell, gcp,
+ * administration)
  * still work. Rendered on request, so the data is live.
  */
 import Docs from '../../../layouts/Docs.astro';
@@ -21,7 +22,6 @@ import { cachePage } from '../../../cache.ts';
 import { formatToken } from '../../../governance/describe.ts';
 import { addressOf, memberPath, shortAddress } from '../../../governance/links.ts';
 import { orderBodies, siteBody, siteBodyByKey, SITE_BODIES } from '../../../site/bodies.ts';
-import { sideCounts } from '../../../site/counts.ts';
 import type { Member } from '../../../loaders/governance.ts';
 
 export const prerender = false;
@@ -41,7 +41,6 @@ cachePage(Astro.cache, [members, bodies, proposals]);
 
 const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList);
 
 const community = SITE_BODIES.find((b) => b.key === 'community')!.address;
 const lower = (id: string) => addressOf(id).toLowerCase();
@@ -80,7 +79,7 @@ const shown = showAll ? rows : rows.slice(0, PREVIEW);
 const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 100).toLocaleString('en-US', { maximumFractionDigits: 1 })}%` : '');
 ---
 
-<Docs title="Member directory" description="Everyone who belongs to one of SuperBenefit's governing bodies, with their Community voting power." section="Members" counts={counts}>
+<Docs title="Member directory" description="Everyone who belongs to one of SuperBenefit's governing bodies, with their Community voting power.">
 	<PageHead
 		crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Directory' }]}
 		kicker="Members"

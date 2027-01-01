@@ -71,8 +71,8 @@ test('the proposal filters find a body by its new and old keys, and ignore value
 		const { onChain, legacy } = selectProposals(proposals, bodies, parseListQuery(new URLSearchParams(query)), now);
 		return [...onChain, ...legacy].map(({ slug }) => slug);
 	};
-	assert.deepEqual(slugs('body=administration'), ['GCP-1', 'GCP-2']);
-	assert.deepEqual(slugs('body=gcp&status=passed'), ['GCP-2']);
+	assert.deepEqual(slugs('body=general-circle'), ['GCP-1', 'GCP-2']);
+	assert.deepEqual(slugs('body=administration&status=passed'), ['GCP-2']);
 	assert.deepEqual(slugs('body=off-chain'), ['1-L']);
 	assert.deepEqual(slugs('q=add+SIGNER'), ['GCP-2']);
 	assert.equal(slugs('body=nope&status=nope').length, proposals.length);

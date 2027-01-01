@@ -22,7 +22,6 @@ import { cachePage } from '../../../cache.ts';
 import { cellStatus, isSetUp, signingLine } from '../../../governance/cells.ts';
 import { accountLink, etherscanAddress, etherscanBlock, memberAddressSet, shortAddress } from '../../../governance/links.ts';
 import { formatTime } from '../../../governance/proposal.ts';
-import { sideCounts } from '../../../site/counts.ts';
 
 export const prerender = false;
 
@@ -35,14 +34,13 @@ cachePage(Astro.cache, [cells, members, proposals]);
 
 const cellList = cells.entries?.map((e) => e.data).filter(isSetUp);
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList);
 const daoMembers = memberAddressSet(memberList?.map((m) => m.address));
 /** Where a member or group that is a cell links to: its entry on this page, or its account while it is not set up. */
 const cellLink = (slug: string, account: string) => (cellList?.some((cell) => cell.slug === slug) ? { href: `#${slug}`, external: false } : accountLink(account, daoMembers));
 const toc = (cellList ?? []).map((cell) => ({ slug: cell.slug, text: cell.name }));
 ---
 
-<Docs title="Cells" description="SuperBenefit DAO's cells: each one's account and members, read from Ethereum." section="Members" counts={counts} toc={toc}>
+<Docs title="Cells" description="SuperBenefit DAO's cells: each one's account and members, read from Ethereum." toc={toc}>
 	<PageHead
 		crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Cells' }]}
 		kicker="Operational governance"

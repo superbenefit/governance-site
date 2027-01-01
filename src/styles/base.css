@@ -12,6 +12,12 @@
 html {
 	text-size-adjust: 100%;
 }
+/* A link to a section stops below the bar that stays at the top of the screen. */
+@media (max-width: 1023px) {
+	html {
+		scroll-padding-top: 4.75rem;
+	}
+}
 
 body {
 	background: var(--color-cream);
@@ -48,12 +54,7 @@ ol {
 	width: 100%;
 	max-width: var(--max-width);
 	margin-inline: auto;
-	padding-inline: var(--space-lg);
-}
-@media (max-width: 480px) {
-	.wrap {
-		padding-inline: 1.25rem;
-	}
+	padding-inline: var(--page-margin);
 }
 
 /* The design's text styles. Many components use them, on whichever element
@@ -88,7 +89,7 @@ ol {
 	text-transform: uppercase;
 }
 .muted {
-	color: rgba(45, 45, 45, 0.78);
+	color: var(--color-soft);
 }
 /* Addresses, hashes and other machine text. */
 .mono {

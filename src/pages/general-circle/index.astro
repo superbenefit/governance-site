@@ -1,6 +1,6 @@
 ---
 /**
- * /administration/: the General Circle, which coordinates across
+ * /general-circle/: the General Circle, which coordinates across
  * SuperBenefit's governing bodies (BodyPage).
  *
  * Sources for "What it decides": the General Circle Policy ("facilitates
@@ -20,7 +20,7 @@ const live = await loadBodyPageData();
 cachePage(Astro.cache, live);
 ---
 
-<BodyPage live={live} bodyKey="administration" kicker="Administration" description="The General Circle coordinates work across SuperBenefit's governing bodies, especially where shared resources are involved.">
+<BodyPage live={live} bodyKey="general-circle" kicker="Administration" description="The General Circle coordinates work across SuperBenefit's governing bodies, especially where shared resources are involved.">
 	<Fragment slot="decides">
 		<p>
 			The General Circle coordinates across SuperBenefit's governing bodies, especially on shared resources and work that involves more than one body. It acts only within authority the bodies delegate to it, and it reports to them.

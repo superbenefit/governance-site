@@ -39,7 +39,7 @@ export interface MembershipView {
 	body: string;
 	/** The body's name, or a short address when the bodies document does not have it. */
 	bodyName: string;
-	/** The body's page on this site (`/community/`, `/dao/`, `/administration/`). */
+	/** The body's page on this site (`/community/`, `/dao/`, `/general-circle/`). */
 	bodyHref: string;
 	role: string;
 	roleLabel: string;

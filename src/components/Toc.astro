@@ -1,10 +1,14 @@
 ---
-/** The "On this page" list, beside the content on wide screens. */
+/**
+ * The "On this page" list, beside the content from 1024px. It stays in view
+ * while the page scrolls, and marks the section being read. As in Starlight's
+ * table of contents (packages/starlight/src/components/TableOfContents/starlight-toc.ts),
+ * an IntersectionObserver follows the headings. Without JavaScript the list
+ * is plain links.
+ */
 export interface TocEntry {
 	slug: string;
 	text: string;
-	/** Indent a third-level heading. */
-	sub?: boolean;
 }
 interface Props {
 	entries: readonly TocEntry[];
@@ -12,37 +16,76 @@ interface Props {
 const { entries } = Astro.props;
 ---
 
-<aside aria-label="On this page">
-	<h2 class="caps">On this page</h2>
-	{entries.map((e, i) => <a href={`#${e.slug}`} class={e.sub ? 'sub' : undefined} aria-current={i === 0 ? 'true' : undefined}>{e.text}</a>)}
-</aside>
+<page-contents>
+	<nav aria-labelledby="on-this-page">
+		<h2 id="on-this-page">On this page</h2>
+		<ul>
+			{entries.map((entry) => <li><a href={`#${entry.slug}`}>{entry.text}</a></li>)}
+		</ul>
+	</nav>
+</page-contents>
+
+<script>
+	class PageContents extends HTMLElement {
+		connectedCallback() {
+			const links = [...this.querySelectorAll('a')];
+			const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+			const reached = new Set<Element>();
+			const observer = new IntersectionObserver(
+				(changes) => {
+					for (const { target, isIntersecting } of changes) {
+						if (isIntersecting) reached.add(target);
+						else reached.delete(target);
+					}
+					// The section being read is the last one whose heading has been reached.
+					const current = Math.max(0, targets.findLastIndex((target) => target && reached.has(target)));
+					links.forEach((link, i) => {
+						if (i === current) link.setAttribute('aria-current', 'true');
+						else link.removeAttribute('aria-current');
+					});
+				},
+				// The top 40% of the screen and everything above it.
+				{ rootMargin: '100000px 0px -60% 0px' },
+			);
+			for (const target of targets) if (target) observer.observe(target);
+		}
+	}
+	customElements.define('page-contents', PageContents);
+</script>
 
 <style>
-	aside {
+	page-contents {
 		display: none;
 	}
 	@media (min-width: 1024px) {
-		aside {
+		page-contents {
 			display: block;
+			position: sticky;
+			top: 1.5rem;
+			align-self: start;
+			max-height: calc(100vh - 3rem);
+			overflow-y: auto;
 		}
 	}
 	h2 {
-		margin-bottom: var(--space-sm);
+		margin-bottom: 0.2rem;
+		color: var(--color-soft);
+		font-size: 0.875rem;
+		font-weight: 600;
 	}
 	a {
 		display: block;
-		padding-block: 0.3rem;
-		padding-left: 0.75rem;
+		padding: 0.3rem 0 0.3rem 0.75rem;
 		border-left: 2px solid rgba(45, 45, 45, 0.25);
 		font-size: 0.875rem;
 		line-height: 1.4;
 	}
+	a:hover {
+		text-decoration: underline 2px var(--color-orange);
+		text-underline-offset: 0.22em;
+	}
 	a[aria-current='true'] {
 		border-left-color: var(--color-orange);
 		font-weight: 600;
-	}
-	a.sub {
-		padding-left: 1.5rem;
-		font-size: 0.8125rem;
 	}
 </style>

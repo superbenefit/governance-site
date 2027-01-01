@@ -138,9 +138,11 @@ test('old addresses still lead to their new pages', async () => {
 		const response = await request(path);
 		return [response.status, response.headers.get('location')?.replace(/^http:\/\/[^/]+/, '')];
 	};
-	assert.deepEqual(await target('/governance/gcp'), [301, '/administration/']);
+	assert.deepEqual(await target('/governance/gcp'), [301, '/general-circle/']);
+	assert.deepEqual(await target('/administration/'), [301, '/general-circle/']);
+	assert.deepEqual(await target('/agreements/dao/'), [301, '/policies/#agreements']);
 	assert.deepEqual(await target('/proposals/QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf'), [301, '/proposals/1-L']);
 	assert.deepEqual(await target(`/members/${ANA}/`), [301, `/members/directory/${ANA}/`]);
 	assert.deepEqual(await target('/policies/platforms/hats/role-advice-policy/'), [301, '/policies/platforms/role-amendment-policy/']);
-	assert.deepEqual(await target('/policies/platforms/hats/'), [301, '/policies/platforms/']);
+	assert.deepEqual(await target('/policies/platforms/hats/'), [301, '/policies/#records']);
 });

@@ -24,13 +24,11 @@ interface Props {
 	description: string;
 	/** Ask search engines not to index the page (errors, search results). */
 	noindex?: boolean;
-	/** The header link to mark as current, by its label, when the URL alone can't tell (a document's body). */
-	section?: string;
 	/** The page's link preview image (src/site/og.ts). Pages without one use the home page's. */
 	image?: string;
 }
 
-const { title, description, noindex = false, section, image = SITE_IMAGE } = Astro.props;
+const { title, description, noindex = false, image = SITE_IMAGE } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const imageUrl = new URL(image, Astro.site ?? Astro.url);
@@ -63,7 +61,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url);
 	</head>
 	<body>
 		<a class="skip" href="#content">Skip to content</a>
-		<Header section={section} />
+		<Header />
 		<div id="content">
 			<slot />
 		</div>

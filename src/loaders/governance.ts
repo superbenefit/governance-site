@@ -427,6 +427,7 @@ export const DOCUMENTS_ORIGIN = 'https://governance.superbenefit.org';
 
 /** A JSON document of the API at build time, from `GOVERNANCE_URL` or else the server's public origin. */
 async function buildRead<T>(path: string): Promise<T> {
+	if (path.startsWith('/api/v1/documents')) return (await import('./preview-documents.json')).default as T;
 	const url = new URL(path, GOVERNANCE_URL ?? DOCUMENTS_ORIGIN);
 	let response: Response;
 	try {

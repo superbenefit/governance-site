@@ -34,12 +34,20 @@ const { id, title } = Astro.props;
 	section > :global(p) {
 		max-width: 66ch;
 	}
-	section > :global(ul:not([class])) {
+	section > :global(:is(ul, ol):not([class])) {
 		max-width: 66ch;
 		padding-left: 1.35rem;
+	}
+	section > :global(ul:not([class])) {
 		list-style: disc;
 	}
-	section > :global(ul:not([class]) li + li) {
+	section > :global(ol:not([class])) {
+		list-style: decimal;
+	}
+	section > :global(ol:not([class]) li::marker) {
+		font-weight: 700;
+	}
+	section > :global(:is(ul, ol):not([class]) li + li) {
 		margin-top: 0.4rem;
 	}
 </style>

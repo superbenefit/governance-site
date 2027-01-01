@@ -228,17 +228,6 @@ export function formatDuration(seconds: string): string {
 	return parts.length ? parts.join(' ') : '0 seconds';
 }
 
-const KIND_NAMES: Record<string, string> = {
-	admin: 'Admin',
-	multisig: 'Multisig',
-	tokenVoting: 'Token voting',
-};
-
-/** `Multisig`, `Token voting`, `Admin`, or `Unknown plugin`. */
-export function kindName(body: Pick<Body, 'kind'>): string {
-	return KIND_NAMES[body.kind] ?? 'Unknown plugin';
-}
-
 /** The members of `body` among `members`, with their membership in it. */
 export function membershipsIn(body: Pick<Body, 'id'>, members: readonly Member[]): { member: Member; membership: Membership }[] {
 	const out: { member: Member; membership: Membership }[] = [];

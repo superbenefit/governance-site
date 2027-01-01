@@ -68,7 +68,13 @@ export const cells: Schemas['Cell'][] = [
 	{ ...account(UNNAMED), ...unnamed, state: 'detected', error: 'The account has not been read from Ethereum yet, so its members on chain are not known.', members: [], memberOf: [dao] },
 ];
 
-const doc = (path: string, title: string, body: string, frontmatter: { status?: string; filed?: string } = {}) => ({ path, title, frontmatter: { title, ...frontmatter }, body });
+/** A governing body's contract, and one the site doesn't know. */
+const contracts: Schemas['Contract'][] = [
+	{ id: CIRCLE, name: 'General Circle', description: 'Multisig.' },
+	{ id: `eip155:1:0x${'c'.repeat(40)}`, name: 'Helper', description: 'Helper.' },
+];
+
+const doc = (path: string, title: string, body: string, frontmatter: Record<string, unknown> = {}) => ({ path, title, frontmatter: { title, ...frontmatter }, body });
 const documents = [
 	doc('index.md', 'Home', ''),
 	doc('CODE_OF_CONDUCT.md', 'Code of conduct', 'Be kind.'),
@@ -79,6 +85,10 @@ const documents = [
 		'[policy](../../policies/metagovernance/Decision-Making-Policy.md#delegation) [folder](../../policies/) [conduct](../../CODE_OF_CONDUCT.md) [unpublished](../notes.md) [web](https://example.org/a.md) [proposals](../../proposals/)',
 		{ status: 'in effect', filed: '2025-09-17' },
 	),
+	doc('agreements/dao/legal.md', 'Legal', 'The company.', {
+		company: [{ label: 'Legal name', value: 'Test LLC' }],
+		documents: [{ label: 'Operating Agreement', path: 'agreements/dao/operating-agreement.md' }, { label: 'Certificate', value: 'Not published yet' }],
+	}),
 	doc('policies/index.md', 'Policies', ''),
 	doc('policies/metagovernance/decision-making-policy.md', 'Decision-making policy', 'Vote.', { status: 'draft' }),
 	doc('policies/operations/cell-policy.md', 'Cell policy', 'Cells.'),
@@ -99,6 +109,7 @@ export async function startServer() {
 			case '/api/v1/members': return { ...context, type: 'DAO', members: list(members) };
 			case '/api/v1/activity': return { ...context, type: 'DAO', activities: [] };
 			case '/api/v1/cells': return { ...context, cells: list(cells) };
+			case '/api/v1/contracts': return { ...context, contracts: list(contracts) };
 		}
 		const proposal = proposals.find(({ slug }) => path === `/api/v1/proposals/${slug}`);
 		if (!proposal) return undefined;

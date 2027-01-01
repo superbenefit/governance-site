@@ -23,6 +23,12 @@ export const IPFS_GATEWAY = 'https://ipfs.io';
 /** SuperBenefit DAO in the Aragon app, where proposals are made and voted on. */
 export const ARAGON_APP = 'https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth';
 
+/** The governance repository's forms for a new proposal. */
+export const PROPOSAL_FORMS = 'https://github.com/superbenefit/governance/issues/new/choose';
+
+/** SuperBenefit's Discord server. */
+export const DISCORD = 'https://discord.gg/DMezXT7UAt';
+
 /** A transaction and, for a log, its index in the block. */
 export interface Evidence {
 	tx: string;

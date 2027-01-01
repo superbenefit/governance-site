@@ -1,0 +1,102 @@
+---
+/**
+ * /participate/: how to vote, make a proposal, work in a cell and raise a
+ * dispute, as steps. Prerendered: it reads no live data. The steps follow
+ * the Decision-Making Policy ("Delegation"), the contributing guide, the
+ * Cell Policy and the Dispute Resolution Policy.
+ */
+import Docs from '../../layouts/Docs.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import DraftNote from '../../components/DraftNote.astro';
+import Ledger from '../../components/Ledger.astro';
+import PageHead from '../../components/PageHead.astro';
+import PageSection from '../../components/PageSection.astro';
+import { getCollection } from 'astro:content';
+import { ARAGON_APP, DISCORD, PROPOSAL_FORMS } from '../../governance/links.ts';
+import { listedDocuments, pickDocuments } from '../../site/docs.ts';
+
+const documents = listedDocuments(await getCollection('docs'));
+const href = (path: string) => pickDocuments(documents, [path])[0]?.href;
+const contributorPolicy = href('policies/operations/contributor-eligibility.md');
+const disputePolicy = href('policies/metagovernance/dispute-policy.md');
+const TYPES = [
+	{ name: 'Treasury', text: 'Grants, budgets and investments.', template: href('proposals/templates/treasury.md') },
+	{ name: 'Protocol', text: 'Technical changes.', template: href('proposals/templates/protocol.md') },
+	{ name: 'Metagovernance', text: 'Changes to governance itself.', template: href('proposals/templates/metagovernance.md') },
+];
+const toc = [
+	{ slug: 'vote', text: 'Vote or delegate' },
+	{ slug: 'propose', text: 'Make a proposal' },
+	{ slug: 'cell', text: 'Join or set up a cell' },
+	{ slug: 'dispute', text: 'Raise a dispute' },
+];
+---
+
+<Docs title="Participate" description="How to vote, make a proposal, work in a cell or raise a dispute in SuperBenefit." toc={toc} searchable>
+	<PageHead title="Participate" lede="How to vote, make a proposal, work in a cell or raise a dispute." />
+
+	<PageSection id="vote" title="Vote or delegate">
+		<p>SPRB counts toward a community vote only once it is delegated, to yourself or to someone you trust. You can change it at any time.</p>
+		<ol>
+			<li>Open the <a href={`${ARAGON_APP}/members`} rel="external noopener">Members page in Aragon</a>.</li>
+			<li>Select <b>Community Governance</b>.</li>
+			<li>Fill in the <b>Delegation</b> form with your own address, or someone else's.</li>
+		</ol>
+		<p>Cells vote with their multisigs, and General Circle delegates with their own accounts, also in Aragon.</p>
+	</PageSection>
+
+	<PageSection id="propose" title="Make a proposal">
+		<ol>
+			<li><a href={PROPOSAL_FORMS} rel="external noopener">Open an issue</a> in the governance repository, and choose the form that fits.</li>
+			<li>Discuss it in the issue and on <a href={DISCORD} rel="external noopener">Discord</a>. Add what is said on Discord to the issue.</li>
+			<li>If it changes an agreement or policy, add a pull request with the exact changes.</li>
+			<li>Take it to a vote in Aragon, in the body that decides on it.</li>
+		</ol>
+		<Disclosure id="proposal-types" title="Which type and which body">
+			<Ledger>
+				{
+					TYPES.map((type) => (
+						<div>
+							<dt>{type.name}</dt>
+							<dd>
+								{type.text} {type.template && <a href={type.template}>Template</a>}
+							</dd>
+						</div>
+					))
+				}
+				<div>
+					<dt>The community</dt>
+					<dd>Culture, shared values and the community agreements</dd>
+				</div>
+				<div>
+					<dt>The DAO or the General Circle</dt>
+					<dd>Resources, projects, structure and the DAO's agreements</dd>
+				</div>
+			</Ledger>
+		</Disclosure>
+	</PageSection>
+
+	<PageSection id="cell" title="Join or set up a cell">
+		<p>
+			To work in SuperBenefit DAO, join a cell. Each <a href="/members/cells/">cell</a> chooses its own contributors.{' '}
+			{contributorPolicy && <>The <a href={contributorPolicy}>Contributor Eligibility Policy</a> says what you need.</>}
+		</p>
+		<p>
+			A team becomes a cell by proposal. The General Circle, or the cells together, decides, and the vote adds its multisig to the Operational Governance contract. Then <a href="/members/cells/join/">set up its page</a> with one form.
+		</p>
+		<DraftNote />
+	</PageSection>
+
+	<PageSection id="dispute" title="Raise a dispute">
+		<ol>
+			<li>Talk to the people involved first.</li>
+			<li>If that doesn't settle it, ask the General Circle for a mediator.</li>
+			<li>If it still isn't settled, write to the General Circle in its chat, or privately to any of its <a href="/general-circle/#people">delegates</a>. It hears everyone, decides and gives its reasons in writing.</li>
+		</ol>
+		<p>
+			If the dispute is with the General Circle, the cells that aren't part of it settle it.{' '}
+			{disputePolicy && <>The <a href={disputePolicy}>Dispute Resolution Policy</a> has the details.</>}
+		</p>
+		<DraftNote />
+	</PageSection>
+</Docs>

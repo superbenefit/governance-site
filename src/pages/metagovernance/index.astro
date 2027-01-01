@@ -1,383 +1,119 @@
 ---
 /**
- * /metagovernance/: how SuperBenefit's governance itself is built,
- * maintained and changed, kept apart from the day-to-day governance on the
- * body pages: how governance changes (Amendment Policy, CONTRIBUTING.md),
- * how the bodies are set up on-chain in Aragon (the bodies and members
- * documents), keeping the governance repository (Repository Update Policy,
- * CONTRIBUTING.md), the standards for documents and proposals (Proposal
- * Policy, the proposal templates, the API's schemas), and the API.
- *
- * Every statement in the prose comes from the document it links to; the
- * on-chain setup is read live from the governance server.
+ * /metagovernance/: how SuperBenefit's governance itself changes and is
+ * kept: how a change is decided, the governance repository, the standards
+ * its records follow, and the API. The documents have the details.
+ * Prerendered: it reads no live data.
  */
 import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/Button.astro';
 import ButtonRow from '../../components/ButtonRow.astro';
-import DataUnavailable from '../../components/DataUnavailable.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import DocumentList from '../../components/DocumentList.astro';
+import DraftNote from '../../components/DraftNote.astro';
 import Icon from '../../components/Icon.astro';
 import Ledger from '../../components/Ledger.astro';
-import ListRow from '../../components/ListRow.astro';
+import MoreLink from '../../components/MoreLink.astro';
 import PageHead from '../../components/PageHead.astro';
-import { getCollection, getLiveCollection } from 'astro:content';
-import { cachePage } from '../../cache.ts';
-import { directoryFor, kindName, membershipsIn, permissionLines } from '../../governance/describe.ts';
-import { addressOf, etherscanAddress, memberPath, shortAddress } from '../../governance/links.ts';
+import PageSection from '../../components/PageSection.astro';
+import { getCollection } from 'astro:content';
 import { PROPOSAL_TYPES } from '../../governance/proposals.ts';
-import { API_REFERENCE, DAO_URI } from '../../loaders/governance.ts';
-import { orderBodies, siteBody } from '../../site/bodies.ts';
-import { listedDocuments } from '../../site/docs.ts';
-import { bodyKeyOf } from '../../site/proposals.ts';
+import { API_REFERENCE } from '../../loaders/governance.ts';
+import { listedDocuments, pickDocuments } from '../../site/docs.ts';
 
-export const prerender = false;
-
-const [bodies, proposals, members] = await Promise.all([
-	getLiveCollection('bodies'),
-	getLiveCollection('proposals'),
-	getLiveCollection('members'),
-]);
-cachePage(Astro.cache, [bodies, proposals, members]);
-const docs = listedDocuments(await getCollection('docs'));
-const doc = (path: string) => docs.find((d) => d.path === path);
-const templates = docs.filter((d) => d.path.startsWith('proposals/templates/'));
-const metaDocs = docs.filter((d) => d.path.startsWith('policies/metagovernance/state/') || d.path === 'CONTRIBUTING.md');
-
-const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
-const memberList = members.entries?.map((e) => e.data);
-const proposalList = proposals.entries?.map((e) => e.data);
-const setups = bodyList?.map((body) => {
-	const directory = directoryFor(body, memberList);
-	return {
-		body,
-		site: siteBody(body),
-		lines: permissionLines(directory),
-		dao: directory.dao,
-		people: memberList ? membershipsIn(body, memberList) : undefined,
-		proposals: proposalList?.filter((p) => bodyKeyOf(p, bodyList) === siteBody(body).key).length,
-	};
-});
-const dao = setups?.find((s) => s.dao)?.dao;
+const documents = listedDocuments(await getCollection('docs'));
+const [decisionPolicy] = pickDocuments(documents, ['policies/metagovernance/decision-making-policy.md']);
+const repositoryDocuments = pickDocuments(documents, ['policies/metagovernance/state/repository-update-policy.md', 'CONTRIBUTING.md']);
 const CATEGORIES = [
-	{ name: 'Treasury', prefix: 'treasury/', template: 'proposals/templates/treasury.md' },
-	{ name: 'Protocol', prefix: 'protocol/', template: 'proposals/templates/protocol.md' },
-	{ name: 'Metagovernance', prefix: 'metagov/', template: 'proposals/templates/metagovernance.md' },
+	{ name: 'Treasury', prefix: 'treasury/' },
+	{ name: 'Protocol', prefix: 'protocol/' },
+	{ name: 'Metagovernance', prefix: 'metagov/' },
 ];
-
 const toc = [
-	{ slug: 'changes', text: 'Changing agreements and policies' },
-	{ slug: 'setup', text: 'On-chain setup' },
-	{ slug: 'admin', text: 'Admins' },
-	{ slug: 'repository', text: 'The governance repository' },
+	{ slug: 'changes', text: 'How a change is decided' },
+	{ slug: 'repository', text: 'How the record is kept' },
 	{ slug: 'standards', text: 'Standards' },
-	{ slug: 'api', text: 'Data and API' },
+	{ slug: 'api', text: 'Data' },
 ];
 ---
 
-<Docs title="Metagovernance" description="How SuperBenefit's governance itself works and changes: amendments, the on-chain setup, the governance repository, standards and the API." toc={toc}>
-	<PageHead
-	title="How governance changes"
-	lede="Metagovernance is how SuperBenefit builds, maintains and changes its own governance. This page covers the rules for changing agreements, policies and the governing bodies, how the bodies are set up on-chain, and the standards for governance records."
-	/>
+<Docs title="Metagovernance" description="How SuperBenefit's agreements, policies and governing bodies change, and how the record of them is kept." toc={toc} searchable>
+	<PageHead title="Metagovernance" lede="How SuperBenefit's agreements, policies and governing bodies change." />
 
-	<section aria-labelledby="changes">
-		<h2 id="changes" class="h3">Changing agreements and policies</h2>
-		<div class="prose">
-			<p>
-				The <a href={doc('policies/metagovernance/amendment-policy.md')?.href}>Amendment Policy</a> sorts changes into major and minor ones.
-			</p>
-			<ul>
-				<li>
-					<strong>Major changes</strong>, including amendments to the <a href="/agreements/dao/operating-agreement/">Operating Agreement</a>, need an on-chain vote through the governing body's contract on Aragon.
-				</li>
-				<li>
-					<strong>Minor changes</strong> within a policy area follow the off-chain process set out in the responsible body's agreements. A body that has been given authority over an area can change its policies within that area.
-				</li>
-				<li>
-					<strong>Changes that cross areas</strong> need the bodies responsible for each area to coordinate.
-				</li>
-			</ul>
-			<p>
-				Some things can't be amended away: members' voting rights, SuperBenefit's non-profit status, and its multi-stakeholder governance structure. These are protected by requiring an on-chain vote for major changes. Every change, on-chain or off-chain, is recorded in the governance repository.
-			</p>
-			<p>Who can change what, from the <a href="/contributing/">contributing guide</a>:</p>
-			<ul>
-				<li>Community agreements change through proposals in the <a href="/community/">SuperBenefit Community</a>.</li>
-				<li>Operational agreements change through proposals in <a href="/dao/">SuperBenefit DAO</a>.</li>
-				<li>Policies can be changed by roles that a body has delegated policy-making to, within that body's limits. Changes that affect more than one area need approval from each body responsible.</li>
-			</ul>
-			<p>
-				Each body's voting rules are set in its smart contract, and each body can change its own rules through its own process, as the <a href="/policies/metagovernance/voting-policy/">Voting Policy</a> says.
-			</p>
-		</div>
-	</section>
-
-	<section aria-labelledby="setup">
-		<h2 id="setup" class="h3">On-chain setup</h2>
-		<p class="intro">
-			SuperBenefit DAO runs on Aragon OSx on Ethereum mainnet, at <span class="mono">sb.dao.eth</span>
-			{dao && (
-				<>
-					{' '}(
-					<a class="mono" href={etherscanAddress(dao)} rel="external noopener">
-						{shortAddress(addressOf(dao))}
-					</a>
-					)
-				</>
-			)}
-			. Each governing body is an Aragon plugin installed on the DAO. Permissions on the DAO set who can change each body's settings, members and plugins. They are listed under each body below, as the governance server reads them from the chain.
+	<PageSection id="changes" title="How a change is decided">
+		<p>
+			Major decisions go through a proposal and a vote. Minor ones are made by the team responsible.
+			{decisionPolicy && ' The Decision-Making Policy says which is which.'}
 		</p>
 		{
-			!setups ? (
-				<DataUnavailable />
-			) : (
-				setups.map(({ body, site, lines, people, proposals: count }) => (
-					<div class="setup" id={site.key === 'admin' ? 'admin' : `setup-${site.key}`}>
-						<h3>{site.key === 'admin' ? 'Admins' : site.name}</h3>
-						<Ledger>
-							<div>
-								<dt>Plugin</dt>
-								<dd>
-									Aragon {kindName(body).toLowerCase()}
-									{body.build && `, version ${body.build}`}
-								</dd>
-							</div>
-							<div>
-								<dt>Contract</dt>
-								<dd>
-									<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
-										{addressOf(body.id)}
-									</a>
-								</dd>
-							</div>
-							<div>
-								<dt>Installed at block</dt>
-								<dd>{Number.isFinite(Number(body.installedBlock)) ? Number(body.installedBlock).toLocaleString('en-US') : body.installedBlock}</dd>
-							</div>
-							{site.key === 'admin' && people && (
-								<div>
-									<dt>Admins</dt>
-									<dd>
-										{people.length === 0
-											? 'None'
-											: people.map(({ member }, i) => (
-													<>
-														{i > 0 && ', '}
-														<a class={member.ensName ? undefined : 'mono'} href={memberPath(member.address)}>
-															{member.ensName ?? shortAddress(member.address)}
-														</a>
-													</>
-												))}
-									</dd>
-								</div>
-							)}
-							{site.key === 'admin' && count !== undefined && (
-								<div>
-									<dt>Proposals</dt>
-									<dd>
-										<a href="/proposals/?body=admin">{count}</a>
-									</dd>
-								</div>
-							)}
-						</Ledger>
-						{site.key === 'admin' && <p class="admin-note">An admin can act alone, without a vote. Admins are listed here for reference.</p>}
-						<details>
-							<summary>Who can do what ({lines.length})</summary>
-							<ul class="permissions" data-body={site.key}>
-								{lines.map((line) => (
-									<li>
-										{line.sentence}
-										{line.condition && ` ${line.condition}`}{' '}
-										<span class="sources">
-											{line.evidence.map((link, i) => (
-												<>
-													{i > 0 && ' · '}
-													<a href={link.href} data-explorer={link.explorer} rel="external noopener">
-														{link.text}
-													</a>
-												</>
-											))}
-										</span>
-									</li>
+			decisionPolicy && (
+				<MoreLink href={decisionPolicy.href}>
+					{decisionPolicy.title} <Icon name="right" />
+				</MoreLink>
+			)
+		}
+		<DraftNote />
+	</PageSection>
+
+	<PageSection id="repository" title="How the record is kept">
+		<p>The <a href="https://github.com/superbenefit/governance" rel="external noopener">governance repository</a> holds the agreements and policies, and this site shows them.</p>
+		<DocumentList documents={repositoryDocuments} />
+	</PageSection>
+
+	<PageSection id="standards" title="Standards">
+		<p>SuperBenefit's proposals and records follow open standards, so other tools can read them.</p>
+		<Disclosure id="proposal-types" title="Proposal types (DAOIP-4)">
+			<Ledger>
+				{
+					CATEGORIES.map((category) => (
+						<div>
+							<dt>{category.name}</dt>
+							<dd>
+								{PROPOSAL_TYPES.filter((type) => type.startsWith(category.prefix)).map((type, i) => (
+									<>
+										{i > 0 && ', '}
+										<code>{type}</code>
+									</>
 								))}
-							</ul>
-						</details>
-					</div>
-				))
-			)
-		}
-	</section>
-
-	<section aria-labelledby="repository">
-		<h2 id="repository" class="h3">The governance repository</h2>
-		<div class="prose">
-			<p>
-				The <a href="https://github.com/superbenefit/governance" rel="external noopener">governance repository</a> on GitHub is the record of SuperBenefit's agreements, policies and governance history. This site and the Governance API publish it. The <a href="/policies/metagovernance/state/repository-update-policy/">Repository Update Policy</a> sets out who can change what:
-			</p>
-			<ul>
-				<li>
-					<strong>Organizational details</strong>, such as contact information and project status, can be updated by repository maintainers without a vote, as long as they tell the community. If anyone raises a real concern, the change goes through the usual governance process.
-				</li>
-				<li>
-					<strong>Agreements and policies</strong> change only after approval through the right governance process. Maintainers check that the change matches what was approved.
-				</li>
-				<li>
-					<strong>The Operating Agreement</strong> needs a higher level of approval. Changes start in community governance and are reviewed for legal compliance before they go in.
-				</li>
-				<li>
-					<strong>Typos, formatting and broken links</strong> can be fixed without approval, as long as the meaning doesn't change and the community is told.
-				</li>
-				<li>
-					<strong>Proposal archives</strong> are updated whenever a proposal is decided, whatever the outcome.
-				</li>
-			</ul>
-			<p>
-				Each change should deal with one issue, or closely related ones, and keep a clear record of what changed, when and by whom. Maintainers don't change approved wording except for formatting, and they say why when they do. Proposals that change repository content are submitted as pull requests holding both the proposal and the changes.
-			</p>
-		</div>
-		{
-			metaDocs.length > 0 && (
-				<div class="rows">
-					{metaDocs.map((d) => (
-						<ListRow>
-							<a class="doclink" href={d.href}>
-								{d.title}
-							</a>
-							<p>{d.description}</p>
-						</ListRow>
-					))}
-				</div>
-			)
-		}
-	</section>
-
-	<section aria-labelledby="standards">
-		<h2 id="standards" class="h3">Standards</h2>
-		<h3>Documents</h3>
-		<div class="prose">
-			<p>
-				Every agreement, policy and guide in the repository starts with front matter giving its <code>title</code> and a one-line <code>description</code>, which this site uses for each page. The <a href="/contributing/">contributing guide</a> asks for plain, brief writing that says what the rule is, who it applies to and who decides, with headings and lists where they help.
-			</p>
-			<p>
-				File names are lowercase, with hyphens in place of spaces. Commit messages say what changed and why, and name the proposal or decision behind the change.
-			</p>
-			<p>
-				Agreements live in <code>agreements/</code>, policies in <code>policies/</code> by area (metagovernance, operations and platforms), and proposal templates in <code>proposals/templates/</code>.
-			</p>
-		</div>
-		<h3 id="proposal-types">
-			Proposals
-		</h3>
-		<div class="prose">
-			<p>
-				The <a href="/policies/metagovernance/proposal-policy/">Proposal Policy</a> adopts the DAOIP-4 proposal types. Each proposal template opens with a line declaring the proposal's type. The proposer keeps that line in the proposal's description and changes the type if another fits better. When a proposal doesn't declare a type, the Governance API works one out from its actions where it can.
-			</p>
-		</div>
-		<Ledger>
-			{CATEGORIES.map((c) => (
+							</dd>
+						</div>
+					))
+				}
+			</Ledger>
+		</Disclosure>
+		<Disclosure id="records" title="What each record holds (DAOIP-2)">
+			<Ledger>
 				<div>
-					<dt>{c.name}</dt>
-					<dd>
-						{PROPOSAL_TYPES.filter((t) => t.startsWith(c.prefix)).map((t, i) => (
-							<>
-								{i > 0 && ', '}
-								<code>{t}</code>
-							</>
-						))}
-						{doc(c.template) && (
-							<>
-								{'. '}
-								<a href={doc(c.template)!.href}>Template</a>
-							</>
-						)}
-					</dd>
+					<dt>Proposals</dt>
+					<dd>A number, title, summary, status, type, the body that decides, who proposed it, its dates and its transactions</dd>
 				</div>
-			))}
-		</Ledger>
-		<h3>Records</h3>
-		<div class="prose">
-			<p>The Governance API publishes SuperBenefit's records in the DAOIP-2 formats, so other tools can read them:</p>
-			<ul>
-				<li><strong>Proposals</strong> have a number (such as GCP-1, or 1-L to 16-L for legacy Snapshot votes), a title, a summary, a status, a DAOIP-4 type, the body that decides them, who proposed them, start and end dates, and links to the transactions behind them.</li>
-				<li><strong>Members</strong> have an address, an ENS name if they have one, and a membership in each body they belong to, with their role (admin, signer or holder) and, for token holders, their voting power, balance and delegate.</li>
-				<li><strong>Activity</strong> records every creation, vote, approval and execution of closed and legacy proposals.</li>
-			</ul>
-		</div>
-		{
-			templates.length > 0 && (
-				<p class="templates">
-					<a class="doclink" href="/policies/#templates">
-						All proposal templates
-					</a>
-				</p>
-			)
-		}
-	</section>
+				<div>
+					<dt>Members</dt>
+					<dd>An address, an ENS name if they have one, and a role in each body they belong to. Token holders also have voting power, a balance and a delegate</dd>
+				</div>
+				<div>
+					<dt>Activity</dt>
+					<dd>Every creation, vote, approval and execution</dd>
+				</div>
+			</Ledger>
+		</Disclosure>
+	</PageSection>
 
-	<section aria-labelledby="api">
-		<h2 id="api" class="h3">Data and API</h2>
-		<p class="intro">
-			This site is powered by our public Governance API, which provides programmatic access to SuperBenefit's key governance and membership data. Its <a href={DAO_URI}>daoURI document</a> links to everything else it publishes.
-		</p>
-		<ButtonRow class="reference">
+	<PageSection id="api" title="Data">
+		<p>This site runs on a public API that anyone can use. Its address is on <a href="/legal/#record">Legal</a>.</p>
+		<p id="setup">The DAO's <a href="/legal/#contracts">contracts</a> are on Legal too, and each governing body's page says who can do what in its contract.</p>
+		<p id="admin">The <a href="/members/#admin">admins</a> are on Members.</p>
+		<ButtonRow>
 			<Button href={API_REFERENCE}>
 				API reference <Icon name="right" />
 			</Button>
 		</ButtonRow>
-	</section>
+	</PageSection>
 </Docs>
 
 <style>
-	section > h2 {
-		margin-top: 2.5rem;
-	}
-	section:first-of-type > h2 {
-		margin-top: var(--space-lg);
-	}
-	h2 + * {
-		margin-top: var(--space-md);
-	}
-	.intro {
-		max-width: 62ch;
-	}
-	.setup {
-		margin-top: 2rem;
-	}
-	.admin-note,
-	details {
-		margin-top: 1rem;
-	}
-	summary {
-		cursor: pointer;
-		font-weight: 600;
-		text-decoration: underline 2px var(--color-orange);
-		text-underline-offset: 0.2em;
-	}
-	.permissions {
-		display: grid;
-		gap: 0.5rem;
-		max-width: 70ch;
-		margin-top: 0.75rem;
-		padding-left: 1.25rem;
-	}
-	.sources {
-		font-size: var(--text-sm);
-		white-space: nowrap;
-	}
-
-	h3 + .prose {
-		margin-top: 0.75rem;
-	}
-	.prose + h3,
-	.rows,
-	.reference {
-		margin-top: 1.5rem;
-	}
-	.templates {
-		margin-top: 1rem;
-	}
-	/* The first row sits right under the text above it, with no rule. */
-	.rows > :first-child {
-		padding-top: 0;
-		border-top: 0;
+	code {
+		font-family: var(--font-mono);
+		font-size: 0.875em;
 	}
 </style>

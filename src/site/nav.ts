@@ -52,11 +52,15 @@ export const NAV: readonly NavGroup[] = [
 		items: [
 			{ label: 'Proposals', href: '/proposals/' },
 			{ label: 'Policies', href: POLICIES_PATH, also: ['/agreements/', '/code-of-conduct/', '/contributing/', '/proposals/templates/'] },
+			{ label: 'Legal', href: '/legal/' },
 		],
 	},
 	{
 		label: 'Process',
-		items: [{ label: 'Metagovernance', href: '/metagovernance/' }],
+		items: [
+			{ label: 'Participate', href: '/participate/' },
+			{ label: 'Metagovernance', href: '/metagovernance/' },
+		],
 	},
 ];
 

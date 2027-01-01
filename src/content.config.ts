@@ -2,6 +2,9 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { cellTextsLoader, documentsLoader, proposalListLoader, snapshotProposalsLoader } from './loaders/governance.ts';
 
+/** A list of legal facts, each with a value, or the repository path of the document that gives it. */
+const legalFacts = z.array(z.object({ label: z.string(), value: z.string().optional(), path: z.string().optional(), href: z.url().optional() })).optional();
+
 /**
  * The governance repository's documents, read from the governance server at
  * build time (documentsLoader in src/loaders/governance.ts). Each entry keeps
@@ -33,6 +36,10 @@ export const collections = {
 			path: z.string(),
 			status: z.string().optional(),
 			filed: z.string().optional(),
+			// The legal facts, in agreements/dao/legal.md only (src/pages/legal/index.astro).
+			company: legalFacts,
+			documents: legalFacts,
+			money: legalFacts,
 		}),
 	}),
 	/**

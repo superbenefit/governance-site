@@ -1,5 +1,5 @@
 // @ts-check
-import { FOLDER_PAGES, documentId } from './site/docs.ts';
+import { SITE_PAGES, documentId } from './site/docs.ts';
 
 /**
  * The old site's proposal URLs, `/proposals/<Snapshot proposal id>`, and the
@@ -46,9 +46,9 @@ const bodyPages = {
 	'/administration': '/general-circle/',
 };
 
-/** The repository's folder pages, which the site's own pages replace. */
-const folderPages = Object.fromEntries(
-	Object.entries(FOLDER_PAGES)
+/** The repository's folder pages and its legal facts, which the site's own pages replace. */
+const replacedPages = Object.fromEntries(
+	Object.entries(SITE_PAGES)
 		.map(([path, href]) => [`/${documentId(path)}`, href])
 		.filter(([address, href]) => address !== '/index' && href !== `${address}/`),
 );
@@ -67,6 +67,6 @@ const documentPages = {
 export const legacyRedirects = {
 	...Object.fromEntries(snapshotIds.map((id, index) => [`/proposals/${id}`, `/proposals/${index + 1}-L`])),
 	...bodyPages,
-	...folderPages,
+	...replacedPages,
 	...documentPages,
 };

@@ -1,0 +1,36 @@
+---
+/** Contracts as the rows of a Ledger: each name with its address on Etherscan and what it is for. */
+import Ledger from './Ledger.astro';
+import { etherscanAddress } from '../governance/links.ts';
+import type { NamedContract } from '../site/contracts.ts';
+
+interface Props {
+	contracts: readonly NamedContract[];
+}
+const { contracts } = Astro.props;
+---
+
+<Ledger>
+	{
+		contracts.map((contract) => (
+			<div>
+				<dt>{contract.name}</dt>
+				<dd>
+					<a class="mono" href={etherscanAddress(contract.address)} rel="external noopener">
+						{contract.address}
+					</a>
+					{contract.about && <span>{contract.about}</span>}
+				</dd>
+			</div>
+		))
+	}
+</Ledger>
+
+<style>
+	span {
+		display: block;
+		color: var(--color-soft);
+		font-size: 0.875rem;
+		font-weight: 400;
+	}
+</style>

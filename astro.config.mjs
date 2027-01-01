@@ -76,7 +76,7 @@ export default defineConfig({
 		'/community': { maxAge: 43200 },
 		'/dao': { maxAge: 43200 },
 		'/general-circle': { maxAge: 43200 },
-		'/metagovernance': { maxAge: 43200 },
+		'/legal': { maxAge: 43200 },
 		'/proposals': { maxAge: 43200 },
 		'/proposals/[slug]': { maxAge: 43200 },
 		'/members': { maxAge: 43200 },

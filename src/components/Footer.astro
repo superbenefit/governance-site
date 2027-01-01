@@ -7,6 +7,7 @@
  * of the page, like the one under the header.
  */
 import Icon from './Icon.astro';
+import { DISCORD } from '../governance/links.ts';
 
 const year = new Date().getUTCFullYear();
 ---
@@ -28,7 +29,7 @@ const year = new Date().getUTCFullYear();
 			<nav aria-label="Connect">
 				<h2 class="caps">Connect</h2>
 				<ul class="icons">
-					<li><a href="https://discord.gg/DMezXT7UAt" aria-label="Discord" title="Discord"><Icon name="discord" /></a></li>
+					<li><a href={DISCORD} aria-label="Discord" title="Discord"><Icon name="discord" /></a></li>
 					<li><a href="https://x.com/SuperBenefitDAO" aria-label="X" title="X"><Icon name="x" /></a></li>
 					<li><a href="https://github.com/superbenefit" aria-label="GitHub" title="GitHub"><Icon name="github" /></a></li>
 					<li><a href="https://superbenefit.org/contact/" aria-label="Contact" title="Contact"><Icon name="mail" /></a></li>

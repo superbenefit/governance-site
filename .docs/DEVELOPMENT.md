@@ -77,7 +77,7 @@ governance-site/
 │   │                          #   status.ts, record.ts
 │   ├── loaders/
 │   │   └── governance.ts      # The live loader: the only code that knows the server
-│   ├── pages/                 # index (overview), community, dao, general-circle, metagovernance,
+│   ├── pages/                 # index (overview), community, dao, general-circle, legal, participate, metagovernance,
 │   │                          #   proposals, members, search, policies, [...slug] (documents)
 │   ├── plugins/               # governance-links.mjs (links between documents), snapshot-proposals.mjs (legacy proposal text)
 │   ├── cache.ts               # cachePage(): route caching for governance pages
@@ -87,7 +87,7 @@ governance-site/
 │   │   ├── base.css           # Element defaults, the page-width container, shared text styles
 │   │   └── prose.css          # Rendered Markdown and proposal text
 │   ├── content.config.ts      # The build-time collections: docs, snapshotProposals, cellTexts, proposalList
-│   └── live.config.ts         # Live collections: bodies, proposals, members, activities, cells
+│   └── live.config.ts         # Live collections: bodies, proposals, members, activities, cells, contracts
 ├── scripts/api-types.mjs      # `npm run api:types`
 ├── types/                     # Generated API types
 ├── astro.config.mjs           # Astro and adapter config

@@ -33,7 +33,7 @@ async function read(path: string) {
 	return { status: response.status, html: main, text: main.replace(/<style.*?<\/style>|<[^>]+>/gs, ' ').replace(/\s+/g, ' ') };
 }
 
-const LIVE_PAGES = ['/community/', '/proposals/', '/proposals/GCP-2/', '/members/directory/', `/members/directory/${ANA}/`, '/members/cells/'];
+const LIVE_PAGES = ['/community/', '/proposals/', '/proposals/GCP-2/', '/members/directory/', `/members/directory/${ANA}/`, '/members/cells/', '/legal/'];
 
 test('every page says so when the governance server fails, and none shows a false "none" or "not found"', async () => {
 	server.state.mode = 'down';
@@ -143,6 +143,15 @@ test('a document says whether it is a draft or in effect, and says nothing when 
 	assert.doesNotMatch(text, /Cell policy (Draft|In effect)/);
 });
 
+test('the Legal page shows the facts from the governance repository, and the contracts it does not know by the name the server gives', async () => {
+	const { text } = await read('/legal/');
+	assert.match(text, /Legal name Test LLC/);
+	assert.match(text, /Operating agreement In effect Filed with the Registrar on September 17, 2025/);
+	assert.match(text, /Certificate Not published yet/);
+	assert.match(text, /General Circle 0x05e7\S+ Where the General Circle decides/);
+	assert.match(text, /1 supporting contract .*Helper 0xcccc/);
+});
+
 test('old addresses still lead to their new pages', async () => {
 	const target = async (path: string) => {
 		const response = await request(path);
@@ -151,6 +160,7 @@ test('old addresses still lead to their new pages', async () => {
 	assert.deepEqual(await target('/governance/gcp'), [301, '/general-circle/']);
 	assert.deepEqual(await target('/administration/'), [301, '/general-circle/']);
 	assert.deepEqual(await target('/agreements/dao/'), [301, '/policies/#agreements']);
+	assert.deepEqual(await target('/agreements/dao/legal/'), [301, '/legal/']);
 	assert.deepEqual(await target('/proposals/QmPj8MMEtqyKmPTZMJAMhfJGDRKmPHtdDybuBKhfr6VQyf'), [301, '/proposals/1-L']);
 	assert.deepEqual(await target(`/members/${ANA}/`), [301, `/members/directory/${ANA}/`]);
 	assert.deepEqual(await target('/policies/platforms/hats/role-advice-policy/'), [301, '/policies/operations/authority-delegation/']);

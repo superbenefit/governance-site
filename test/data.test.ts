@@ -61,7 +61,7 @@ test('a delegate gets the share of the voting power they hold, and who gave it t
 test('a permission given to anyone says so, with the limit its condition sets', () => {
 	const target = { ...circle, permissions: [{ ...circle.permissions[0], condition: { id: `eip155:1:${BEN}`, state: { selectors: [], nativeTransfers: [] } } }] };
 	const [line] = permissionLines(directoryFor(target));
-	assert.equal(line.sentence, 'Anyone can execute a proposal in General Circle once it has passed.');
+	assert.equal(line.sentence, 'Anyone can execute a proposal in this body once it has passed.');
 	assert.equal(line.condition, 'Its condition currently allows nothing.');
 	assert.match(permissionLines(directoryFor({ ...target, permissions: [{ ...target.permissions[0], permission: undefined, permissionId: '0x1234567890abcdef' }] }))[0].sentence, /permission 0x12345678/);
 });

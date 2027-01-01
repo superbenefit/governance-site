@@ -32,12 +32,11 @@ const q = (params.get('q') ?? '').trim().slice(0, 100);
 const bodyKey = siteBodyByKey(params.get('body') ?? '')?.key ?? '';
 const showAll = params.get('all') === '1';
 
-const [members, bodies, proposals] = await Promise.all([
+const [members, bodies] = await Promise.all([
 	getLiveCollection('members'),
 	getLiveCollection('bodies'),
-	getLiveCollection('proposals'),
 ]);
-cachePage(Astro.cache, [members, bodies, proposals]);
+cachePage(Astro.cache, [members, bodies]);
 
 const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
 const memberList = members.entries?.map((e) => e.data);

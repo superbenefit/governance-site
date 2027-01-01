@@ -1,0 +1,48 @@
+---
+/** Who can do what in a governing body, in words, each with its record on Ethereum. */
+import type { Body, Member } from '../loaders/governance.ts';
+import { directoryFor, permissionLines } from '../governance/describe.ts';
+
+interface Props {
+	body: Body;
+	members?: readonly Member[];
+}
+const { body, members } = Astro.props;
+---
+
+<ul data-body={body.slug}>
+	{
+		permissionLines(directoryFor(body, members)).map((line) => (
+			<li>
+				{line.sentence}
+				{line.condition && ` ${line.condition}`}{' '}
+				<span>
+					{line.evidence.map((link, i) => (
+						<>
+							{i > 0 && ' · '}
+							<a href={link.href} data-explorer={link.explorer} rel="external noopener">
+								{link.explorer}
+							</a>
+						</>
+					))}
+				</span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	ul {
+		max-width: 66ch;
+		padding-left: 1.35rem;
+		list-style: disc;
+	}
+	li + li {
+		margin-top: 0.4rem;
+	}
+	span {
+		color: var(--color-soft);
+		font-size: 0.875rem;
+		white-space: nowrap;
+	}
+</style>

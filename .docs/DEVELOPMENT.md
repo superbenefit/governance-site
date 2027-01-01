@@ -86,7 +86,7 @@ governance-site/
 │   │   ├── tokens.css         # The design's custom properties: colours, fonts, sizes, spacing
 │   │   ├── base.css           # Element defaults, the page-width container, shared text styles
 │   │   └── prose.css          # Rendered Markdown and proposal text
-│   ├── content.config.ts      # The docs and snapshotProposals collections
+│   ├── content.config.ts      # The build-time collections: docs, snapshotProposals, cellTexts, proposalList
 │   └── live.config.ts         # Live collections: bodies, proposals, members, activities, cells
 ├── scripts/api-types.mjs      # `npm run api:types`
 ├── types/                     # Generated API types

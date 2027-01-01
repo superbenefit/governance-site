@@ -1,0 +1,42 @@
+---
+/** People and accounts by name, or by short address until they set an ENS name, each linked to its page. */
+import type { Member } from '../loaders/governance.ts';
+import { accountLink, shortAddress } from '../governance/links.ts';
+
+interface Props {
+	people: readonly Pick<Member, 'address' | 'ensName'>[];
+	/** Current members' addresses (memberAddressSet); anyone else links to Etherscan. */
+	members: ReadonlySet<string> | undefined;
+}
+const { people, members } = Astro.props;
+---
+
+<ul class="names">
+	{
+		people.map(({ address, ensName }) => {
+			const link = accountLink(address, members);
+			return (
+				<li>
+					<a href={link.href} rel={link.external ? 'external noopener' : undefined} class={ensName ? undefined : 'mono'}>
+						{ensName ?? shortAddress(address)}
+					</a>
+				</li>
+			);
+		})
+	}
+</ul>
+
+<style>
+	.names {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+		gap: 0.35rem 1.25rem;
+	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.25rem;
+		font-weight: 500;
+		overflow-wrap: anywhere;
+	}
+</style>

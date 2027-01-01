@@ -10,29 +10,39 @@ import Icon from './Icon.astro';
 interface Props {
 	id: string;
 	title: string;
+	/** Without the lines above and below, for a row that has lines of its own. */
+	plain?: boolean;
 }
-const { id, title } = Astro.props;
+const { id, title, plain = false } = Astro.props;
 ---
 
-<details class="disclosure">
+<details class={plain ? 'plain' : 'ruled'}>
 	<summary>{title} <Icon name="down" /></summary>
 	<div id={id} class="detail"><slot /></div>
 </details>
 
 <style>
-	.disclosure {
+	.ruled {
 		margin-top: var(--space-md);
 		border-block: var(--hairline);
 	}
 	/* Two in a row share one line between them. */
-	.disclosure + :global(.disclosure) {
+	.ruled + :global(.ruled) {
 		margin-top: -1px;
+	}
+	.ruled summary {
+		justify-content: space-between;
+		gap: var(--space-md);
+	}
+	.plain {
+		margin-top: 0.35rem;
+	}
+	.plain summary {
+		gap: 0.5rem;
 	}
 	summary {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-md);
 		min-height: 3rem;
 		padding-block: 0.4rem;
 		font-weight: 600;

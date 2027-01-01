@@ -1,5 +1,5 @@
 ---
-/** A proposal's status: a small marker shaped and coloured for the status, and its name in capitals. */
+/** A proposal's status: a small marker shaped and coloured for the status, and its name. */
 import type { StatusView } from '../site/status.ts';
 interface Props {
 	status: StatusView;
@@ -7,13 +7,14 @@ interface Props {
 const { status } = Astro.props;
 ---
 
-<span class:list={['status', status.tone, 'caps']}><i></i>{status.label}</span>
+<span class:list={['status', status.tone]}><i></i>{status.label}</span>
 
 <style>
 	.status {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5em;
+		font-weight: 600;
 		white-space: nowrap;
 	}
 	i {

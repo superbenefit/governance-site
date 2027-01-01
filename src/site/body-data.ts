@@ -7,7 +7,7 @@
 import { getLiveCollection } from 'astro:content';
 
 export async function loadBodyPageData() {
-	return Promise.all([getLiveCollection('bodies'), getLiveCollection('proposals'), getLiveCollection('members')]);
+	return Promise.all([getLiveCollection('bodies'), getLiveCollection('proposals'), getLiveCollection('members'), getLiveCollection('cells')]);
 }
 
 export type BodyPageData = Awaited<ReturnType<typeof loadBodyPageData>>;

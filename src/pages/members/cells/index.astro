@@ -1,188 +1,197 @@
 ---
 /**
- * /members/cells/: SuperBenefit DAO's cells that are set up, each with its
- * account, its members and what it is a member of. The server lists every cell
- * with a file in the governance repository, and reads its members from
- * Ethereum. It also lists the signers of Operational Governance that have no
- * file yet; those are left out here.
+ * /members/cells/: SuperBenefit DAO's cells that are set up, each with what
+ * it does and its people; its account and when it was read are closed until
+ * asked for. The server lists every cell with a file in the governance
+ * repository, and reads its members from Ethereum. It also lists the signers
+ * of Operational Governance that have no file yet; those are left out here.
  * Rendered on request, so the data is live.
  */
 import Docs from '../../../layouts/Docs.astro';
 import Button from '../../../components/Button.astro';
 import ButtonRow from '../../../components/ButtonRow.astro';
 import DataUnavailable from '../../../components/DataUnavailable.astro';
+import Disclosure from '../../../components/Disclosure.astro';
 import Icon from '../../../components/Icon.astro';
 import Ledger from '../../../components/Ledger.astro';
 import MoreLink from '../../../components/MoreLink.astro';
 import PageHead from '../../../components/PageHead.astro';
-import Panel from '../../../components/Panel.astro';
-import Panels from '../../../components/Panels.astro';
-import { getLiveCollection } from 'astro:content';
+import PageSection from '../../../components/PageSection.astro';
+import { getCollection, getEntry, getLiveCollection, render } from 'astro:content';
 import { cachePage } from '../../../cache.ts';
-import { cellStatus, isSetUp, signingLine } from '../../../governance/cells.ts';
-import { accountLink, etherscanAddress, etherscanBlock, memberAddressSet, shortAddress } from '../../../governance/links.ts';
+import { isSetUp, signingLine } from '../../../governance/cells.ts';
+import { accountLink, addressOf, etherscanAddress, etherscanBlock, memberAddressSet, shortAddress } from '../../../governance/links.ts';
 import { formatTime } from '../../../governance/proposal.ts';
+import { listedDocuments, pickDocuments } from '../../../site/docs.ts';
 
 export const prerender = false;
 
-const [cells, members, proposals] = await Promise.all([
-	getLiveCollection('cells'),
-	getLiveCollection('members'),
-	getLiveCollection('proposals'),
-]);
-cachePage(Astro.cache, [cells, members, proposals]);
+const [cells, members] = await Promise.all([getLiveCollection('cells'), getLiveCollection('members')]);
+cachePage(Astro.cache, [cells, members]);
 
 const cellList = cells.entries?.map((e) => e.data).filter(isSetUp);
-const memberList = members.entries?.map((e) => e.data);
-const daoMembers = memberAddressSet(memberList?.map((m) => m.address));
+const daoMembers = memberAddressSet(members.entries?.map((e) => e.data.address));
 /** Where a member or group that is a cell links to: its entry on this page, or its account while it is not set up. */
 const cellLink = (slug: string, account: string) => (cellList?.some((cell) => cell.slug === slug) ? { href: `#${slug}`, external: false } : accountLink(account, daoMembers));
-const toc = (cellList ?? []).map((cell) => ({ slug: cell.slug, text: cell.name }));
+/** Each cell with its longer description, and whether its account is in the DAO's contract. */
+const shown = await Promise.all(
+	(cellList ?? []).map(async (cell) => {
+		const text = await getEntry('cellTexts', cell.slug);
+		return { cell, About: text && (await render(text)).Content, inDao: cell.memberOf.some((group) => !group.slug), groups: cell.memberOf.filter((group) => group.slug) };
+	}),
+);
+const [cellPolicy] = pickDocuments(listedDocuments(await getCollection('docs')), ['policies/operations/cell-policy.md']);
+const toc = [...shown.map(({ cell }) => ({ slug: cell.slug, text: cell.name })), { slug: 'joining', text: 'Joining' }, { slug: 'set-up', text: 'Set up a cell' }];
 ---
 
-<Docs title="Cells" description="SuperBenefit DAO's cells: each one's account and members, read from Ethereum." toc={toc}>
+<Docs title="Cells" description="The teams that carry out SuperBenefit's work, and the members of SuperBenefit DAO, with their people read from Ethereum." toc={toc}>
 	<PageHead
 		crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Cells' }]}
 		title="Cells"
-		lede="Cells are the autonomous teams that carry out SuperBenefit's purpose, and SuperBenefit DAO's members. Each has an account on Ethereum, and its members are read from there."
+		lede="Cells are the teams that carry out SuperBenefit's work, and the members of SuperBenefit DAO. Each one runs itself and keeps its own money."
 	/>
+	{!cellList && <DataUnavailable />}
 	{
-		!cellList ? (
-			<DataUnavailable />
-		) : (
-			<>
-				<Panels body="dao">
-					{cellList.map((cell) => {
-						const signing = signingLine(cell);
-						return (
-							<Panel id={cell.slug} title={cell.name}>
-								{cell.website && (
-									<MoreLink slot="action" href={cell.website} rel="external noopener">
-										Website <Icon name="ext" />
-									</MoreLink>
+		shown.map(({ cell, About, inDao, groups }) => (
+			<PageSection id={cell.slug} title={cell.name}>
+				{cell.description && <p>{cell.description}</p>}
+				{About && (
+					<div class="prose">
+						<About />
+					</div>
+				)}
+				<h3>People</h3>
+				{cell.members.length > 0 ? (
+					<ul class="people">
+						{cell.members.map((member) => {
+							const name = member.cell?.name ?? member.ensName;
+							const link = member.cell ? cellLink(member.cell.slug, member.id) : accountLink(member.id, daoMembers);
+							return (
+								<li>
+									<a class={name ? undefined : 'mono'} href={link.href} rel={link.external ? 'external noopener' : undefined}>
+										{name ?? shortAddress(member.address)}
+									</a>
+									{member.cell && ' (a cell)'}
+								</li>
+							);
+						})}
+					</ul>
+				) : (
+					<p>{cell.readAt === undefined ? 'Not read yet.' : "Not known, because the account isn't a Safe."}</p>
+				)}
+				{(cell.website || cell.repository) && (
+					<ButtonRow>
+						{cell.website && (
+							<MoreLink href={cell.website} rel="external noopener">
+								Website <Icon name="ext" />
+							</MoreLink>
+						)}
+						{cell.repository && (
+							<MoreLink href={cell.repository} rel="external noopener">
+								Governance <Icon name="ext" />
+							</MoreLink>
+						)}
+					</ButtonRow>
+				)}
+				<Disclosure id={`${cell.slug}-account`} title="Account and record">
+					<Ledger>
+						<div>
+							<dt>Account</dt>
+							<dd>
+								{cell.ensName && `${cell.ensName}, `}
+								<a class="mono" href={etherscanAddress(cell.address)} rel="external noopener">
+									{addressOf(cell.address)}
+								</a>
+								{signingLine(cell) && (
+									<>
+										<br />
+										{signingLine(cell)}
+									</>
 								)}
-								{cell.description && <p class="about">{cell.description}</p>}
-								<Ledger flush>
-									<div>
-										<dt class="caps">Status</dt>
-										<dd>{cellStatus(cell)}</dd>
-									</div>
-									<div>
-										<dt class="caps">Account</dt>
-										<dd>
-											{cell.ensName && `${cell.ensName}, `}
-											<a class="mono" href={etherscanAddress(cell.address)} rel="external noopener">
-												{shortAddress(cell.address)}
-											</a>
-											{signing && <span class="signing">{signing}</span>}
-										</dd>
-									</div>
-									<div>
-										<dt class="caps">Members</dt>
-										<dd>
-											{cell.members.length > 0 ? (
-												<ul>
-													{cell.members.map((member) => {
-														const name = member.cell?.name ?? member.ensName;
-														const link = member.cell ? cellLink(member.cell.slug, member.id) : accountLink(member.id, daoMembers);
-														return (
-															<li>
-																<a class={name ? undefined : 'mono'} href={link.href} rel={link.external ? 'external noopener' : undefined}>
-																	{name ?? shortAddress(member.address)}
-																</a>
-																{member.cell && ' (a cell)'}
-															</li>
-														);
-													})}
-												</ul>
-											) : (
-												cell.readAt === undefined ? 'Not read yet.' : "Not known, because the account isn't a Safe."
-											)}
-										</dd>
-									</div>
-									{cell.memberOf.length > 0 && (
-										<div>
-											<dt class="caps">Member of</dt>
-											<dd>
-												<ul>
-													{cell.memberOf.map((group) => {
-														// A cell that is not set up goes by its account's address.
-														const link = group.slug ? cellLink(group.slug, group.slug) : { href: '/dao/', external: false };
-														return (
-															<li>
-																<a href={link.href} rel={link.external ? 'external noopener' : undefined}>
-																	{group.slug ? group.name : 'SuperBenefit DAO'}
-																</a>
-															</li>
-														);
-													})}
-												</ul>
-											</dd>
-										</div>
-									)}
-									{cell.repository && (
-										<div>
-											<dt class="caps">Governance</dt>
-											<dd>
-												<a href={cell.repository} rel="external noopener">
-													{cell.repository.replace('https://github.com/', '')}
+							</dd>
+						</div>
+						<div>
+							<dt>In SuperBenefit DAO</dt>
+							<dd>{inDao ? <a href="/dao/#people">A member, through the Operational Governance contract</a> : "Its account isn't in the contract yet"}</dd>
+						</div>
+						{groups.length > 0 && (
+							<div>
+								<dt>Member of</dt>
+								<dd>
+									{groups.map((group, i) => {
+										const link = cellLink(group.slug ?? '', group.slug ?? '');
+										return (
+											<>
+												{i > 0 && ', '}
+												<a href={link.href} rel={link.external ? 'external noopener' : undefined}>
+													{group.name}
 												</a>
-											</dd>
-										</div>
+											</>
+										);
+									})}
+								</dd>
+							</div>
+						)}
+						{cell.readAt !== undefined && (
+							<div>
+								<dt>Last read</dt>
+								<dd>
+									{formatTime(cell.readAt)}
+									{cell.block !== undefined && (
+										<>
+											, at block{' '}
+											<a href={etherscanBlock(cell.block)} rel="external noopener">
+												{cell.block}
+											</a>
+										</>
 									)}
-									{cell.readAt !== undefined && (
-										<div>
-											<dt class="caps">Last read</dt>
-											<dd>
-												{formatTime(cell.readAt)}
-												{cell.block !== undefined && (
-													<>
-														, at block{' '}
-														<a href={etherscanBlock(cell.block)} rel="external noopener">
-															{cell.block}
-														</a>
-													</>
-												)}
-											</dd>
-										</div>
-									)}
-									{cell.error && (
-										<div>
-											<dt class="caps">Problem</dt>
-											<dd>{cell.error}</dd>
-										</div>
-									)}
-								</Ledger>
-							</Panel>
-						);
-					})}
-				</Panels>
-				<ButtonRow class="join">
-					<Button href="/members/cells/join/">
-						Set up a cell <Icon name="right" />
-					</Button>
-				</ButtonRow>
-			</>
-		)
+								</dd>
+							</div>
+						)}
+						{cell.error && (
+							<div>
+								<dt>Problem</dt>
+								<dd>{cell.error}</dd>
+							</div>
+						)}
+					</Ledger>
+				</Disclosure>
+			</PageSection>
+		))
 	}
+	<PageSection id="joining" title="Joining">
+		<p>
+			A team becomes a cell by proposal. The General Circle, or the cells together, decides, and the vote adds its multisig to the <a href="/dao/">Operational Governance</a> contract. A cell is a member while its multisig is in that contract.
+		</p>
+		{shown.length > 0 && !shown.some(({ inDao }) => inDao) && <p>{shown.length === 1 ? 'This cell is' : 'These cells are'} set up here, and not in the contract yet.</p>}
+	</PageSection>
+	<PageSection id="set-up" title="Set up a cell">
+		<p>One form adds your cell's name, description and people to this page.</p>
+		<ButtonRow>
+			<Button variant="ink" href="/members/cells/join/">
+				How to set up a cell <Icon name="right" />
+			</Button>
+			{cellPolicy && <Button href={cellPolicy.href}>{cellPolicy.title}</Button>}
+		</ButtonRow>
+	</PageSection>
 </Docs>
 
 <style>
-	.about {
-		max-width: 62ch;
-		margin-bottom: var(--space-md);
+	h3 {
+		margin-top: var(--space-md);
+		font-size: var(--text-base);
+		font-weight: 600;
 	}
-	.signing {
-		display: block;
-	}
-	dd a {
-		text-decoration: underline 2px var(--color-orange);
-		text-underline-offset: 0.25em;
-	}
-	li + li {
+	.people {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+		gap: 0.35rem 1.25rem;
 		margin-top: 0.25rem;
 	}
-	.join {
-		margin-top: var(--space-lg);
+	.people a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.25rem;
+		font-weight: 500;
 	}
 </style>

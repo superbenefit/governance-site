@@ -20,6 +20,8 @@ The governance server loads the [governance repository](https://github.com/super
 
 The `snapshotProposals` collection, filled by `snapshotProposalsLoader` from the same file, holds the Markdown text of each legacy Snapshot proposal (`markdown` in `/api/v1/proposals/{slug}`), keyed by slug, with any `authors` the server lists. Snapshot proposals never change, so they are read once per build. The entries are rendered with the site's Markdown processor and a `source: snapshot` front matter key, which `src/plugins/snapshot-proposals.mjs` reads. A build fails if the server sends no Markdown for a legacy proposal.
 
+The `cellTexts` collection, filled by `cellTextsLoader`, holds the longer description in each cell's file (`about` in `/api/v1/cells`), which is Markdown, by the cell's slug. The Cells page shows it beside the cell's live data.
+
 When a push changes the documents, the server calls the site's Workers Builds deploy hook, and the build that follows publishes them.
 
 | Repository file | URL |
@@ -36,7 +38,7 @@ Links between governance files are written for GitHub (`../voting-policy.md`). `
 
 ## Old proposal URLs
 
-The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`, and the first version of this site had body pages under `/governance/`. `src/legacy-redirects.mjs` maps each of the 16 proposal URLs to `/proposals/<n>-L`, and `/governance/`, `/governance/sbp`, the DAO body's address, `/governance/gcp`, `/governance/admin` and `/proposals/templates` to `/`, `/community/`, `/dao/`, `/general-circle/`, `/metagovernance/#admin` and `/policies/#templates`. `/administration/`, the General Circle's address until January 2027, leads to `/general-circle/`, and the repository's folder pages lead to their part of `/policies/`. It also maps the addresses of governance documents that moved. Astro's `redirects` turns the map into 301 redirects, both in the static assets' `_redirects` file and in the Worker's router, where they take precedence over `/proposals/[slug]`.
+The old site served Snapshot proposals at `/proposals/<Snapshot proposal id>`, and the first version of this site had body pages under `/governance/`. `src/legacy-redirects.mjs` maps each of the 16 proposal URLs to `/proposals/<n>-L`, and `/governance/`, `/governance/sbp`, the DAO body's address, `/governance/gcp`, `/governance/admin` and `/proposals/templates` to `/`, `/community/`, `/dao/`, `/general-circle/`, `/members/#admin` and `/policies/#templates`. `/administration/`, the General Circle's address until January 2027, leads to `/general-circle/`, and the repository's folder pages lead to their part of `/policies/`. It also maps the addresses of governance documents that moved. Astro's `redirects` turns the map into 301 redirects, both in the static assets' `_redirects` file and in the Worker's router, where they take precedence over `/proposals/[slug]`.
 
 `astro.config.mjs` adds one more redirect, a 302 from `/api` to `/api/v1/`, the governance server's API reference. The server's Worker route is `/api/*`, which doesn't cover `/api` without a slash, so that address comes to this site.
 
@@ -65,14 +67,14 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 | Route | File | Shows |
 |---|---|---|
 | `/` | `src/pages/index.astro` | an overview: the three governing bodies and how each decides, recent proposals, the main agreements and the rules for every body, and a pointer to Metagovernance |
-| `/community/`, `/dao/`, `/general-circle/` | `src/components/BodyPage.astro`, with data loaded and caching set in each page file | everything about one body: what it decides, how a vote works, its proposals, its delegates or signers, and its agreements and policies |
+| `/community/`, `/dao/`, `/general-circle/` | `src/components/BodyPage.astro`, with data loaded and caching set in each page file | everything about one body: its key facts, what it decides, how a vote works, its proposals, its people and its agreements and policies, with its contract and permissions closed until asked for |
 | `/metagovernance/` | `src/pages/metagovernance/index.astro` | how governance works and changes: the amendment process, each body's on-chain setup and every permission (admins included, at `#admin`), the repository rules, the document and proposal standards, and the API |
 | `/proposals/` | `src/pages/proposals/index.astro` | every proposal as a card, on-chain first, then the legacy Snapshot votes (four shown until asked for all), with a search box and body and status dropdowns |
 | `/proposals/[slug]` | `src/pages/proposals/[slug].astro` | the open, archived or legacy view (see Proposal page below) |
-| `/members/` | `src/pages/members/index.astro` | Membership Bodies: the three governing bodies, each with what it decides, how it decides, its member count, its open proposals and links to its page and its members in the directory |
+| `/members/` | `src/pages/members/index.astro` | the five roles (`src/site/roles.ts`), each with who holds it now and what they can do, with its commitments closed until asked for |
 | `/members/directory/` | `src/pages/members/directory/index.astro` | every member by voting power, ten at a time, with a search box and a body dropdown |
 | `/members/directory/[address]` | `src/pages/members/directory/[address].astro` | each membership (body, role, evidence), a token holder's voting power beside its balance and delegate, and the member's votes and approvals |
-| `/members/cells/` | `src/pages/members/cells/index.astro` | each of the DAO's cells that is set up: its account, its members, what it is a member of and when it was last read |
+| `/members/cells/` | `src/pages/members/cells/index.astro` | each of the DAO's cells that is set up: what it does and its people, with its account and when it was last read closed until asked for, and how a team joins |
 | `/members/cells/join/` | `src/pages/members/cells/join.astro` | how a cell sets itself up; prerendered |
 | `/search/` | `src/pages/search/index.astro` | documents from the Pagefind index, then proposals and members matching every word of the query (see Search) |
 | `/policies/` | `src/pages/policies/index.astro` | every agreement, policy and template, by topic, with its status; the guides and templates are closed until asked for |

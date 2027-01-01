@@ -1,38 +1,42 @@
 ---
 /**
- * A governing body's page (/community/, /dao/, /general-circle/), holding
- * everything a reader needs about that body in one place: what it decides, how a vote works, its proposals, who takes part
- * (delegates for token voting, signers for a multisig), and the agreements
- * and policies that belong to it. How the body is set up on-chain, and how
- * governance itself changes, are on /metagovernance/.
+ * A governing body's page (/community/, /dao/, /general-circle/): what it
+ * decides, how a vote works, its proposals, its people and the documents it
+ * works by. What its contract is and who can do what there is closed until
+ * asked for.
  *
- * Rendered on request, so counts, members and proposals are live.
+ * Rendered on request, so members, rules and proposals are live.
  */
 import Docs from '../layouts/Docs.astro';
+import ApprovalDots from './ApprovalDots.astro';
 import Bar from './Bar.astro';
 import Button from './Button.astro';
 import ButtonRow from './ButtonRow.astro';
-import Callout from './Callout.astro';
 import DataTable from './DataTable.astro';
 import DataUnavailable from './DataUnavailable.astro';
+import Disclosure from './Disclosure.astro';
+import DocumentList from './DocumentList.astro';
+import DraftNote from './DraftNote.astro';
 import Icon from './Icon.astro';
 import Ledger from './Ledger.astro';
-import ListRow from './ListRow.astro';
 import MoreLink from './MoreLink.astro';
-import PageHead from './PageHead.astro';
-import Panel from './Panel.astro';
-import Panels from './Panels.astro';
+import NameList from './NameList.astro';
+import PageSection from './PageSection.astro';
+import PermissionList from './PermissionList.astro';
 import ProposalList from './ProposalList.astro';
 import SharedAccount from './SharedAccount.astro';
+import Steps from './Steps.astro';
+import TitleBlock from './TitleBlock.astro';
 import { getCollection } from 'astro:content';
 import type { BodyPageData } from '../site/body-data.ts';
+import { isSetUp } from '../governance/cells.ts';
 import { membershipsIn } from '../governance/describe.ts';
-import { addressOf, etherscanAddress, memberPath, shortAddress } from '../governance/links.ts';
-import { findBody, siteBodyByKey, VOTING_TOKEN } from '../site/bodies.ts';
-import { delegateRows, voteRows } from '../site/body-page.ts';
+import { ARAGON_APP, addressOf, etherscanAddress, memberAddressSet, memberPath, shortAddress } from '../governance/links.ts';
+import { VOTING_TOKEN, decidesLine, findBody, siteBodyByKey } from '../site/bodies.ts';
+import { approvalsNeeded, delegateRows, voteSteps } from '../site/body-page.ts';
 import { BODY_DOCUMENTS, listedDocuments, pickDocuments } from '../site/docs.ts';
 import { previewImage } from '../site/og.ts';
-import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
+import { bodyKeyOf, newestFirst, yearSpan } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
 
 interface Props {
@@ -49,105 +53,168 @@ interface Props {
 }
 const { bodyKey, description } = Astro.props;
 const site = siteBodyByKey(bodyKey)!;
+const DELEGATES_SHOWN = 5;
+const KIND_NAMES: Record<string, string> = { tokenVoting: 'Aragon token voting', multisig: 'Aragon multisig', admin: 'Aragon admin' };
 
-const [bodies, proposals, members] = Astro.props.live;
-
+const [bodies, proposals, members, cells] = Astro.props.live;
 const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const memberList = members.entries?.map((e) => e.data);
+const memberSet = memberAddressSet(memberList?.map((m) => m.address));
 const proposalList = proposals.entries?.map((e) => e.data);
+const documents = pickDocuments(listedDocuments(await getCollection('docs')), BODY_DOCUMENTS[bodyKey]);
+const decisionPolicy = documents.find((d) => d.path === 'policies/metagovernance/decision-making-policy.md');
+
 const body = findBody(bodyKey, bodyList);
-const memberships = body && memberList ? membershipsIn(body, memberList) : undefined;
+const people = body && memberList ? membershipsIn(body, memberList) : undefined;
 const tokenVoting = body?.kind === 'tokenVoting';
 const delegates = body && memberList && tokenVoting ? delegateRows(body, memberList) : [];
-const signers = !tokenVoting ? memberships : undefined;
-const holders = tokenVoting ? memberships?.length : undefined;
-const signerCount = !tokenVoting ? memberships?.length : undefined;
+const needed = body && approvalsNeeded(body);
+const count = people?.length;
+
+// Token holders who all delegate to themselves, the usual start.
+const allSelf = tokenVoting && people?.length ? people.every(({ member, membership }) => membership.delegate?.toLowerCase() === member.address.toLowerCase()) : false;
+// The DAO's members are its cells, once their accounts are in the contract.
+const cellOf = (address: string) => cells.entries?.map((c) => c.data).find((c) => isSetUp(c) && c.address.toLowerCase() === address.toLowerCase());
+const memberCells = bodyKey === 'dao' ? (people ?? []).flatMap(({ member }) => cellOf(member.address) ?? []) : [];
+const otherMembers = (people ?? []).map(({ member }) => member).filter((m) => !memberCells.some((c) => c.address.toLowerCase() === m.address.toLowerCase()));
+
 const own = body && proposalList ? newestFirst(proposalList.filter((p) => bodyKeyOf(p, bodyList) === bodyKey)) : undefined;
 const open = own?.filter((p) => statusOf(p, now).group === 'open') ?? [];
 const shown = own ? [...open, ...own.filter((p) => !open.includes(p))].slice(0, Math.max(3, open.length)) : undefined;
-const ownDocs = pickDocuments(listedDocuments(await getCollection('docs')), BODY_DOCUMENTS[bodyKey]);
-const DELEGATES_SHOWN = 10;
-const KIND_NAMES: Record<string, string> = { tokenVoting: 'Aragon token voting', multisig: 'Aragon multisig', admin: 'Aragon admin' };
+const legacy = proposalList?.filter((p) => p.source === 'snapshot') ?? [];
 // The voting token is the helper the DAO may mint: the plugin's other helper is its proposal condition.
 const token = tokenVoting ? body?.permissions.find((p) => p.permission === 'MINT_PERMISSION' && body.helpers.includes(p.where))?.where : undefined;
 
+const peopleTitle = bodyKey === 'dao' ? 'Members' : 'Delegates';
 const toc = [
-	{ slug: 'decides', text: 'What it decides' },
+	{ slug: 'decides', text: bodyKey === 'general-circle' ? 'What it does' : 'What it decides' },
 	{ slug: 'vote', text: 'How a vote works' },
 	{ slug: 'proposals', text: 'Proposals' },
-	{ slug: 'people', text: tokenVoting ? 'Delegates' : 'Signers' },
+	{ slug: 'people', text: peopleTitle },
 	{ slug: 'documents', text: 'Agreements and policies' },
-	{ slug: 'tech', text: 'Technical details' },
+	{ slug: 'tech', text: 'Contract and permissions' },
 ];
+const titles = Object.fromEntries(toc.map(({ slug, text }) => [slug, text]));
 ---
 
-<Docs title={site.name} description={description} toc={toc} image={previewImage(bodyKey)}>
-	<PageHead crumbs={[{ label: 'Members', href: '/members/' }, { label: site.name }]} title={site.name} lede={site.purpose} data-body={bodyKey} />
+<Docs title={site.name} description={description} toc={body ? toc : []} image={previewImage(bodyKey)}>
+	<TitleBlock title={site.name} lede={site.purpose} color={site.color} data-body={bodyKey}>
+		{
+			body && (
+				<Fragment slot="facts">
+					<div>
+						<dt>Who</dt>
+						<dd>
+							{count === undefined
+								? 'Not known right now'
+								: bodyKey === 'dao'
+									? 'Its member cells'
+									: tokenVoting
+										? `${delegates.length} ${delegates.length === 1 ? 'account' : 'accounts'} with voting power`
+										: `${count} ${site.people}`}
+						</dd>
+					</div>
+					<div>
+						<dt>Decides by</dt>
+						<dd>{decidesLine(body, count, bodyKey === 'dao' ? 'cells' : site.people)}</dd>
+					</div>
+					<div>
+						<dt>Open proposals</dt>
+						<dd>{own ? open.length || 'None' : 'Not known right now'}</dd>
+					</div>
+					<div>
+						<dt>Name in Aragon</dt>
+						<dd>{body.name}</dd>
+					</div>
+				</Fragment>
+			)
+		}
+	</TitleBlock>
 	{
 		!body ? (
 			<DataUnavailable />
 		) : (
-			<Panels body={bodyKey}>
-				<Panel id="decides" title="What it decides" prose>
+			<>
+				<PageSection id="decides" title={titles.decides}>
 					<slot name="decides" />
-				</Panel>
+					<DraftNote />
+				</PageSection>
 
-				<Panel id="vote" title="How a vote works">
-					<MoreLink slot="action" href="/policies/metagovernance/voting-policy/">
-						Voting policy <Icon name="right" />
-					</MoreLink>
-					<Ledger flush>
-						{voteRows(body, signerCount).map((row) => (
-							<div>
-								<dt class="caps">{row.label}</dt>
-								<dd>{row.value}</dd>
-							</div>
-						))}
-					</Ledger>
-				</Panel>
-
-				<Panel id="proposals" title="Proposals">
-					{own && own.length > 0 && (
-						<MoreLink slot="action" href={`/proposals/?body=${bodyKey}`}>
-							{own.length === 1 ? 'In the proposals list' : `All ${own.length} proposals`} <Icon name="right" />
-						</MoreLink>
+				<PageSection id="vote" title={titles.vote}>
+					{tokenVoting ? (
+						<>
+							<Steps steps={voteSteps(body)} />
+							<p>These rules are read from the contract. Your voting power is the {VOTING_TOKEN} delegated to you when the proposal is created.</p>
+							<ButtonRow class="actions">
+								<Button variant="ink" href={`${ARAGON_APP}/members`} rel="external noopener">
+									Vote or delegate in Aragon <Icon name="ext" />
+								</Button>
+								{decisionPolicy && <Button href={`${decisionPolicy.href}#delegation`}>How delegation works</Button>}
+							</ButtonRow>
+						</>
+					) : needed === undefined || count === undefined ? (
+						<DataUnavailable />
+					) : (
+						<>
+							{bodyKey === 'dao' ? (
+								<p>
+									{needed >= count ? 'Every member approves, each with its own multisig. ' : 'Members approve, each with its own multisig. '}
+									The contract asks for {needed} {needed === 1 ? 'approval' : 'approvals'} from its {count} {count === 1 ? 'member' : 'members'} today.
+								</p>
+							) : (
+								<p>
+									A delegate makes a proposal, and it passes when {needed} of the {count} delegates approve. Anyone can then carry it out. Smaller decisions are made in the General Circle's chat.
+								</p>
+							)}
+							<ApprovalDots total={count} filled={needed} label={`${needed} of ${count} approvals needed`} color={site.color} />
+						</>
 					)}
-					{!shown ? (
+				</PageSection>
+
+				<PageSection id="proposals" title="Proposals">
+					{!shown || !own ? (
 						<DataUnavailable />
 					) : shown.length === 0 ? (
-						<Callout>
-							<p>
-								{site.name} has no proposals yet. New proposals will be listed here and on the <a href="/proposals/">Proposals</a> page.
-							</p>
-						</Callout>
+						<p>
+							{bodyKey === 'community' ? 'The community' : site.name} hasn't had a proposal on Ethereum yet.
+							{bodyKey === 'community' && legacy.length > 0 && (
+								<>
+									{' '}
+									The {legacy.length} Snapshot votes from {yearSpan(legacy).replace(' to ', ' and ')} are in <a href="/proposals/#legacy">Proposals</a>.
+								</>
+							)}
+						</p>
 					) : (
-						<ProposalList proposals={shown} bodies={bodyList} now={now} tone="cream" />
+						<>
+							<ProposalList proposals={shown} bodies={bodyList} now={now} />
+							{own.length > shown.length && (
+								<MoreLink href={`/proposals/?body=${bodyKey}`}>
+									All {own.length} proposals <Icon name="right" />
+								</MoreLink>
+							)}
+						</>
 					)}
-				</Panel>
+				</PageSection>
 
-				<Panel id="people" title={tokenVoting ? 'Delegates' : 'Signers'}>
-					<MoreLink slot="action" href={`/members/directory/?body=${bodyKey}`}>
-						Member directory <Icon name="right" />
-					</MoreLink>
-					{!memberships ? (
+				<PageSection id="people" title={peopleTitle}>
+					{!people ? (
 						<DataUnavailable />
 					) : tokenVoting ? (
 						<>
-							<p class="note">
-								Each holder votes with their own tokens unless they delegate them to someone else.{' '}
-								<a class="doclink" href="/policies/metagovernance/voting-policy/#delegation">How delegation works</a>
+							<p>
+								A delegate votes with the {VOTING_TOKEN} delegated to them. Holders can delegate to themselves{allSelf && `, and so far all ${people.length} have`}.
+								{delegates.length > DELEGATES_SHOWN && ' These five have the most voting power.'}
 							</p>
 							{delegates.length === 0 ? (
-								<p class="no-delegates muted">No one has delegated voting power yet.</p>
+								<p>No one has delegated voting power yet.</p>
 							) : (
-								<DataTable class="body-delegates">
+								<DataTable class="delegates">
 									<thead>
 										<tr>
 											<th scope="col">Delegate</th>
 											<th scope="col" class="num">Voting power</th>
-											<th scope="col">Share</th>
-											<th scope="col">Delegated by</th>
+											<th scope="col" class="share">Share</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -158,157 +225,129 @@ const toc = [
 														{d.member.ensName ?? shortAddress(d.member.address)}
 													</a>
 													<SharedAccount member={d.member} />
+													{d.delegatedBy !== 'Themselves' && <span class="from">From {d.delegatedBy.toLowerCase()}</span>}
 												</td>
 												<td class="num">{d.power}</td>
-												<td class="share-cell">
-													<Bar class="share" percent={d.bar} aria-hidden="true" /> {d.share}
+												<td class="share">
+													{d.share}
+													<Bar class="bar" percent={d.bar} fill="sage" aria-hidden="true" />
 												</td>
-												<td>{d.delegatedBy}</td>
 											</tr>
 										))}
 									</tbody>
 								</DataTable>
 							)}
-							{delegates.length > 0 && (
-								<ButtonRow class="more-people">
-									<Button href={`/members/directory/?body=${bodyKey}`}>
-										{delegates.length > DELEGATES_SHOWN ? `All ${delegates.length} delegates` : 'All members'} <Icon name="right" />
-									</Button>
-									{delegates.length > DELEGATES_SHOWN && (
-										<span class="muted">
-											Showing {DELEGATES_SHOWN} of {delegates.length}
-										</span>
+							<MoreLink href={`/members/directory/?body=${bodyKey}`}>
+								All {people.length} in the directory <Icon name="right" />
+							</MoreLink>
+						</>
+					) : people.length === 0 ? (
+						<p>The contract lists no one yet.</p>
+					) : (
+						<>
+							{bodyKey === 'dao' && (
+								<>
+									{memberCells.length > 0 ? (
+										<ul>
+											{memberCells.map((cell) => (
+												<li>
+													<a href={`/members/cells/#${cell.slug}`}>{cell.name}</a>
+												</li>
+											))}
+										</ul>
+									) : (
+										<p>
+											The contract holds {otherMembers.length === 1 ? 'one account' : `${otherMembers.length} accounts`} from its setup. The cells' own multisigs will take {otherMembers.length === 1 ? 'its' : 'their'} place.
+										</p>
 									)}
-								</ButtonRow>
+									{memberCells.length > 0 && otherMembers.length > 0 && <p>The contract also holds these accounts from its setup.</p>}
+								</>
+							)}
+							{otherMembers.length > 0 && <NameList people={otherMembers} members={memberSet} />}
+							{bodyKey === 'dao' ? (
+								<MoreLink href="/members/cells/">
+									Cells <Icon name="right" />
+								</MoreLink>
+							) : (
+								<MoreLink href={`/members/directory/?body=${bodyKey}`}>
+									In the directory <Icon name="right" />
+								</MoreLink>
 							)}
 						</>
-					) : signers && signers.length === 0 ? (
-						<p class="muted">This body has no signers.</p>
-					) : (
-						<DataTable class="body-signers">
-							<thead>
-								<tr>
-									<th scope="col" class="half">Signer</th>
-									<th scope="col">Address record</th>
-								</tr>
-							</thead>
-							<tbody>
-								{signers?.map(({ member }) => (
-									<tr>
-										<td>
-											<a class={member.ensName ? undefined : 'mono'} href={memberPath(member.address)}>
-												{member.ensName ?? shortAddress(member.address)}
-											</a>
-										</td>
-										<td>
-											<a href={etherscanAddress(member.address)} rel="external noopener" aria-label={`${member.ensName ?? shortAddress(member.address)} on Etherscan`}>
-												View on Etherscan
-											</a>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</DataTable>
 					)}
-				</Panel>
+				</PageSection>
 
-				<Panel id="documents" title="Agreements and policies">
-					{ownDocs.length > 0 && (
-						<div>
-							{ownDocs.map((d) => (
-								<ListRow class="doc">
-									<a class="doclink" href={d.href}>
-										{d.title}
-									</a>
-									<p>{d.description}</p>
-								</ListRow>
-							))}
-						</div>
-					)}
-				</Panel>
+				<PageSection id="documents" title={titles.documents}>
+					<DocumentList documents={documents} compact />
+				</PageSection>
 
-				<Panel id="tech" title="Technical details">
-					<MoreLink slot="action" href="/metagovernance/#setup">
-						On-chain setup <Icon name="right" />
-					</MoreLink>
-					<Ledger flush>
-						<div>
-							<dt class="caps">Contract</dt>
-							<dd>
-								{KIND_NAMES[body.kind] ?? 'Aragon plugin'}
-								{body.build && `, version ${body.build}`},{' '}
-								<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
-									{shortAddress(addressOf(body.id))}
-								</a>
-							</dd>
-						</div>
-						{token && (
+				<div class="contract">
+					<Disclosure id="tech" title={titles.tech}>
+						<Ledger>
 							<div>
-								<dt class="caps">Token</dt>
+								<dt>Contract</dt>
 								<dd>
-									{VOTING_TOKEN}
-									{holders !== undefined && `, held by ${holders} addresses`},{' '}
-									<a class="mono" href={etherscanAddress(token)} rel="external noopener">
-										{shortAddress(addressOf(token))}
+									{KIND_NAMES[body.kind] ?? 'Aragon plugin'}
+									{body.build && `, version ${body.build}`}
+									<br />
+									<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
+										{addressOf(body.id)}
 									</a>
 								</dd>
 							</div>
-						)}
-						{body.slug && (
-							<div>
-								<dt class="caps">Proposal numbers</dt>
-								<dd>
-									{body.slug}-1, {body.slug}-2 and so on
-								</dd>
-							</div>
-						)}
-					</Ledger>
-				</Panel>
-			</Panels>
+							{token && (
+								<div>
+									<dt>Token</dt>
+									<dd>
+										{VOTING_TOKEN}
+										{count !== undefined && `, held by ${count} accounts`}
+										<br />
+										<a class="mono" href={etherscanAddress(token)} rel="external noopener">
+											{addressOf(token)}
+										</a>
+									</dd>
+								</div>
+							)}
+							{body.slug && (
+								<div>
+									<dt>Proposal numbers</dt>
+									<dd>
+										{body.slug}-1, {body.slug}-2 and so on
+									</dd>
+								</div>
+							)}
+						</Ledger>
+						<h3>Who can do what</h3>
+						<PermissionList body={body} members={memberList} />
+					</Disclosure>
+				</div>
+			</>
 		)
 	}
 </Docs>
 
 <style>
-	.note {
-		max-width: 62ch;
-	}
-	.no-delegates {
-		margin-top: var(--space-md);
-	}
-	.body-delegates {
-		margin-top: 1.5rem;
-	}
-	.body-delegates td,
-	.body-delegates th,
-	.body-signers td,
-	.body-signers th {
-		padding-right: 0;
-	}
-	.share-cell {
-		white-space: nowrap;
-	}
-	.share {
-		width: 4rem;
-		height: 10px;
-		margin-left: 0.4rem;
-	}
-	/* In a narrow panel the share column gives way to the names. */
-	@container (max-width: 30rem) {
-		.body-delegates th:nth-child(3),
-		.body-delegates td:nth-child(3) {
-			display: none;
-		}
-	}
-	.more-people {
+	.actions {
 		margin-top: 1.25rem;
 	}
-	.half {
-		width: 50%;
+	.share {
+		width: 30%;
 	}
-
-	.doc:first-child {
-		padding-top: 0;
-		border-top: 0;
+	.bar {
+		display: block;
+		height: 0.75rem;
+		margin-top: 0.3rem;
+	}
+	.from {
+		display: block;
+		color: var(--color-soft);
+		font-size: 0.875rem;
+	}
+	.contract {
+		margin-top: 2.5rem;
+	}
+	h3 {
+		font-size: var(--text-base);
+		font-weight: 600;
 	}
 </style>

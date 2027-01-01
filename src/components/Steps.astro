@@ -1,0 +1,70 @@
+---
+/** Short numbered steps: one under another on a phone, two across from 700px, each under its number. */
+interface Props {
+	steps: readonly { title: string; text: string }[];
+}
+const { steps } = Astro.props;
+---
+
+<ol class="steps">
+	{
+		steps.map((step) => (
+			<li>
+				<b>{step.title}</b>
+				<span>{step.text}</span>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.steps {
+		display: grid;
+		counter-reset: step;
+	}
+	li {
+		display: grid;
+		align-content: start;
+		counter-increment: step;
+	}
+	li::before {
+		content: counter(step);
+		font-family: var(--font-serif);
+		font-size: 1.5rem;
+		font-weight: 700;
+		line-height: 1.15;
+	}
+	b,
+	span {
+		line-height: 1.5;
+	}
+	@media (max-width: 699px) {
+		.steps {
+			border-top: var(--rule);
+		}
+		li {
+			grid-template-columns: 2.25rem minmax(0, 1fr);
+			padding-block: 0.85rem;
+			border-bottom: var(--hairline);
+		}
+		li::before {
+			grid-row: span 2;
+		}
+	}
+	@media (min-width: 700px) {
+		.steps {
+			grid-template-columns: 1fr 1fr;
+			gap: 1.25rem var(--space-lg);
+		}
+		li {
+			padding-top: 0.75rem;
+			border-top: var(--rule);
+		}
+		li::before {
+			margin-bottom: 0.35rem;
+		}
+		span {
+			font-size: var(--text-sm);
+		}
+	}
+</style>

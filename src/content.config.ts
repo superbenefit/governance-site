@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
-import { documentsLoader, proposalListLoader, snapshotProposalsLoader } from './loaders/governance.ts';
+import { cellTextsLoader, documentsLoader, proposalListLoader, snapshotProposalsLoader } from './loaders/governance.ts';
 
 /**
  * The governance repository's documents, read from the governance server at
@@ -46,6 +46,12 @@ export const collections = {
 		loader: snapshotProposalsLoader(),
 		schema: z.object({ authors: z.array(z.string()).optional() }),
 	}),
+	/**
+	 * The longer description in each cell's file, by the cell's slug
+	 * (cellTextsLoader). src/pages/members/cells/index.astro renders it with
+	 * render() beside the cell's live data.
+	 */
+	cellTexts: defineCollection({ loader: cellTextsLoader(), schema: z.object({}) }),
 	/**
 	 * Every proposal's title, body and source as of the build, by slug
 	 * (proposalListLoader). src/pages/og/[...slug].ts draws a link preview

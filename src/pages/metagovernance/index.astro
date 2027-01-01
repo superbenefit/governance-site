@@ -132,17 +132,17 @@ const toc = [
 			) : (
 				setups.map(({ body, site, lines, people, proposals: count }) => (
 					<div class="setup" id={site.key === 'admin' ? 'admin' : `setup-${site.key}`}>
-						<h3 class="caps">{site.key === 'admin' ? 'Admins' : site.name}</h3>
+						<h3>{site.key === 'admin' ? 'Admins' : site.name}</h3>
 						<Ledger>
 							<div>
-								<dt class="caps">Plugin</dt>
+								<dt>Plugin</dt>
 								<dd>
 									Aragon {kindName(body).toLowerCase()}
 									{body.build && `, version ${body.build}`}
 								</dd>
 							</div>
 							<div>
-								<dt class="caps">Contract</dt>
+								<dt>Contract</dt>
 								<dd>
 									<a class="mono" href={etherscanAddress(body.id)} rel="external noopener">
 										{addressOf(body.id)}
@@ -150,12 +150,12 @@ const toc = [
 								</dd>
 							</div>
 							<div>
-								<dt class="caps">Installed at block</dt>
+								<dt>Installed at block</dt>
 								<dd>{Number.isFinite(Number(body.installedBlock)) ? Number(body.installedBlock).toLocaleString('en-US') : body.installedBlock}</dd>
 							</div>
 							{site.key === 'admin' && people && (
 								<div>
-									<dt class="caps">Admins</dt>
+									<dt>Admins</dt>
 									<dd>
 										{people.length === 0
 											? 'None'
@@ -172,7 +172,7 @@ const toc = [
 							)}
 							{site.key === 'admin' && count !== undefined && (
 								<div>
-									<dt class="caps">Proposals</dt>
+									<dt>Proposals</dt>
 									<dd>
 										<a href="/proposals/?body=admin">{count}</a>
 									</dd>
@@ -252,7 +252,7 @@ const toc = [
 
 	<section aria-labelledby="standards">
 		<h2 id="standards" class="h3">Standards</h2>
-		<h3 class="caps">Documents</h3>
+		<h3>Documents</h3>
 		<div class="prose">
 			<p>
 				Every agreement, policy and guide in the repository starts with front matter giving its <code>title</code> and a one-line <code>description</code>, which this site uses for each page. The <a href="/contributing/">contributing guide</a> asks for plain, brief writing that says what the rule is, who it applies to and who decides, with headings and lists where they help.
@@ -264,7 +264,7 @@ const toc = [
 				Agreements live in <code>agreements/</code>, policies in <code>policies/</code> by area (metagovernance, operations and platforms), and proposal templates in <code>proposals/templates/</code>.
 			</p>
 		</div>
-		<h3 class="caps" id="proposal-types">
+		<h3 id="proposal-types">
 			Proposals
 		</h3>
 		<div class="prose">
@@ -275,7 +275,7 @@ const toc = [
 		<Ledger>
 			{CATEGORIES.map((c) => (
 				<div>
-					<dt class="caps">{c.name}</dt>
+					<dt>{c.name}</dt>
 					<dd>
 						{PROPOSAL_TYPES.filter((t) => t.startsWith(c.prefix)).map((t, i) => (
 							<>
@@ -293,7 +293,7 @@ const toc = [
 				</div>
 			))}
 		</Ledger>
-		<h3 class="caps">Records</h3>
+		<h3>Records</h3>
 		<div class="prose">
 			<p>The Governance API publishes SuperBenefit's records in the DAOIP-2 formats, so other tools can read them:</p>
 			<ul>

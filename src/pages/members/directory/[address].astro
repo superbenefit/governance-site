@@ -29,14 +29,12 @@ import { formatTime } from '../../../governance/proposal.ts';
 export const prerender = false;
 
 const param = Astro.params.address ?? '';
-const [result, activities, bodies, members, proposals] = await Promise.all([
+const [result, activities, bodies] = await Promise.all([
 	getLiveEntry('members', param),
 	getLiveCollection('activities', { member: param }),
 	getLiveCollection('bodies'),
-	getLiveCollection('members'),
-	getLiveCollection('proposals'),
 ]);
-cachePage(Astro.cache, [result, activities, bodies, members, proposals]);
+cachePage(Astro.cache, [result, activities, bodies]);
 
 const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;
@@ -86,14 +84,14 @@ const toc = [
 			<Ledger>
 				{shared && (
 					<div>
-						<dt class="caps">Account</dt>
+						<dt>Account</dt>
 						<dd>
 							Shared account. {member.safe?.threshold} of its {member.safe?.owners} owners must sign.
 						</dd>
 					</div>
 				)}
 				<div>
-					<dt class="caps">Takes part in</dt>
+					<dt>Takes part in</dt>
 					<dd>
 						{memberships.map((m, i) => (
 							<>
@@ -105,13 +103,13 @@ const toc = [
 				</div>
 				{holding && (
 					<div>
-						<dt class="caps">Voting power</dt>
+						<dt>Voting power</dt>
 						<dd>{holding.weight} SPRB</dd>
 					</div>
 				)}
 				{votes && (
 					<div>
-						<dt class="caps">Votes and approvals</dt>
+						<dt>Votes and approvals</dt>
 						<dd>{votes.length}</dd>
 					</div>
 				)}

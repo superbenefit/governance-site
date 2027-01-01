@@ -1,7 +1,7 @@
 ---
 /**
  * /members/cells/join/: how a cell sets itself up, so that its name and
- * members show on the Cells page. Prerendered: it reads no governance data.
+ * members show on the Cells page. Prerendered: it reads no live data.
  *
  * Sources: the governance server's docs/PLAN.md, "Cells"
  * (https://github.com/superbenefit/governance-server/blob/main/docs/PLAN.md)
@@ -12,9 +12,12 @@ import Button from '../../../components/Button.astro';
 import ButtonRow from '../../../components/ButtonRow.astro';
 import Icon from '../../../components/Icon.astro';
 import PageHead from '../../../components/PageHead.astro';
+import { getCollection } from 'astro:content';
 import { CELL_FORM } from '../../../governance/cells.ts';
 import { CELL_DOCUMENTS } from '../../../loaders/governance.ts';
+import { listedDocuments, pickDocuments } from '../../../site/docs.ts';
 
+const [cellPolicy] = pickDocuments(listedDocuments(await getCollection('docs')), ['policies/operations/cell-policy.md']);
 const toc = [
 	{ slug: 'form', text: 'Set up a cell' },
 	{ slug: 'members', text: 'Members' },
@@ -30,6 +33,10 @@ const toc = [
 		lede="Fill in one form, and your cell's name, description and members show on the Cells page."
 	/>
 	<div class="prose">
+		<p>
+			A team becomes a cell by proposal. The General Circle, or the cells together, decides, and the vote adds its multisig to the Operational Governance contract.
+			{cellPolicy && <>The <a href={cellPolicy.href}>Cell Policy</a> has the details.</>}
+		</p>
 		<h2 id="form">Set up a cell</h2>
 		<p>
 			The <a href="/members/cells/">Cells page</a> shows the cells that are set up. A cell that signs for Operational Governance needs this step too.
@@ -49,7 +56,7 @@ const toc = [
 	<div class="prose after">
 		<h2 id="members">Members</h2>
 		<p>
-			A cell's members are the owners of its Safe, read from Ethereum every 12 hours. When the owners change, the page follows. If your members are somewhere else, such as a badge or a split, say so in the form: the server needs an addition before it can read them.
+			A cell's members are the owners of its Safe, read from Ethereum every 12 hours. When the owners change, the page follows. If your members are somewhere else, such as a split, say so in the form: the server needs an addition before it can read them.
 		</p>
 		<p>
 			A cell can be a member of another cell, and of more than one. When a cell's account owns another cell's Safe, it is listed there without any setup. Otherwise the cell whose member it is names it in the form.

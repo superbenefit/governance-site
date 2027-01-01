@@ -52,18 +52,18 @@ test('with no proposals or members yet, the pages say that there are none', asyn
 
 test('the Cells page tells a cell without known members from one that was not read, and shows the last good members after a failed read', async () => {
 	const { html } = await read('/members/cells/');
-	/** A row of one cell's panel, as text. */
-	const row = (slug: string, label: string) => {
-		const panel = html.split(/(?=<section)/).find((part) => part.includes(`id="${slug}"`)) ?? '';
-		return new RegExp(`${label}</dt>(.*?)</dd>`, 's').exec(panel)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-	};
-	assert.equal(row('alpha', 'Members'), '0x1111…1111 ben.eth');
+	const plain = (part?: string) => part?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+	const section = (slug: string) => html.split(/(?=<section)/).find((part) => part.includes(`id="${slug}"`)) ?? '';
+	/** A row of one cell's record, as text. */
+	const row = (slug: string, label: string) => plain(new RegExp(`${label}</dt>(.*?)</dd>`, 's').exec(section(slug))?.[1]);
+	const people = (slug: string) => plain(/People<\/h3>(.*?)<\/(?:ul|p)>/s.exec(section(slug))?.[1]);
+	assert.equal(people('alpha'), '0x1111…1111 ben.eth');
 	assert.match(row('alpha', 'Account') ?? '', /1 of its 2 owners must sign/);
 	assert.equal(row('alpha', 'Problem'), undefined);
-	assert.equal(row('beta', 'Members'), 'Alpha (a cell) 0x3333…3333 (a cell)');
+	assert.equal(people('beta'), 'Alpha (a cell) 0x3333…3333 (a cell)');
 	assert.match(row('beta', 'Problem') ?? '', /every provider failed/);
-	assert.match(row('gamma', 'Members') ?? '', /Not known, because the account isn.+t a Safe/);
-	assert.equal(row('delta', 'Members'), 'Not read yet.');
+	assert.match(people('gamma') ?? '', /Not known, because the account isn.+t a Safe/);
+	assert.equal(people('delta'), 'Not read yet.');
 });
 
 test("the Cells page leaves out a cell that is not set up, and links a member to their page here, a member cell to its own entry, and a cell that is left out to its account", async () => {

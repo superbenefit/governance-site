@@ -20,6 +20,9 @@ export const BLOCKSCOUT = 'https://eth.blockscout.com';
  */
 export const IPFS_GATEWAY = 'https://ipfs.io';
 
+/** SuperBenefit DAO in the Aragon app, where proposals are made and voted on. */
+export const ARAGON_APP = 'https://app.aragon.org/dao/ethereum-mainnet/sb.dao.eth';
+
 /** A transaction and, for a log, its index in the block. */
 export interface Evidence {
 	tx: string;
@@ -138,8 +141,8 @@ const BODY_PAGES: Record<string, string> = {
 	'0xebfe24114b17c662181447ae7176063c09148bf7': '/dao/',
 	gcp: '/general-circle/',
 	'0x05e781bda6365d97bf80bf053e39d9490d1e6020': '/general-circle/',
-	admin: '/metagovernance/#admin',
-	'0x2333d0ffd18b4672418b2649753cf04c11e7c6d2': '/metagovernance/#admin',
+	admin: '/members/#admin',
+	'0x2333d0ffd18b4672418b2649753cf04c11e7c6d2': '/members/#admin',
 };
 export function bodyPath(key: string): string {
 	return BODY_PAGES[key.toLowerCase()] ?? '/';

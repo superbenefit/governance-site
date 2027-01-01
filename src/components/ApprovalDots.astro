@@ -1,0 +1,40 @@
+---
+/** A multisig's approvals as a row of circles: one for each person who can approve, filled for each approval needed or given. */
+import type { BodyColor } from '../site/nav.ts';
+
+interface Props {
+	total: number;
+	filled: number;
+	/** What the circles show, in words: `3 of 6 approvals needed`. */
+	label: string;
+	color?: BodyColor;
+}
+const { total, filled, label, color } = Astro.props;
+---
+
+<svg class:list={['dots', color]} width={total * 32} height="24" viewBox={`0 0 ${total * 32} 24`} role="img" aria-label={label}>
+	{Array.from({ length: total }, (_, i) => <circle cx={i * 32 + 12} cy="12" r="11" class={i < filled ? 'filled' : undefined} />)}
+</svg>
+
+<style>
+	.dots {
+		--mark: var(--color-green-sage);
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+	.dao {
+		--mark: var(--color-orange);
+	}
+	.circle {
+		--mark: var(--color-gold);
+	}
+	circle {
+		fill: none;
+		stroke: var(--color-charcoal);
+		stroke-width: 2;
+	}
+	.filled {
+		fill: var(--mark);
+	}
+</style>

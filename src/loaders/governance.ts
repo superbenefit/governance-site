@@ -27,7 +27,8 @@
  * legacy Snapshot proposals the same way and fills `snapshotProposals` with
  * their Markdown text. `proposalListLoader` reads the proposal list the same
  * way and fills `proposalList` with each proposal's title and body, for the
- * link preview images. A build that cannot read them fails, so it never
+ * link preview images. `cellTextsLoader` fills `cellTexts` with the longer
+ * description in each cell's file. A build that cannot read them fails, so it never
  * replaces the live site with an empty one.
  *
  * Types come from the server's OpenAPI document (`npm run api:types`), so the
@@ -495,6 +496,29 @@ export function snapshotProposalsLoader(): Loader {
 				store.set({ id: slug, data, body: detail.markdown, digest, rendered });
 			}
 			for (const id of store.keys()) if (!slugs.includes(id)) store.delete(id);
+		},
+	};
+}
+
+/**
+ * The content loader of the `cellTexts` collection: the longer description
+ * in each cell's file, by the cell's slug. It is Markdown, rendered with the
+ * site's Markdown processor, so it is read once per build; the rest of a cell
+ * comes from the live `cells` collection. A cell without one has no entry.
+ */
+export function cellTextsLoader(): Loader {
+	return {
+		name: 'governance-cell-texts',
+		async load({ store, parseData, renderMarkdown, generateDigest }) {
+			const doc = await buildRead<CellsDocument>('/api/v1/cells');
+			const texts = list(doc.cells, 'cells').flatMap(({ slug, about }) => (about?.trim() ? [{ slug, about }] : []));
+			for (const { slug, about } of texts) {
+				const digest = generateDigest(about);
+				if (store.get(slug)?.digest === digest) continue;
+				const data = await parseData({ id: slug, data: {} });
+				store.set({ id: slug, data, body: about, digest, rendered: await renderMarkdown(about) });
+			}
+			for (const id of store.keys()) if (!texts.some(({ slug }) => slug === id)) store.delete(id);
 		},
 	};
 }

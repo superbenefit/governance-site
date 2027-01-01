@@ -1,0 +1,13 @@
+---
+/** A governance document's status, from its front matter. Nothing for a document that has none. */
+import Tag from './Tag.astro';
+import { statusLabel } from '../site/docs.ts';
+
+interface Props {
+	status?: string;
+}
+const { status } = Astro.props;
+const LOOKS = { draft: 'dashed', 'in effect': 'green' } as const;
+---
+
+{status && <Tag look={LOOKS[status as keyof typeof LOOKS] ?? 'faint'}>{statusLabel(status)}</Tag>}

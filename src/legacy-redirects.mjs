@@ -56,7 +56,11 @@ const folderPages = Object.fromEntries(
 /** Governance documents that moved, or that another page replaced. */
 const documentPages = {
 	'/policies/platforms/hats': '/policies/#records',
-	'/policies/platforms/hats/role-advice-policy': '/policies/platforms/role-amendment-policy/',
+	'/policies/platforms/hats/role-advice-policy': '/policies/operations/authority-delegation/',
+	'/policies/platforms/role-amendment-policy': '/policies/operations/authority-delegation/',
+	'/policies/metagovernance/voting-policy': '/policies/metagovernance/decision-making-policy/',
+	'/policies/metagovernance/amendment-policy': '/policies/metagovernance/decision-making-policy/',
+	'/policies/metagovernance/state/proposal-archive-template': '/policies/metagovernance/state/repository-update-policy/',
 };
 
 /** @type {Record<string, string>} */

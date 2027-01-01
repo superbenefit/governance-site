@@ -1,0 +1,75 @@
+---
+/**
+ * Detail that most readers can skip, closed until they ask for it. The id is
+ * inside the <details>, so a link to it opens the detail: browsers reveal a
+ * closed <details> that holds the target of a link
+ * (https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element).
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+	id: string;
+	title: string;
+}
+const { id, title } = Astro.props;
+---
+
+<details class="disclosure">
+	<summary>{title} <Icon name="down" /></summary>
+	<div id={id} class="detail"><slot /></div>
+</details>
+
+<style>
+	.disclosure {
+		margin-top: var(--space-md);
+		border-block: var(--hairline);
+	}
+	/* Two in a row share one line between them. */
+	.disclosure + :global(.disclosure) {
+		margin-top: -1px;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-md);
+		min-height: 3rem;
+		padding-block: 0.4rem;
+		font-weight: 600;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover {
+		text-decoration: underline 2px var(--color-orange);
+		text-underline-offset: 0.25em;
+	}
+	summary :global(svg) {
+		width: 1.15rem;
+		height: 1.15rem;
+		flex: none;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		summary :global(svg) {
+			transition: transform var(--transition-fast);
+		}
+	}
+	[open] > summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	.detail {
+		padding-bottom: 1.1rem;
+		/* A link to the detail shows its title too. */
+		scroll-margin-top: 3.5rem;
+	}
+	.detail > :global(* + *) {
+		margin-top: 0.75rem;
+	}
+</style>

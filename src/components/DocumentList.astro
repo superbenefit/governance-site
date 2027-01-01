@@ -1,0 +1,62 @@
+---
+/**
+ * Governance documents as a list of links, each with its status and, unless
+ * the list is `compact`, its description and when it was filed. A compact
+ * list takes two columns where there is room. A document that isn't published
+ * yet has no link.
+ */
+import DocumentStatus from './DocumentStatus.astro';
+import { filedLine, type DocLink } from '../site/docs.ts';
+
+interface Props {
+	documents: readonly (Pick<DocLink, 'title' | 'description' | 'status' | 'filed'> & { href?: string })[];
+	compact?: boolean;
+}
+const { documents, compact } = Astro.props;
+---
+
+<ul class:list={['documents', { compact }]}>
+	{
+		documents.map((doc) => {
+			const about = compact ? '' : [doc.description, filedLine(doc.filed)].filter(Boolean).join('. ');
+			return (
+				<li>
+					{doc.href ? <a href={doc.href}>{doc.title}</a> : <span>{doc.title}</span>}
+					<DocumentStatus status={doc.status} />
+					{about && <p>{about}</p>}
+				</li>
+			);
+		})
+	}
+</ul>
+
+<style>
+	.documents {
+		border-top: var(--hairline);
+	}
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.15rem 0.75rem;
+		padding-block: 0.6rem;
+		border-bottom: var(--hairline);
+	}
+	a,
+	span {
+		font-weight: 500;
+	}
+	p {
+		flex: 1 0 100%;
+		color: var(--color-soft);
+		font-size: var(--text-sm);
+	}
+	@media (min-width: 700px) {
+		.compact {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			column-gap: 2.5rem;
+		}
+	}
+</style>

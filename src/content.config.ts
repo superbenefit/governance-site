@@ -24,9 +24,16 @@ import { documentsLoader, proposalListLoader, snapshotProposalsLoader } from './
 export const collections = {
 	docs: defineCollection({
 		loader: documentsLoader(),
-		// title, description and path are what the site reads; other front
-		// matter keys (such as showHero) are kept.
-		schema: z.looseObject({ title: z.string(), description: z.string().optional(), path: z.string() }),
+		// What the site reads. `status` is draft, in effect or not written yet,
+		// and `filed` the day an agreement was filed; both can be missing.
+		// Other front matter keys are kept.
+		schema: z.looseObject({
+			title: z.string(),
+			description: z.string().optional(),
+			path: z.string(),
+			status: z.string().optional(),
+			filed: z.string().optional(),
+		}),
 	}),
 	/**
 	 * SuperBenefit's 16 legacy Snapshot proposals, by slug (`14-L`), with

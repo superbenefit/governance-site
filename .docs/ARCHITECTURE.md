@@ -30,7 +30,7 @@ When a push changes the documents, the server calls the site's Workers Builds de
 | `CODE_OF_CONDUCT.md` | `/code-of-conduct/` |
 | `CONTRIBUTING.md` | `/contributing/` |
 
-The server publishes only these; `readme.md` files are maintainer notes. The repository's folder pages (`index.md`, `policies/index.md` and others) are not given pages: the site's own pages stand in their place (see Navigation). Front matter needs a `title`; `description` is used as the page's lede and meta description. Each document renders through `src/components/DocPage.astro`: crumbs, title, description, a draft notice on policies, the content and an Edit on GitHub link. The code of conduct and contributing guide are in the same collection and have pages of their own, `src/pages/code-of-conduct.astro` and `src/pages/contributing.astro`, which load them with `getEntry()`.
+The server publishes only these; `readme.md` files are maintainer notes. The repository's folder pages (`index.md`, `policies/index.md` and others) are not given pages: the site's own pages stand in their place (see Navigation). Front matter needs a `title`; `description` is used as the page's lede and meta description. Each document renders through `src/components/DocPage.astro`: crumbs, title, description, where it stands, the content and an Edit on GitHub link. `status` (`draft`, `in effect` or `not written yet`) and `filed` (the day an agreement was filed) come from the document's front matter; a document without them shows neither. The code of conduct and contributing guide are in the same collection and have pages of their own, `src/pages/code-of-conduct.astro` and `src/pages/contributing.astro`, which load them with `getEntry()`.
 
 Links between governance files are written for GitHub (`../voting-policy.md`). `src/plugins/governance-links.mjs`, a Sätteri mdast plugin set in `astro.config.mjs`, rewrites each relative `.md` link to the page the site publishes for that file, matching file names without regard to case, or to the file on GitHub when the server doesn't publish it. A link to a folder (`agreements/`) goes to the page that takes its place (`/policies/#agreements`). It reads the published paths from the `governance` front matter key the documents loader adds.
 
@@ -75,7 +75,7 @@ The site is organised for a reader who wants to understand how SuperBenefit gove
 | `/members/cells/` | `src/pages/members/cells/index.astro` | each of the DAO's cells that is set up: its account, its members, what it is a member of and when it was last read |
 | `/members/cells/join/` | `src/pages/members/cells/join.astro` | how a cell sets itself up; prerendered |
 | `/search/` | `src/pages/search/index.astro` | documents from the Pagefind index, then proposals and members matching every word of the query (see Search) |
-| `/policies/` | `src/pages/policies/index.astro` | every agreement, policy and template, grouped by body, then rules for every body, templates and metagovernance |
+| `/policies/` | `src/pages/policies/index.astro` | every agreement, policy and template, by topic, with its status; the guides and templates are closed until asked for |
 
 The body pages use the site's own names for the bodies (`src/site/bodies.ts`): the server's SBP is SuperBenefit Community, the 2-of-2 multisig is SuperBenefit DAO, GCP is the General Circle, and ADMIN is listed as Admin on the Metagovernance page only. Old keys (`sbp`, `gcp`, the DAO's address) still work in filters.
 

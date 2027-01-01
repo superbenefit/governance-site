@@ -17,8 +17,7 @@
  */
 import { LEGACY_LABEL, titleOf } from '../governance/proposals.ts';
 import { SITE_BODIES, siteBodyOf } from './bodies.ts';
-import { docKind } from './docs.ts';
-import { docSection } from './nav.ts';
+import { bodyOfDocument, docKind } from './docs.ts';
 
 /** The site's name: the browser tab title and the home page's preview title. */
 export const SITE_NAME = 'SuperBenefit Governance';
@@ -49,8 +48,7 @@ const SEPARATOR = '  ·  ';
 
 /** `Policy  ·  SuperBenefit Community`, or the kind alone for a document no single body owns. */
 export function documentLine(path: string): string {
-	const section = docSection(path);
-	const body = SITE_BODIES.find((b) => b.featured && b.section === section);
+	const body = SITE_BODIES.find((b) => b.key === bodyOfDocument(path));
 	return body ? [docKind(path), body.name].join(SEPARATOR) : docKind(path);
 }
 

@@ -1,95 +1,111 @@
 ---
 /**
- * The bar above the content under 1024px: the section's pages, named for
- * the section and nested as in the sidebar (the same SideList), and either "On this page" or a link to the page's
- * filters. Both lists are <details> elements that share a name, which makes
- * them an exclusive group: the browser closes one when the other opens, with
- * no script. An open list takes the bar's full width and pushes the page down.
+ * The bar above the content under 1024px, which stays at the top of the
+ * screen: the pages of the current group (or, on a governance document, the
+ * other documents) and "On this page". Both lists are <details> elements that
+ * share a name, which makes them an exclusive group: the browser closes one
+ * when the other opens. An open list hangs under the bar, over the page, so
+ * neither the buttons nor the page move. The script closes it again after a
+ * tap on a link to a section of the same page.
  */
 import Icon from './Icon.astro';
-import SideList from './SideList.astro';
 import type { TocEntry } from './Toc.astro';
-import type { SideCounts, SideGroup, SideItem } from '../site/nav.ts';
+import type { DocLink } from '../site/docs.ts';
+import { groupOf, pagePath, type NavItem, type NavLink } from '../site/nav.ts';
 
 interface Props {
-	group: SideGroup;
-	/** The dropdown's name, when it differs from the group's. */
-	label?: string;
-	current?: SideItem;
-	counts?: SideCounts;
+	current?: NavItem;
+	documents?: readonly DocLink[];
 	toc?: readonly TocEntry[];
-	/** The id of the page's filter form, when it has one and no table of contents. */
-	filters?: string;
 }
-const { group, label = group.label, current, counts = {}, toc = [], filters } = Astro.props;
+const { current, documents = [], toc = [] } = Astro.props;
+const path = pagePath(Astro.url);
+const group = groupOf(current);
+const onDocument = documents.length > 0 && current?.href !== path;
+const label = onDocument ? current?.label : group?.label;
+const pages: readonly NavLink[] = onDocument ? documents.map((doc) => ({ label: doc.title, href: doc.href })) : (group?.items ?? []);
 ---
 
-<div class="menu-bar">
-	<details name="page-menu">
-		<summary>{label} <Icon name="down" /></summary>
-		<div class="box pages">
-			<SideList items={group.items} current={current} counts={counts} color={group.color} />
-		</div>
-	</details>
-	{
-		toc.length > 0 ? (
-			<details class="end" name="page-menu">
-				<summary>On this page <Icon name="down" /></summary>
-				<ul class="box">
-					{toc.map((e) => (
-						<li class={e.sub ? 'sub' : undefined}>
-							<a href={`#${e.slug}`}>{e.text}</a>
-						</li>
-					))}
-				</ul>
-			</details>
-		) : (
-			filters && <a class="pill" href={`#${filters}`}>Filters</a>
-		)
+{
+	(pages.length > 0 || toc.length > 0) && (
+		<nav class="menu-bar" aria-label="Section">
+			{pages.length > 0 && (
+				<details name="page-menu">
+					<summary>
+						{label} <Icon name="down" />
+					</summary>
+					<ul>
+						{pages.map((page) => (
+							<li>
+								<a href={page.href} aria-current={page.href === path ? 'page' : undefined}>
+									{page.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</details>
+			)}
+			{toc.length > 0 && (
+				<details name="page-menu">
+					<summary>
+						On this page <Icon name="down" />
+					</summary>
+					<ul>
+						{toc.map((entry) => (
+							<li>
+								<a href={`#${entry.slug}`}>{entry.text}</a>
+							</li>
+						))}
+					</ul>
+				</details>
+			)}
+		</nav>
+	)
+}
+
+<script>
+	for (const list of document.querySelectorAll<HTMLDetailsElement>('details[name="page-menu"]')) {
+		list.addEventListener('click', (event) => {
+			if ((event.target as Element).closest('a')) list.open = false;
+		});
 	}
-</div>
+</script>
 
 <style>
 	.menu-bar {
+		position: sticky;
+		top: 0;
+		z-index: 3;
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--space-sm) var(--space-md);
-		padding-block: 0.75rem;
-		border-bottom: var(--rule);
+		gap: var(--space-sm);
+		margin-inline: calc(-1 * var(--page-margin));
+		padding: 0.65rem var(--page-margin);
+		border-bottom: var(--hairline);
+		background: var(--color-cream);
 	}
-
 	@media (min-width: 1024px) {
 		.menu-bar {
 			display: none;
 		}
 	}
 
-	summary,
-	.pill {
+	summary {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
 		min-height: 2.75rem;
 		padding-inline: 1rem;
-		border: 2px solid var(--color-charcoal);
+		border: var(--rule);
 		border-radius: var(--radius-pill);
-		font-size: 0.8125rem;
+		font-size: 0.9375rem;
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	summary {
 		cursor: pointer;
 		list-style: none;
 	}
-
 	summary::-webkit-details-marker {
 		display: none;
 	}
-
 	summary :global(svg) {
 		width: 1.1rem;
 		height: 1.1rem;
@@ -98,52 +114,29 @@ const { group, label = group.label, current, counts = {}, toc = [], filters } = 
 		stroke-width: 2.25;
 		stroke-linecap: round;
 	}
-
-	/* An open list takes the whole row, so it opens in place under its button. */
-	details[open] {
-		flex-basis: 100%;
-	}
-
-	details[open] summary {
-		background: var(--color-charcoal);
-		color: var(--color-cream);
-	}
-
 	details[open] summary :global(svg) {
 		transform: rotate(180deg);
 	}
 
-	.end {
-		margin-left: auto;
-		text-align: end;
-	}
-
-	.box {
-		margin: 0.5rem 0 0;
-		padding: 0.5rem;
-		text-align: start;
-		background: var(--color-cream-light);
+	ul {
+		position: absolute;
+		inset: 100% var(--page-margin) auto;
+		max-height: 60vh;
+		padding: 0.35rem 0.5rem;
+		overflow-y: auto;
 		border: var(--rule);
 		border-radius: var(--radius-md);
+		background: var(--color-cream-light);
 	}
-	/* The current page's tint shows against the box. */
-	.pages {
-		--side-hover: var(--color-cream);
-	}
-
-	ul.box {
-		list-style: none;
-	}
-	ul.box a {
+	a {
 		display: flex;
 		align-items: center;
 		min-height: 2.75rem;
-		padding-inline: 0.75rem;
-		font-size: 0.9375rem;
-		font-weight: 500;
+		padding-inline: 0.6rem;
+		border-left: 4px solid transparent;
 	}
-	ul.box .sub a {
-		padding-left: 1.5rem;
-		font-weight: 400;
+	a[aria-current='page'] {
+		border-left-color: var(--color-orange);
+		font-weight: 700;
 	}
 </style>

@@ -16,7 +16,6 @@ import ProposalList from '../../components/ProposalList.astro';
 import SearchField from '../../components/SearchField.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
-import { sideCounts } from '../../site/counts.ts';
 import {
 	LEGACY_PREVIEW,
 	bodyOptions,
@@ -46,7 +45,6 @@ cachePage(Astro.cache, [proposals, bodies, members]);
 const now = Math.floor(Date.now() / 1000);
 const all = proposals.entries?.map((e) => e.data);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
-const counts = sideCounts(all, members.entries?.map((e) => e.data));
 const filtered = isFiltered(query);
 const picked = all ? selectProposals(all, bodyList, query, now) : undefined;
 const legacyShown = picked && !filtered && !query.all ? picked.legacy.slice(0, LEGACY_PREVIEW) : picked?.legacy;
@@ -60,9 +58,6 @@ const allLegacy = all?.filter((p) => p.source === 'snapshot') ?? [];
 <Docs
 	title="Proposals"
 	description="All proposals made by SuperBenefit's governing bodies, listed newest first."
-	section="Proposals"
-	counts={counts}
-	filters="filters"
 >
 	<PageHead kicker="Proposals" title="Proposals" lede="All proposals made by SuperBenefit's governing bodies, listed newest first." />
 	{

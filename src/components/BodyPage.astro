@@ -1,6 +1,6 @@
 ---
 /**
- * A governing body's page (/community/, /dao/, /administration/), holding
+ * A governing body's page (/community/, /dao/, /general-circle/), holding
  * everything a reader needs about that body in one place: what it decides, how a vote works, its proposals, who takes part
  * (delegates for token voting, signers for a multisig), and the agreements
  * and policies that belong to it. How the body is set up on-chain, and how
@@ -30,15 +30,14 @@ import { membershipsIn } from '../governance/describe.ts';
 import { addressOf, etherscanAddress, memberPath, shortAddress } from '../governance/links.ts';
 import { findBody, siteBodyByKey, VOTING_TOKEN } from '../site/bodies.ts';
 import { delegateRows, voteRows } from '../site/body-page.ts';
-import { sideCounts } from '../site/counts.ts';
-import { docLinks, isFolderListing } from '../site/docs.ts';
+import { BODY_DOCUMENTS, listedDocuments, pickDocuments } from '../site/docs.ts';
 import { previewImage } from '../site/og.ts';
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
 
 interface Props {
-	/** The site key: community, dao or administration. */
-	bodyKey: 'community' | 'dao' | 'administration';
+	/** The site key: community, dao or general-circle. */
+	bodyKey: 'community' | 'dao' | 'general-circle';
 	/** The kicker above the title: the kind of governance the body does. */
 	kicker: string;
 	/** One-sentence page description, short enough for Open Graph. */
@@ -54,13 +53,11 @@ const { bodyKey, kicker, description } = Astro.props;
 const site = siteBodyByKey(bodyKey)!;
 
 const [bodies, proposals, members] = Astro.props.live;
-const docs = docLinks(await getCollection('docs'));
 
 const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const memberList = members.entries?.map((e) => e.data);
 const proposalList = proposals.entries?.map((e) => e.data);
-const counts = sideCounts(proposalList, memberList);
 const body = findBody(bodyKey, bodyList);
 const memberships = body && memberList ? membershipsIn(body, memberList) : undefined;
 const tokenVoting = body?.kind === 'tokenVoting';
@@ -71,11 +68,7 @@ const signerCount = !tokenVoting ? memberships?.length : undefined;
 const own = body && proposalList ? newestFirst(proposalList.filter((p) => bodyKeyOf(p, bodyList) === bodyKey)) : undefined;
 const open = own?.filter((p) => statusOf(p, now).group === 'open') ?? [];
 const shown = own ? [...open, ...own.filter((p) => !open.includes(p))].slice(0, Math.max(3, open.length)) : undefined;
-const sectionDocs = docs.filter((d) => d.section === site.section);
-// A folder's index page is left out when the folder's own documents are listed.
-const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
-const ownDocs = sectionDocs.filter((d) => !isFolderListing(d) || !sectionDocs.some((o) => o !== d && folderOf(o.path) === folderOf(d.path)));
-const sharedDocs = docs.filter((d) => d.section === 'Policies');
+const ownDocs = pickDocuments(listedDocuments(await getCollection('docs')), BODY_DOCUMENTS[bodyKey]);
 const DELEGATES_SHOWN = 10;
 const KIND_NAMES: Record<string, string> = { tokenVoting: 'Aragon token voting', multisig: 'Aragon multisig', admin: 'Aragon admin' };
 // The voting token is the helper the DAO may mint: the plugin's other helper is its proposal condition.
@@ -91,7 +84,7 @@ const toc = [
 ];
 ---
 
-<Docs title={site.name} description={description} section={site.section} counts={counts} toc={toc} image={previewImage(bodyKey)}>
+<Docs title={site.name} description={description} toc={toc} image={previewImage(bodyKey)}>
 	<PageHead crumbs={[{ label: 'Members', href: '/members/' }, { label: site.name }]} kicker={kicker} title={site.name} lede={site.purpose} data-body={bodyKey} />
 	{
 		!body ? (
@@ -234,21 +227,6 @@ const toc = [
 							))}
 						</div>
 					)}
-					{sharedDocs.length > 0 && (
-						<>
-							<h3 class="shared caps">Rules for every body</h3>
-							<div class="shared-list">
-								{sharedDocs.map((d) => (
-									<ListRow class="doc">
-										<a class="doclink" href={d.href}>
-											{d.title}
-										</a>
-										<p>{d.description}</p>
-									</ListRow>
-								))}
-							</div>
-						</>
-					)}
 				</Panel>
 
 				<Panel id="tech" title="Technical details">
@@ -334,11 +312,5 @@ const toc = [
 	.doc:first-child {
 		padding-top: 0;
 		border-top: 0;
-	}
-	.shared {
-		margin-top: var(--space-lg);
-	}
-	.shared-list {
-		margin-top: var(--space-sm);
 	}
 </style>

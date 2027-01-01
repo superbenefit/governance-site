@@ -23,10 +23,8 @@ export interface SiteBody {
 	/** The key in the site's filters: ?body=community. */
 	key: string;
 	name: string;
-	/** The body's page: /community/, /dao/, /administration/. */
+	/** The body's page: /community/, /dao/, /general-circle/. */
 	path: string;
-	/** Its one-word name in the header and the sidebar. */
-	section: string;
 	/** The body's plugin contract, lowercase. */
 	address: string;
 	/** Shown on the home page and in the sidebar. Admin is reference only. */
@@ -47,7 +45,6 @@ export const SITE_BODIES: readonly SiteBody[] = [
 		key: 'community',
 		name: 'SuperBenefit Community',
 		path: '/community/',
-		section: 'Community',
 		address: '0x59e266d8d2715773ec640dd7b1edac507929efd8',
 		featured: true,
 		aliases: ['sbp'],
@@ -57,27 +54,24 @@ export const SITE_BODIES: readonly SiteBody[] = [
 		key: 'dao',
 		name: 'SuperBenefit DAO',
 		path: '/dao/',
-		section: 'DAO',
 		address: '0xebfe24114b17c662181447ae7176063c09148bf7',
 		featured: true,
 		aliases: ['cell', '0xebfe24114b17c662181447ae7176063c09148bf7'],
 		purpose: 'Makes operational decisions about resources, projects and organizational structure.',
 	},
 	{
-		key: 'administration',
+		key: 'general-circle',
 		name: 'General Circle',
-		path: '/administration/',
-		section: 'Administration',
+		path: '/general-circle/',
 		address: '0x05e781bda6365d97bf80bf053e39d9490d1e6020',
 		featured: true,
-		aliases: ['gcp'],
+		aliases: ['gcp', 'administration'],
 		purpose: "Coordinates work across SuperBenefit's governing bodies, especially where shared resources are involved.",
 	},
 	{
 		key: 'admin',
 		name: 'Admin',
-		path: '/administration/#admin',
-		section: 'Administration',
+		path: '/metagovernance/#admin',
 		address: '0x2333d0ffd18b4672418b2649753cf04c11e7c6d2',
 		featured: false,
 		aliases: [],
@@ -91,7 +85,7 @@ export function siteBody(body: Pick<Body, 'id' | 'slug' | 'name'>): SiteBody {
 	const known = SITE_BODIES.find((b) => b.address === address);
 	if (known) return known;
 	const key = bodyKey(body);
-	return { key, name: body.name, path: '/', section: '', address, featured: false, aliases: [key] };
+	return { key, name: body.name, path: '/', address, featured: false, aliases: [key] };
 }
 
 /** The site body for a CAIP-10 id or address, if it is one of the server's bodies. */
@@ -120,7 +114,7 @@ export function orderBodies(bodies: readonly Body[]): Body[] {
 	return [...bodies].sort((a, b) => rank(a) - rank(b));
 }
 
-/** `/community/`, `/dao/`, `/administration/`, `/administration/#admin`. */
+/** `/community/`, `/dao/`, `/general-circle/`, `/metagovernance/#admin`. */
 export function siteBodyPath(body: Pick<Body, 'id' | 'slug' | 'name'>): string {
 	return siteBody(body).path;
 }

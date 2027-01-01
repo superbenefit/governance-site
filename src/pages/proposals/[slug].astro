@@ -37,7 +37,6 @@ import { accountLink, addressOf, etherscanAddress, etherscanBlock, ipfsCid, ipfs
 import { actionViews, proposalView, recordRows, voteRows, votingEnded } from '../../governance/proposal.ts';
 import { titleOf } from '../../governance/proposals.ts';
 import { siteBodyOf, siteBodyPath } from '../../site/bodies.ts';
-import { sideCounts } from '../../site/counts.ts';
 import { approvalsOf, decidedByLine, resultLine, shortHash, snapshotSpace, tallyBars, votesLine } from '../../site/record.ts';
 import { formatDate, formatRange, statusOf } from '../../site/status.ts';
 import { previewImage, proposalKey } from '../../site/og.ts';
@@ -61,7 +60,6 @@ if (notFound) Astro.response.status = 404;
 const now = Math.floor(Date.now() / 1000);
 const bodyList = bodies.entries?.map((e) => e.data) ?? [];
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposals.entries?.map((e) => e.data), memberList);
 const body = proposal?.body ? bodyList.find((b) => b.id.toLowerCase() === proposal.body?.toLowerCase()) : undefined;
 const site = proposal?.body ? siteBodyOf(proposal.body, bodyList) : undefined;
 const memberSet = memberAddressSet(memberList?.map((m) => m.address));
@@ -117,11 +115,11 @@ const toc = legacy
 			</NotFound>
 		</Base>
 	) : !proposal || !status ? (
-		<Docs title="Proposal" description="A SuperBenefit proposal." section="Proposals" counts={counts}>
+		<Docs title="Proposal" description="A SuperBenefit proposal.">
 			<DataUnavailable />
 		</Docs>
 	) : (
-		<Docs title={`${proposal.slug}: ${title}`} description={proposal.summary ?? `Proposal ${proposal.slug} in SuperBenefit's governance records.`} section="Proposals" counts={counts} toc={toc} image={image}>
+		<Docs title={`${proposal.slug}: ${title}`} description={proposal.summary ?? `Proposal ${proposal.slug} in SuperBenefit's governance records.`} toc={toc} image={image}>
 			<PageHead
 				data-slug={proposal.slug}
 				data-source={proposal.source}

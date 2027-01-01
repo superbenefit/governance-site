@@ -13,7 +13,6 @@ import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../cache.ts';
 import { proposalPath, memberPath, shortAddress } from '../../governance/links.ts';
 import { titleOf } from '../../governance/proposals.ts';
-import { sideCounts } from '../../site/counts.ts';
 import { matchesText, newestFirst } from '../../site/proposals.ts';
 
 export const prerender = false;
@@ -25,7 +24,6 @@ const [proposals, members] = await Promise.all([getLiveCollection('proposals'), 
 cachePage(Astro.cache, [proposals, members]);
 const proposalList = proposals.entries?.map((e) => e.data);
 const memberList = members.entries?.map((e) => e.data);
-const counts = sideCounts(proposalList, memberList);
 
 type Hit = { title: string; href: string; kind: string; text?: string };
 let hits: Hit[] = [];
@@ -48,7 +46,7 @@ if (words.length) {
 const shown = hits.slice(0, 50);
 ---
 
-<Docs title={q ? `Search: ${q}` : 'Search'} description="Search SuperBenefit's governance: agreements, policies, proposals and members." section="Search" counts={counts} noindex={Boolean(q)}>
+<Docs title={q ? `Search: ${q}` : 'Search'} description="Search SuperBenefit's governance: agreements, policies, proposals and members." noindex={Boolean(q)}>
 	<PageHead title="Search" />
 	<form action="/search/" method="get" role="search">
 		<SearchField id="q" name="q" value={q} placeholder="Search governance" aria-label="Search governance" />

@@ -5,7 +5,7 @@
  * Circle.
  */
 interface Props {
-	body: 'community' | 'dao' | 'administration';
+	body: 'community' | 'dao' | 'general-circle';
 }
 const { body } = Astro.props;
 ---
@@ -23,7 +23,7 @@ const { body } = Astro.props;
 	.dao {
 		--panel-color: var(--color-orange);
 	}
-	.administration {
+	.general-circle {
 		--panel-color: var(--color-gold);
 	}
 </style>

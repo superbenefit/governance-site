@@ -1,14 +1,13 @@
 /**
- * Governance documents: the entry id and page of each repository path, and
- * the documents as links (title, description, page and section) for the body
- * pages, the Metagovernance page and the Policies index.
+ * Governance documents: the entry id and page of each repository path, the
+ * topics the site lists them under, and the documents as links (title,
+ * description and page).
  *
  * The documents loader (src/loaders/governance.ts) and the links plugin
  * (src/plugins/governance-links.mjs) both use documentId() and
  * documentHref(), so a document's page and the links to it always agree.
  */
 import { slug } from 'github-slugger';
-import { docSection } from './nav.ts';
 
 /**
  * The repository's root documents, which the site renders at their own
@@ -39,18 +38,104 @@ export function documentId(path: string): string {
 }
 
 /**
- * The site page of a repository path: `/agreements/dao/operating-agreement/`,
- * `/code-of-conduct/`, and `/` for the root `index.md`, whose place the home
- * page takes.
+ * The repository's folder pages, which only list the documents in their
+ * folder. The site's own pages take their places: a folder page has no page
+ * here, and a link to one leads to the matching part of the Policies page.
+ */
+export const FOLDER_PAGES: Readonly<Record<string, string>> = {
+	'index.md': '/',
+	'policies/index.md': '/policies/',
+	'agreements/index.md': '/policies/#agreements',
+	'agreements/dao/index.md': '/policies/#agreements',
+	'policies/metagovernance/index.md': '/policies/#decisions',
+	'policies/metagovernance/state/index.md': '/policies/#records',
+	'policies/operations/index.md': '/policies/#roles',
+	'policies/platforms/index.md': '/policies/#records',
+};
+
+/**
+ * The site page of a repository path: `/agreements/dao/operating-agreement/`
+ * or `/code-of-conduct/`, and for a folder page the page that takes its place.
  */
 export function documentHref(path: string): string {
-	const id = documentId(path);
-	return id === 'index' ? '/' : `/${id}/`;
+	return FOLDER_PAGES[path] ?? `/${documentId(path)}/`;
 }
 
 /** Whether a repository path is a root document with a page of its own. */
 export function isRootDocument(path: string): boolean {
 	return Object.hasOwn(ROOT_DOCUMENTS, path);
+}
+
+/** A subject the Policies page and the sidebar group documents under. */
+export interface Topic {
+	/** The heading's id on the Policies page. */
+	id: string;
+	title: string;
+	/**
+	 * Repository paths and folders, in the order the site lists them. A
+	 * document belongs to the topic with the longest entry that starts its
+	 * path, so a new policy lands in its folder's topic without a change here.
+	 */
+	documents: readonly string[];
+}
+
+export const TOPICS: readonly Topic[] = [
+	{
+		id: 'agreements',
+		title: 'Agreements',
+		documents: ['agreements/community/', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md', 'agreements/'],
+	},
+	{
+		id: 'decisions',
+		title: 'Making decisions',
+		documents: [
+			'policies/metagovernance/decision-making-policy.md',
+			'policies/metagovernance/proposal-policy.md',
+			'policies/metagovernance/dispute-policy.md',
+			'policies/metagovernance/',
+		],
+	},
+	{
+		id: 'roles',
+		title: 'Members and roles',
+		documents: [
+			'policies/operations/cell-policy.md',
+			'policies/operations/contributor-eligibility.md',
+			'policies/operations/authority-delegation.md',
+			'policies/metagovernance/general-circle-policy.md',
+			'policies/operations/resource-allocation.md',
+			'policies/operations/',
+		],
+	},
+	{
+		id: 'records',
+		title: 'Information and records',
+		documents: [
+			'policies/platforms/digital-infrastructure.md',
+			'policies/platforms/data-management.md',
+			'policies/metagovernance/state/',
+			'policies/platforms/',
+			'policies/',
+		],
+	},
+	{
+		id: 'templates',
+		title: 'Guides and templates',
+		documents: ['CONTRIBUTING.md', 'proposals/templates/treasury.md', 'proposals/templates/protocol.md', 'proposals/templates/'],
+	},
+];
+
+/** Where a document sits: its topic's place in TOPICS, then its own place in the topic. */
+function placeOf(path: string): readonly [topic: number, place: number] | undefined {
+	const places = TOPICS.flatMap(({ documents }, topic) => documents.map((entry, place) => ({ topic, place, entry })));
+	const best = places.filter(({ entry }) => path.startsWith(entry)).sort((a, b) => b.entry.length - a.entry.length)[0];
+	return best && [best.topic, best.place];
+}
+
+/** The topic a document belongs to. */
+export function topicOf(path: string): Topic | undefined {
+	const place = placeOf(path);
+	return place && TOPICS[place[0]];
 }
 
 export interface DocEntry {
@@ -63,12 +148,9 @@ export interface DocLink {
 	href: string;
 	/** The document's path in the governance repository. */
 	path: string;
-	/** Its section's header label, or undefined for the repository's index pages and the rules for every body. */
-	section?: string;
-	/** The kind of document, from its folder: Agreement, Policy, Template or Guide. */
-	kind: string;
 }
 
+/** The kind of document, from its folder: Agreement, Policy, Template or Guide. */
 export function docKind(path: string): string {
 	if (path.startsWith('agreements/')) return 'Agreement';
 	if (path.startsWith('proposals/templates/')) return 'Template';
@@ -76,31 +158,54 @@ export function docKind(path: string): string {
 	return 'Guide';
 }
 
-/** Every document as a link, in repository path order, without the site's home (index.md). */
-export function docLinks(docs: readonly DocEntry[]): DocLink[] {
-	const links = docs
-		.map(({ data: { title, description, path } }) => ({ title, description, href: documentHref(path), path, section: docSection(path), kind: docKind(path) }))
-		.filter((d) => d.path !== 'index.md');
-	return links.sort((a, b) => a.path.localeCompare(b.path));
-}
-
-/** Whether a document is a folder's index page (`agreements/dao/index.md`). */
-export function isIndex(link: Pick<DocLink, 'path'>): boolean {
-	return /(^|\/)index\.md$/.test(link.path);
+/** Every document the site lists, as links, in the order of TOPICS. Folder pages are left out. */
+export function listedDocuments(docs: readonly DocEntry[]): DocLink[] {
+	return docs
+		.flatMap(({ data: { title, description, path } }) => {
+			const place = Object.hasOwn(FOLDER_PAGES, path) ? undefined : placeOf(path);
+			return place ? [{ place, link: { title, description, href: documentHref(path), path } }] : [];
+		})
+		.sort((a, b) => a.place[0] - b.place[0] || a.place[1] - b.place[1] || a.link.path.localeCompare(b.link.path))
+		.map(({ link }) => link);
 }
 
 /**
- * Whether a document is only a listing of its folder, and so left out of
- * lists that already show the folder's documents. A folder index under
- * `agreements/` is an agreement in its own right (the Community Agreements,
- * the DAO agreements), so it is never just a listing.
+ * The documents at the given repository paths, in that order. A path with no
+ * published document is left out, so a page never links to a policy that
+ * isn't there.
  */
-export function isFolderListing(link: Pick<DocLink, 'path'>): boolean {
-	return isIndex(link) && !link.path.startsWith('agreements/');
+export function pickDocuments(listed: readonly DocLink[], paths: readonly string[]): DocLink[] {
+	return paths.flatMap((path) => listed.find((doc) => doc.path === path) ?? []);
 }
 
-/** The proposal and dispute policies: rules every body follows. */
-export const SHARED_RULES = ['policies/metagovernance/proposal-policy.md', 'policies/metagovernance/dispute-policy.md'] as const;
+/** The policies every governing body follows. */
+const SHARED_POLICIES = [
+	'policies/metagovernance/decision-making-policy.md',
+	'policies/metagovernance/proposal-policy.md',
+	'policies/metagovernance/dispute-policy.md',
+] as const;
 
-/** The Voting Policy: almost all of it is the SuperBenefit Community's token voting rules, so it sits with the Community. */
-export const VOTING_POLICY = 'policies/metagovernance/voting-policy.md';
+/** The agreements and policies each governing body's page lists, by the body's key (src/site/bodies.ts). */
+export const BODY_DOCUMENTS = {
+	community: ['agreements/community/index.md', 'CODE_OF_CONDUCT.md', ...SHARED_POLICIES],
+	dao: [
+		'agreements/dao/operating-agreement.md',
+		'policies/operations/cell-policy.md',
+		'policies/operations/contributor-eligibility.md',
+		'policies/operations/resource-allocation.md',
+		...SHARED_POLICIES,
+	],
+	'general-circle': [
+		'policies/metagovernance/general-circle-policy.md',
+		'policies/operations/authority-delegation.md',
+		'policies/platforms/digital-infrastructure.md',
+		'policies/platforms/data-management.md',
+		...SHARED_POLICIES,
+	],
+} as const;
+
+/** The body whose own document this is, for its preview image; none for the policies every body follows. */
+export function bodyOfDocument(path: string): string | undefined {
+	if ((SHARED_POLICIES as readonly string[]).includes(path)) return undefined;
+	return Object.entries(BODY_DOCUMENTS).find(([, paths]) => (paths as readonly string[]).includes(path))?.[0];
+}

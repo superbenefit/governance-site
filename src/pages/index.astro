@@ -22,7 +22,7 @@ import { membershipsIn } from '../governance/describe.ts';
 import { decidesLine, orderBodies, siteBody, siteBodyPath, SITE_BODIES } from '../site/bodies.ts';
 import { bodyKeyOf, newestFirst } from '../site/proposals.ts';
 import { statusOf } from '../site/status.ts';
-import { docLinks, SHARED_RULES, VOTING_POLICY } from '../site/docs.ts';
+import { listedDocuments, pickDocuments } from '../site/docs.ts';
 import { API_REFERENCE } from '../loaders/governance.ts';
 import { HOME_DESCRIPTION } from '../site/og.ts';
 
@@ -50,12 +50,9 @@ const recent =
 		: undefined;
 const openCount = proposalList?.filter((p) => statusOf(p, now).group === 'open').length ?? 0;
 
-const docs = docLinks(await getCollection('docs'));
-const pick = (paths: readonly string[]) => paths.map((path) => docs.find((d) => d.path === path)).filter((d) => d !== undefined);
-// The documents every member is bound by, and the rules every body follows.
-const AGREEMENTS = pick(['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
-const COMMUNITY_POLICIES = pick([VOTING_POLICY]);
-const RULES = pick(SHARED_RULES);
+const docs = listedDocuments(await getCollection('docs'));
+const AGREEMENTS = pickDocuments(docs, ['agreements/community/index.md', 'agreements/dao/operating-agreement.md', 'CODE_OF_CONDUCT.md']);
+const RULES = pickDocuments(docs, ['policies/metagovernance/decision-making-policy.md', 'policies/metagovernance/proposal-policy.md', 'policies/metagovernance/dispute-policy.md']);
 ---
 
 <Base description={HOME_DESCRIPTION}>
@@ -137,16 +134,7 @@ const RULES = pick(SHARED_RULES);
 					</div>
 					<div>
 						<h3 class="h3 group">Policies</h3>
-						<h4 class="caps sub">SuperBenefit Community</h4>
-						<div>
-							{COMMUNITY_POLICIES.map((d) => (
-								<ListRow class="doc">
-									<a class="doclink" href={d.href}>{d.title}</a>
-									<p>{d.description}</p>
-								</ListRow>
-							))}
-						</div>
-						<h4 class="caps sub later">Rules for every body</h4>
+						<h4 class="caps sub">Rules for every body</h4>
 						<div>
 							{RULES.map((d) => (
 								<ListRow class="doc">
@@ -262,8 +250,5 @@ const RULES = pick(SHARED_RULES);
 	}
 	.sub {
 		margin-bottom: var(--space-sm);
-	}
-	.later {
-		margin-top: 1.5rem;
 	}
 </style>

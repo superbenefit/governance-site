@@ -35,7 +35,7 @@ npm install
 ```bash
 npm run build
 npm run preview
-curl http://localhost:4321/administration/
+curl http://localhost:4321/general-circle/
 ```
 
 `astro preview` runs the Build Output locally in `workerd` and needs no Cloudflare account. Deploys are not part of the development workflow.
@@ -72,12 +72,12 @@ governance-site/
 │   │                          #   describe.ts (bodies, plain language),
 │   │                          #   links.ts (paths, explorer links), members.ts,
 │   │                          #   proposal.ts (one proposal), proposals.ts (titles, order)
-│   ├── site/                  # Page structure: nav.ts (header and sidebar groups), sidebar.ts (documents
-│   │                          #   nested into the sidebar), bodies.ts (the bodies' names),
-│   │                          #   proposals.ts (filters), status.ts, counts.ts, docs.ts, record.ts
+│   ├── site/                  # Page structure: nav.ts (the menus), docs.ts (documents by topic),
+│   │                          #   bodies.ts (the bodies' names), proposals.ts (filters),
+│   │                          #   status.ts, record.ts
 │   ├── loaders/
 │   │   └── governance.ts      # The live loader: the only code that knows the server
-│   ├── pages/                 # index (overview), community, dao, administration, metagovernance,
+│   ├── pages/                 # index (overview), community, dao, general-circle, metagovernance,
 │   │                          #   proposals, members, search, policies, [...slug] (documents)
 │   ├── plugins/               # governance-links.mjs (links between documents), snapshot-proposals.mjs (legacy proposal text)
 │   ├── cache.ts               # cachePage(): route caching for governance pages
@@ -103,7 +103,7 @@ Change the [governance repository](https://github.com/superbenefit/governance). 
 
 ### Adding an on-demand page
 
-Create a page under `src/pages/` with `export const prerender = false` and wrap it in the `Docs` layout, which gives it the header, sidebar, footer and mobile section menu. `section` names the sidebar group it belongs to:
+Create a page under `src/pages/` with `export const prerender = false` and wrap it in the `Docs` layout, which gives it the header, sidebar, footer and phone bar:
 
 ```astro
 ---
@@ -114,7 +114,7 @@ export const prerender = false;
 const bodies = await getLiveCollection('bodies');
 cachePage(Astro.cache, [bodies]);
 ---
-<Docs title="Bodies" description="One short sentence." section="Metagovernance">
+<Docs title="Bodies" description="One short sentence.">
 	...
 </Docs>
 ```
@@ -125,7 +125,7 @@ See [Caching](ARCHITECTURE.md#caching). Route caching is off in `astro dev`, and
 
 ### Navigation
 
-The header links and the sidebar's groups are set in `src/site/nav.ts`. The sidebar groups are Members, Community, DAO, Administration, Proposals, Policies and Metagovernance; `src/site/sidebar.ts` adds each group's governance documents after its own pages, so a new document appears in its section's group without a code change. Which section owns a document is set by `DOC_OWNERS` in `src/site/nav.ts`.
+The header menu, the sidebar and the phone bar all list the pages in `NAV` in `src/site/nav.ts`, in four groups: Bodies, People, Record and Process. Add a page there and it shows in all three. Governance documents are grouped by `TOPICS` in `src/site/docs.ts`; a new document appears in its folder's topic without a code change.
 
 ## Troubleshooting
 

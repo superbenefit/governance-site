@@ -8,7 +8,7 @@
  * the target up among the published documents (ignoring letter case, as
  * GitHub's links tolerate it) and points the link at the page the site
  * publishes for it. A relative link to a folder (`agreements/`) points at the
- * page of that folder's index.md, or for `proposals/` at the site's list of
+ * page that takes the place of that folder's index.md, or for `proposals/` at the site's list of
  * proposals. A target the server doesn't publish links to the file or folder
  * in the governance repository on GitHub instead. A link that leaves the
  * repository is left as it is.
@@ -43,6 +43,17 @@ function findDocument(published, path) {
 }
 
 /**
+ * The site's link to a published document. A folder page's link already leads
+ * to a section of the Policies page, so it keeps that.
+ * @param {string} path
+ * @param {string} hash
+ */
+function pageLink(path, hash) {
+	const href = documentHref(path);
+	return href.includes('#') ? href : href + hash;
+}
+
+/**
  * The rewritten URL for a link in `source` (a path in the governance
  * repository), or undefined to leave it.
  * @param {string} source
@@ -58,7 +69,7 @@ function rewriteGovernanceLink(source, published, url) {
 		if (dir === './') return '/' + hash;
 		if (sitePages[dir]) return sitePages[dir] + hash;
 		const index = findDocument(published, `${dir}index.md`);
-		return index ? documentHref(index) + hash : githubTree + encodeURI(dir) + hash;
+		return index ? pageLink(index, hash) : githubTree + encodeURI(dir) + hash;
 	}
 	const match = url.match(/^([^:#?]+\.md)(#.*)?$/i);
 	if (!match || match[1].startsWith('/')) return undefined;
@@ -66,7 +77,7 @@ function rewriteGovernanceLink(source, published, url) {
 	if (target.startsWith('..')) return undefined;
 	const hash = match[2] ?? '';
 	const found = findDocument(published, target);
-	return found ? documentHref(found) + hash : githubBase + encodeURI(target) + hash;
+	return found ? pageLink(found, hash) : githubBase + encodeURI(target) + hash;
 }
 
 /**

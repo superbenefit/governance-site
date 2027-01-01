@@ -26,8 +26,7 @@ import { addressOf, etherscanAddress, memberPath, shortAddress } from '../../gov
 import { PROPOSAL_TYPES } from '../../governance/proposals.ts';
 import { API_REFERENCE, DAO_URI } from '../../loaders/governance.ts';
 import { orderBodies, siteBody } from '../../site/bodies.ts';
-import { sideCounts } from '../../site/counts.ts';
-import { docLinks } from '../../site/docs.ts';
+import { listedDocuments } from '../../site/docs.ts';
 import { bodyKeyOf } from '../../site/proposals.ts';
 
 export const prerender = false;
@@ -38,15 +37,14 @@ const [bodies, proposals, members] = await Promise.all([
 	getLiveCollection('members'),
 ]);
 cachePage(Astro.cache, [bodies, proposals, members]);
-const docs = docLinks(await getCollection('docs'));
+const docs = listedDocuments(await getCollection('docs'));
 const doc = (path: string) => docs.find((d) => d.path === path);
 const templates = docs.filter((d) => d.path.startsWith('proposals/templates/'));
-const metaDocs = docs.filter((d) => d.section === 'Metagovernance');
+const metaDocs = docs.filter((d) => d.path.startsWith('policies/metagovernance/state/') || d.path === 'CONTRIBUTING.md');
 
 const bodyList = bodies.entries ? orderBodies(bodies.entries.map((e) => e.data)) : undefined;
 const memberList = members.entries?.map((e) => e.data);
 const proposalList = proposals.entries?.map((e) => e.data);
-const counts = sideCounts(proposalList, memberList);
 const setups = bodyList?.map((body) => {
 	const directory = directoryFor(body, memberList);
 	return {
@@ -68,14 +66,14 @@ const CATEGORIES = [
 const toc = [
 	{ slug: 'changes', text: 'Changing agreements and policies' },
 	{ slug: 'setup', text: 'On-chain setup' },
-	{ slug: 'admin', text: 'Admins', sub: true },
+	{ slug: 'admin', text: 'Admins' },
 	{ slug: 'repository', text: 'The governance repository' },
 	{ slug: 'standards', text: 'Standards' },
 	{ slug: 'api', text: 'Data and API' },
 ];
 ---
 
-<Docs title="Metagovernance" description="How SuperBenefit's governance itself works and changes: amendments, the on-chain setup, the governance repository, standards and the API." section="Metagovernance" counts={counts} toc={toc}>
+<Docs title="Metagovernance" description="How SuperBenefit's governance itself works and changes: amendments, the on-chain setup, the governance repository, standards and the API." toc={toc}>
 	<PageHead
 	kicker="Metagovernance"
 	title="How governance changes"

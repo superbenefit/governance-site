@@ -1,34 +1,49 @@
 ---
 /**
- * The sidebar, from 1024px: every group of pages, each a <details> that
- * opens and closes on its heading, like Starlight's collapsed sidebar groups
- * (https://starlight.astro.build/guides/sidebar/#collapsing-groups). The
- * group holding the current page starts open and the others closed, so the
- * list stays short; any group opens with one tap.
+ * The sidebar, from 1024px: the site's four groups of pages (src/site/nav.ts),
+ * with the governance documents under Policies on the pages that belong to
+ * it. It stays in view while the page scrolls.
  */
-import Icon from './Icon.astro';
-import SideList from './SideList.astro';
-import type { SideCounts, SideGroup, SideItem } from '../site/nav.ts';
+import type { DocLink } from '../site/docs.ts';
+import { NAV, pagePath, type NavItem } from '../site/nav.ts';
 
 interface Props {
-	groups: readonly SideGroup[];
-	/** The group to open: the one holding the current page. */
-	open: SideGroup;
-	current?: SideItem;
-	counts?: SideCounts;
+	current?: NavItem;
+	/** The governance documents, on the Policies page and the documents themselves. */
+	documents?: readonly DocLink[];
 }
-const { groups, open, current, counts } = Astro.props;
+const { current, documents = [] } = Astro.props;
+const path = pagePath(Astro.url);
+/** The open page is `page`; the entry that a deeper page belongs to is `true`. */
+const state = (item: NavItem) => (item.href === path ? 'page' : item === current ? 'true' : undefined);
 ---
 
-<nav aria-label="Governance site">
+<nav aria-label="Governance">
 	{
-		groups.map((group) => (
-			<details open={group === open}>
-				<summary class="caps">
-					{group.label} <Icon name="down" />
-				</summary>
-				<SideList items={group.items} current={current} counts={counts} color={group.color} />
-			</details>
+		NAV.map((group) => (
+			<>
+				<h2>{group.label}</h2>
+				<ul>
+					{group.items.map((item) => (
+						<li>
+							<a href={item.href} aria-current={state(item)} class={item.color}>
+								{item.label}
+							</a>
+							{item === current && documents.length > 0 && (
+								<ul class="nested">
+									{documents.map((doc) => (
+										<li>
+											<a href={doc.href} aria-current={doc.href === path ? 'page' : undefined}>
+												{doc.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							)}
+						</li>
+					))}
+				</ul>
+			</>
 		))
 	}
 </nav>
@@ -36,51 +51,67 @@ const { groups, open, current, counts } = Astro.props;
 <style>
 	nav {
 		display: none;
-		position: relative;
-		padding-right: var(--space-md);
-		border-right: var(--rule);
 	}
 	@media (min-width: 1024px) {
 		nav {
 			display: block;
+			position: sticky;
+			top: 1.5rem;
+			align-self: start;
+			max-height: calc(100vh - 3rem);
+			overflow-y: auto;
 		}
 	}
 
-	/* A thin line between groups. */
-	details + details {
-		border-top: 1px solid rgba(45, 45, 45, 0.2);
+	h2 {
+		margin-bottom: 0.2rem;
+		color: var(--color-soft);
+		font-size: 0.875rem;
+		font-weight: 600;
 	}
-	details[open] {
-		padding-bottom: var(--space-sm);
+	ul + h2 {
+		margin-top: 1.1rem;
 	}
 
-	summary {
+	a {
+		--mark: var(--color-orange);
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		min-height: 2.75rem;
-		padding-right: 0.5rem;
-		cursor: pointer;
-		list-style: none;
+		min-height: 2.1rem;
+		padding: 0.25rem 0.7rem;
+		border-left: 4px solid transparent;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.3;
 	}
-	summary::-webkit-details-marker {
-		display: none;
+	.community {
+		--mark: var(--color-green-sage);
 	}
-	summary :global(svg) {
-		width: 1rem;
-		height: 1rem;
-		fill: none;
-		stroke: currentcolor;
-		stroke-width: 2.25;
-		stroke-linecap: round;
-		transition: transform 0.15s;
+	.circle {
+		--mark: var(--color-gold);
 	}
-	details[open] > summary :global(svg) {
-		transform: rotate(180deg);
+	a:hover {
+		background: var(--color-cream-light);
 	}
-	@media (prefers-reduced-motion: reduce) {
-		summary :global(svg) {
-			transition: none;
+	a[aria-current] {
+		border-left-color: var(--mark);
+		background: var(--color-cream-light);
+		font-weight: 700;
+	}
+	/* Bigger targets for fingers. */
+	@media (pointer: coarse) {
+		a {
+			min-height: 2.75rem;
 		}
+	}
+
+	/* The documents hang from a guide line, and the open one's mark sits over it. */
+	.nested {
+		margin-left: 0.7rem;
+		border-left: 2px solid rgba(45, 45, 45, 0.2);
+	}
+	.nested a {
+		margin-left: -3px;
+		font-size: 0.875rem;
 	}
 </style>

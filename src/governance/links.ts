@@ -136,10 +136,10 @@ const BODY_PAGES: Record<string, string> = {
 	sbp: '/community/',
 	'0x59e266d8d2715773ec640dd7b1edac507929efd8': '/community/',
 	'0xebfe24114b17c662181447ae7176063c09148bf7': '/dao/',
-	gcp: '/administration/',
-	'0x05e781bda6365d97bf80bf053e39d9490d1e6020': '/administration/',
-	admin: '/administration/#admin',
-	'0x2333d0ffd18b4672418b2649753cf04c11e7c6d2': '/administration/#admin',
+	gcp: '/general-circle/',
+	'0x05e781bda6365d97bf80bf053e39d9490d1e6020': '/general-circle/',
+	admin: '/metagovernance/#admin',
+	'0x2333d0ffd18b4672418b2649753cf04c11e7c6d2': '/metagovernance/#admin',
 };
 export function bodyPath(key: string): string {
 	return BODY_PAGES[key.toLowerCase()] ?? '/';

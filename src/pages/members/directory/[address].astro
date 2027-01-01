@@ -25,7 +25,6 @@ import { isNotFound } from '../../../governance/describe.ts';
 import { blockscoutAddress, etherscanAddress, ipfsUrl, memberPath, shortAddress } from '../../../governance/links.ts';
 import { isSharedAccount, isTokenHolding, membershipViews, memberVotes } from '../../../governance/members.ts';
 import { formatTime } from '../../../governance/proposal.ts';
-import { sideCounts } from '../../../site/counts.ts';
 
 export const prerender = false;
 
@@ -43,10 +42,6 @@ const notFound = isNotFound(result.error);
 if (notFound) Astro.response.status = 404;
 
 const bodyList = bodies.entries?.map((e) => e.data);
-const counts = sideCounts(
-	proposals.entries?.map((e) => e.data),
-	members.entries?.map((e) => e.data),
-);
 const member = result.entry?.data;
 const shared = member !== undefined && isSharedAccount(member);
 const name = member ? (member.ensName ?? shortAddress(member.address)) : '';
@@ -70,15 +65,13 @@ const toc = [
 			</NotFound>
 		</Base>
 	) : !member ? (
-		<Docs title="Member" description="A member of one of SuperBenefit's governing bodies." section="Members" counts={counts}>
+		<Docs title="Member" description="A member of one of SuperBenefit's governing bodies.">
 			<DataUnavailable />
 		</Docs>
 	) : (
 		<Docs
 			title={name}
 			description={`${name}: their memberships in SuperBenefit's governing bodies, voting power and votes.`}
-			section="Members"
-			counts={counts}
 			toc={toc}
 		>
 			<PageHead

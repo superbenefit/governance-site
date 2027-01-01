@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { dev } from 'astro';
-import { ANA, UNNAMED, startServer } from './server.ts';
+import { ANA, SHARED, UNNAMED, startServer } from './server.ts';
 
 let server: Awaited<ReturnType<typeof startServer>>;
 let site: Awaited<ReturnType<typeof dev>>;
@@ -72,6 +72,17 @@ test("the Cells page leaves out a cell that is not set up, and links a member to
 	assert.match(html, /<a[^>]*href="#alpha"[^>]*>\s*Alpha/);
 	assert.doesNotMatch(html, new RegExp(`id="${UNNAMED}"|href="#${UNNAMED}"`));
 	assert.match(html, new RegExp(`<a[^>]*href="https://etherscan\\.io/address/${UNNAMED}"`));
+});
+
+test('a member that is a shared account is labeled, and a person is not', async () => {
+	const shared = await read(`/members/directory/${SHARED}/`);
+	assert.match(shared.text, /Shared account\. 2 of its 3 owners must sign\./);
+	assert.doesNotMatch((await read(`/members/directory/${ANA}/`)).text, /Shared account/);
+	for (const path of ['/members/directory/', '/community/']) {
+		const { text } = await read(path);
+		assert.match(text, /0x7777…7777 Shared account/, path);
+		assert.equal(text.match(/Shared account/g)?.length, 1, path);
+	}
 });
 
 test('with no cells yet, the Cells page works and does not say that the data is unavailable', async () => {

@@ -15,6 +15,7 @@ import Filters from '../../../components/Filters.astro';
 import FilterSelect from '../../../components/FilterSelect.astro';
 import PageHead from '../../../components/PageHead.astro';
 import SearchField from '../../../components/SearchField.astro';
+import SharedAccount from '../../../components/SharedAccount.astro';
 import { getLiveCollection } from 'astro:content';
 import { cachePage } from '../../../cache.ts';
 import { formatToken } from '../../../governance/describe.ts';
@@ -125,6 +126,7 @@ const share = (p: bigint) => (total > 0n ? `${(Number((p * 10000n) / total) / 10
 												<a class={m.ensName ? undefined : 'mono'} href={memberPath(m.address)}>
 													{m.ensName ?? shortAddress(m.address)}
 												</a>
+												<SharedAccount member={m} />
 											</td>
 											<td>{names.join(', ')}</td>
 											<td class="num">{p > 0n ? formatToken(p.toString()) : ''}</td>

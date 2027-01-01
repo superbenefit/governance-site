@@ -23,7 +23,7 @@ import { getLiveCollection, getLiveEntry } from 'astro:content';
 import { cachePage } from '../../../cache.ts';
 import { isNotFound } from '../../../governance/describe.ts';
 import { blockscoutAddress, etherscanAddress, ipfsUrl, memberPath, shortAddress } from '../../../governance/links.ts';
-import { isTokenHolding, membershipViews, memberVotes } from '../../../governance/members.ts';
+import { isSharedAccount, isTokenHolding, membershipViews, memberVotes } from '../../../governance/members.ts';
 import { formatTime } from '../../../governance/proposal.ts';
 import { sideCounts } from '../../../site/counts.ts';
 
@@ -48,6 +48,7 @@ const counts = sideCounts(
 	members.entries?.map((e) => e.data),
 );
 const member = result.entry?.data;
+const shared = member !== undefined && isSharedAccount(member);
 const name = member ? (member.ensName ?? shortAddress(member.address)) : '';
 const memberships = member ? membershipViews(member, bodyList) : [];
 const tokenColumns = member ? member.memberships.some(isTokenHolding) : false;
@@ -91,6 +92,14 @@ const toc = [
 				rule={false}
 			/>
 			<Ledger>
+				{shared && (
+					<div>
+						<dt class="caps">Account</dt>
+						<dd>
+							Shared account. {member.safe?.threshold} of its {member.safe?.owners} owners must sign.
+						</dd>
+					</div>
+				)}
 				<div>
 					<dt class="caps">Takes part in</dt>
 					<dd>
@@ -154,7 +163,7 @@ const toc = [
 									) : m.delegate === undefined ? (
 										'Never delegated'
 									) : m.delegate.self ? (
-										'Themselves'
+										shared ? 'Itself' : 'Themselves'
 									) : (
 										<a class="mono" href={memberPath(m.delegate.address)}>
 											{shortAddress(m.delegate.address)}

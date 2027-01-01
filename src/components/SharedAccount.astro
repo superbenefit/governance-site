@@ -1,0 +1,22 @@
+---
+/**
+ * A note under a member's name in a table: the address is a Safe that several
+ * owners share, not one person. Nothing for any other member.
+ */
+import type { Member } from '../loaders/governance.ts';
+import { isSharedAccount } from '../governance/members.ts';
+
+interface Props {
+	member: Pick<Member, 'safe'>;
+}
+const { member } = Astro.props;
+---
+
+{isSharedAccount(member) && <span class="shared muted">Shared account</span>}
+
+<style>
+	.shared {
+		display: block;
+		font-size: var(--text-sm);
+	}
+</style>

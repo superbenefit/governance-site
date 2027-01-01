@@ -44,7 +44,13 @@ export const proposals: Schemas['Proposal'][] = [
 const holder = (address: string, weight: string): Schemas['Member'] => ({
 	id: `eip155:1:${address}`, address, memberships: [{ body: COMMUNITY, role: 'holder', weight, balance: weight, evidence }],
 });
-export const members = [holder(ANA, '3000000000000000000'), holder(BEN, '1000000000000000000')];
+/** A Safe that three people share. */
+export const SHARED = '0x7777777777777777777777777777777777777777';
+export const members: Schemas['Member'][] = [
+	holder(ANA, '3000000000000000000'),
+	holder(BEN, '1000000000000000000'),
+	{ ...holder(SHARED, '5000000000000000000'), safe: { owners: 3, threshold: 2 } },
+];
 
 const account = (address: string) => ({ id: `eip155:1:${address}`, address });
 /** The account of a cell that signs but has no file. */

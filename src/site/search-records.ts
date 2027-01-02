@@ -51,7 +51,7 @@ export const SEARCH_RECORDS: readonly SearchRecord[] = [
 	]),
 	...page('/members/directory/', 'Member directory', [['', '', 'Everyone in the governing bodies, with their voting power and how they voted.']]),
 	...page('/members/cells/', 'Cells', [
-		['', '', "The teams that carry out SuperBenefit's work, with each one's people, account, website and governance."],
+		['', '', "The teams that are members of SuperBenefit DAO, with each one's people, account, website and governance."],
 		['joining', 'Joining', 'A team becomes a cell by proposal. The vote adds its multisig to the Operational Governance contract.'],
 		['set-up', 'Set up a cell', "One form adds a cell's name, description and people to the Cells page."],
 	]),

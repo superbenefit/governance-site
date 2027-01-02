@@ -44,11 +44,11 @@ const [cellPolicy] = pickDocuments(listedDocuments(await getCollection('docs')),
 const toc = [...shown.map(({ cell }) => ({ slug: cell.slug, text: cell.name })), { slug: 'joining', text: 'Joining' }, { slug: 'set-up', text: 'Set up a cell' }];
 ---
 
-<Docs title="Cells" description="The teams that carry out SuperBenefit's work, and the members of SuperBenefit DAO, with their people read from Ethereum." toc={toc}>
+<Docs title="Cells" description="Teams that run their own projects in line with SuperBenefit's purpose, and the members of SuperBenefit DAO, with their people read from Ethereum." toc={toc}>
 	<PageHead
 		crumbs={[{ label: 'Members', href: '/members/' }, { label: 'Cells' }]}
 		title="Cells"
-		lede="Cells are the teams that carry out SuperBenefit's work, and the members of SuperBenefit DAO. Each one runs itself and keeps its own money."
+		lede="Cells run their own projects, which share SuperBenefit's purpose, and support each other's work. They are the members of SuperBenefit DAO, and each one keeps its own money."
 	/>
 	{!cellList && <DataUnavailable />}
 	{
